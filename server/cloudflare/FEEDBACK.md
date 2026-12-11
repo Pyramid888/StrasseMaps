@@ -10,7 +10,7 @@ Strasse envoie les retours via le Worker Cloudflare, qui relaie le message au fo
 
 ## Secrets du Worker
 
-Depuis `server/cloudflare`, exécuter les trois commandes suivantes et saisir les valeurs dans l'invite :
+L'adresse de destination `srohsed.barjo.projet@gmail.com` est déjà définie dans `wrangler.toml`. Depuis `server/cloudflare`, saisir uniquement l'adresse d'expédition vérifiée :
 
 ```bash
 npx wrangler secret put RESEND_API_KEY
@@ -18,7 +18,7 @@ npx wrangler secret put FEEDBACK_FROM
 ```
 
 - `RESEND_API_KEY` : clé Resend limitée à l'envoi.
-- - `FEEDBACK_FROM` : nom et adresse d'expédition utilisant un domaine que vous possédez et qui est vérifié dans Cloudflare Email Service ou Resend, par exemple `Strasse <retours@votre-domaine.fr>`. Le domaine doit réellement vous appartenir et être validé par le fournisseur.
+- `FEEDBACK_FROM` : nom et adresse d'expédition utilisant un domaine que vous possédez et qui est vérifié dans Cloudflare Email Service ou Resend, par exemple `Strasse <retours@votre-domaine.fr>`. Le domaine doit réellement vous appartenir et être validé par le fournisseur.
 
 Ne placez jamais `FEEDBACK_FROM` ni `RESEND_API_KEY` dans les fichiers Dart ou dans GitHub Actions. L'adresse destinataire est déjà définie dans `wrangler.toml`.
 
