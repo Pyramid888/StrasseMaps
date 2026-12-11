@@ -56,12 +56,21 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> login(String email, String password) => _auth(() => api.login(email, password));
 
   /// Connexion Google via Supabase Auth ; le moteur de synchronisation existant est ensuite utilisé.
-  Future<void> loginWithGoogle(String idToken, String email) async {
+  Future<bool> loginWithGoogle(String idToken, String email) async {
     if (api is! SupabaseBackend) {
       state = state.copyWith(error: 'La connexion Google nécessite le backend Supabase. Sélectionnez Supabase dans Réglages > Services > Compte.');
-      return;
+      return false;
     }
-    await _auth(() => (api as SupabaseBackend).loginWithGoogleIdToken(idToken, email));
+    state = state.copyWith(busy: true, clearError: true, clearMessage: true);
+    try {
+      final signedInEmail = await (api as SupabaseBackend).loginWithGoogleIdToken(idToken, email);
+      state = state.copyWith(email: signedInEmail, busy: false);
+      await syncNow();
+      return true;
+    } catch (e) {
+      state = state.copyWith(busy: false, error: toFailure(e).message);
+      return false;
+    }
   }
 
   /// Valide le lien e-mail ouvert par le schéma natif Strasse après l'inscription Supabase.
