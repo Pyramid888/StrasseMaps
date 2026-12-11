@@ -7,7 +7,7 @@ void main() {
   group('Rendered map feature selection', () {
     const tap = GeoPoint(45.9, 4.4);
 
-    test('opens a Shortbread school campus polygon from one tap', () {
+    test('resolves a Shortbread school campus polygon for long-press selection', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'id': 42,
         'sourceLayer': 'sites',
@@ -15,7 +15,7 @@ void main() {
         'properties': {'kind': 'school'},
       }, tappedPoint: tap);
       expect(place, isNotNull);
-      expect(place!.name, 'École');
+      expect(place!.name, '');
       expect(place.category, 'École');
       expect(place.point, tap);
     });
@@ -33,7 +33,7 @@ void main() {
       expect(place.point, const GeoPoint(45.901, 4.401));
     });
 
-    test('opens a Shortbread park surface and labels an unnamed feature', () {
+    test('resolves a Shortbread park surface and labels its category', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'id': 99,
         'sourceLayer': 'land',
@@ -41,7 +41,7 @@ void main() {
         'properties': {'kind': 'park'},
       }, tappedPoint: tap);
       expect(place, isNotNull);
-      expect(place!.name, 'Parc');
+      expect(place!.name, '');
       expect(place.category, 'Parc');
       expect(place.point, tap);
     });
