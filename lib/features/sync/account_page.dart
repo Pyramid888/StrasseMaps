@@ -46,16 +46,16 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   Future<void> _connectGoogle() async {
     setState(() { _googleBusy = true; _googleError = null; });
     try {
-      final result = await ref.read(googleDriveConnectionProvider).connect();
+      final result = await ref.read(googleAccountConnectionProvider).connect();
       final currentEmail = ref.read(authProvider).email;
       if (currentEmail != null && currentEmail.toLowerCase() != result.email.toLowerCase()) {
-        await ref.read(googleDriveConnectionProvider).disconnect();
+        await ref.read(googleAccountConnectionProvider).disconnect();
         throw Exception('Un autre compte Strasse est déjà connecté. Déconnectez-le avant de changer de compte Google.');
       }
       await ref.read(authProvider.notifier).loginWithGoogle(result.idToken, result.email);
       final auth = ref.read(authProvider);
-      if (!auth.signedIn) {
-        await ref.read(googleDriveConnectionProvider).disconnect();
+      if (!auth.signedIn || auth.error != null) {
+        await ref.read(googleAccountConnectionProvider).disconnect();
         throw Exception(auth.error ?? 'La connexion Google à Supabase a échoué.');
       }
       if (!mounted) return;
@@ -73,7 +73,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     setState(() { _googleBusy = true; _googleError = null; });
     try {
       await ref.read(authProvider.notifier).logout();
-      await ref.read(googleDriveConnectionProvider).disconnect();
+      await ref.read(googleAccountConnectionProvider).disconnect();
       if (mounted) setState(() => _googleEmail = null);
     } catch (e) {
       if (mounted) setState(() => _googleError = e.toString().replaceFirst('Exception: ', ''));
@@ -221,7 +221,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               if (_googleEmail != null) const Icon(Icons.check_circle_rounded, color: Colors.green),
             ]),
             const SizedBox(height: 8),
-            const Text('Connecte votre compte Google à Strasse. Vos favoris, collections, trajets planifiés et préférences sont ensuite synchronisés via le compte Strasse associé. La synchronisation passe par le compte Strasse associé à cette identité Google.'),
+            const Text('Google sert à vous connecter à votre compte Strasse. Vos favoris, collections, trajets planifiés et préférences sont synchronisés sur vos appareils via le backend Supabase associé.'),
             const SizedBox(height: 12),
             if (_googleEmail == null)
               FilledButton.icon(
