@@ -27,6 +27,20 @@ Dans le tableau de bord du projet Supabase :
 
 Le Client Secret est indispensable à la configuration du fournisseur Supabase. Il ne doit pas être envoyé dans une conversation ni intégré à l'application.
 
+## Envoi des retours par Gmail
+
+L'écran **Envoyer un retour** utilise l'API Gmail du compte Google connecté. Le message est envoyé à `srohsed.barjo.projet@gmail.com` avec le nom d'expéditeur **StrasseMaps** ; l'adresse réelle d'expédition reste celle du compte Google autorisé. Aucun domaine personnalisé n'est nécessaire.
+
+Dans le même projet Google Cloud :
+
+1. Ouvrir **API et services → Bibliothèque** et activer **Gmail API**.
+2. Ouvrir **Écran de consentement OAuth** (ou **Audience** selon l'interface).
+3. Ajouter le champ d'application `https://www.googleapis.com/auth/gmail.send`.
+4. Si l'application est encore en mode test, ajouter le compte Google utilisé dans StrasseMaps comme utilisateur test.
+5. Enregistrer. Lors du premier envoi de retour, Strasse demandera explicitement l'autorisation d'envoyer des e-mails avec ce compte.
+
+L'autorisation Gmail est demandée séparément de la connexion Supabase et uniquement au moment d'envoyer un retour. Le jeton d'accès n'est pas enregistré par Strasse.
+
 ## Utilisation dans Strasse
 
 Dans **Réglages → Compte et synchronisation**, choisir le backend de compte **Supabase**, puis appuyer sur **Connecter et synchroniser**. La première connexion Google crée ou ouvre le compte Supabase correspondant ; les autres appareils doivent utiliser le même compte Google et le même projet Supabase.
