@@ -5,15 +5,15 @@ import 'package:strasse/core/config/app_config.dart';
 import 'package:strasse/core/storage/secure_store.dart';
 
 /// Résultat de la connexion Google. Le jeton d'accès reste éphémère.
-class GoogleDriveConnectionResult {
-  const GoogleDriveConnectionResult({required this.email, required this.idToken});
+class GoogleAccountConnectionResult {
+  const GoogleAccountConnectionResult({required this.email, required this.idToken});
   final String email;
   final String idToken;
 }
 
 /// Authentification Google OpenID Connect pour le compte Strasse.
-class GoogleDriveConnection {
-  GoogleDriveConnection({required this.config, required this.secure});
+class GoogleAccountConnection {
+  GoogleAccountConnection({required this.config, required this.secure});
 
   static Future<void>? _initialization;
 
@@ -41,7 +41,7 @@ class GoogleDriveConnection {
   }
 
   /// Ouvre le sélecteur Google et renvoie le jeton OpenID Connect.
-  Future<GoogleDriveConnectionResult> connect() async {
+  Future<GoogleAccountConnectionResult> connect() async {
     await _initialize();
     if (!GoogleSignIn.instance.supportsAuthenticate()) {
       throw Exception('La connexion Google native n’est pas disponible sur cette plateforme.');
@@ -51,7 +51,7 @@ class GoogleDriveConnection {
     final idToken = authentication.idToken?.trim() ?? '';
     if (idToken.isEmpty) throw Exception('Google n’a pas fourni de jeton OpenID Connect. Vérifiez le Client ID Web et le Client ID iOS/Android.');
     await secure.saveGoogleAccount(email: account.email, id: account.id);
-    return GoogleDriveConnectionResult(email: account.email, idToken: idToken);
+    return GoogleAccountConnectionResult(email: account.email, idToken: idToken);
   }
 
   /// Déconnecte Google et efface l'identité Google locale.
