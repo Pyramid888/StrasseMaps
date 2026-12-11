@@ -2,12 +2,12 @@
 # Génère les projets Android et iOS avec `flutter create`, puis applique la configuration Strasse
 # (nom, icônes, permissions en français, arrière-plan, signature, desugaring…).
 #
-# Usage : tool/setup_platforms.sh [identifiant_organisation]    (défaut : fr.strasse)
+# Usage : tool/setup_platforms.sh [identifiant_organisation]    (défaut : com.pyramid)
 # Le Bundle ID / applicationId devient <organisation>.strasse — modifiable ensuite dans Xcode / build.gradle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ORG="${1:-fr.strasse}"
+ORG="${1:-com.pyramid}"
 
 if ! command -v flutter >/dev/null 2>&1; then
   echo "Flutter est introuvable dans le PATH. Voir INSTALLATION.md." >&2

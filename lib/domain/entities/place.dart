@@ -1,4 +1,5 @@
 import 'package:strasse/core/core.dart';
+import 'package:strasse/core/i18n/tr_text.dart';
 
 /// Lieu géographique (résultat de recherche, favori, destination récente…).
 /// Les champs facultatifs ne sont renseignés que si la source les fournit : rien n'est inventé.
@@ -110,7 +111,7 @@ class Place {
     final osmType = j['osm_type'];
     final osmId = j['osm_id'];
     final id = (osmType != null && osmId != null) ? 'osm:$osmType$osmId' : 'nominatim:${j['place_id']}';
-    final name = nameField.isNotEmpty ? nameField : (display.contains(',') ? display.split(',').first.trim() : display);
+    final name = nameField.trim();
     return Place(
       id: id,
       name: name,
@@ -181,6 +182,30 @@ class Place {
     'civic': 'Équipement public',
     'wood': 'Forêt',
     'residential': 'Rue résidentielle',
+    'minor': 'Route secondaire',
+    'unclassified': 'Route locale',
+    'living_street': 'Rue à circulation apaisée',
+    'pedestrian': 'Rue piétonne',
+    'path': 'Chemin',
+    'track': 'Chemin rural',
+    'steps': 'Escaliers',
+    'swimming_pool': 'Piscine',
+    'swimming': 'Zone de baignade',
+    'water_park': 'Parc aquatique',
+    'recreation_ground': 'Espace de loisirs',
+    'community_centre': 'Centre communautaire',
+    'social_facility': 'Établissement social',
+    'convenience': 'Commerce de proximité',
+    'clothes': 'Magasin de vêtements',
+    'mall': 'Centre commercial',
+    'department_store': 'Grand magasin',
+    'commercial': 'Zone commerciale',
+    'industrial': 'Zone industrielle',
+    'residential_area': 'Zone résidentielle',
+    'bus': 'Bus',
+    'rail': 'Train',
+    'subway': 'Métro',
+    'tram': 'Tramway',
     'motorway': 'Autoroute',
     'trunk': 'Route principale',
     'primary': 'Route principale',
@@ -204,10 +229,22 @@ class Place {
   };
 
   static String? categoryLabel(String category, String type) {
-    final t = _typeLabels[type];
-    if (t != null) return t;
-    if (type.isEmpty) return null;
-    final s = type.replaceAll('_', ' ');
-    return s[0].toUpperCase() + s.substring(1);
+    if (type.trim().isEmpty && category.trim().isEmpty) return null;
+    final known = _typeLabels[type.trim()];
+    if (known != null) return tr(known);
+    final fallback = switch (category.toLowerCase()) {
+      'amenity' || 'healthcare' || 'office' || 'craft' => 'Équipement et service',
+      'shop' => 'Commerce',
+      'highway' => 'Voie',
+      'tourism' || 'historic' => 'Site touristique',
+      'leisure' || 'sport' => 'Loisir et sport',
+      'natural' || 'landcover' => 'Élément naturel',
+      'railway' || 'public_transport' => 'Transport',
+      'building' => 'Bâtiment',
+      'landuse' => 'Zone aménagée',
+      'waterway' => 'Élément hydrographique',
+      _ => 'Lieu',
+    };
+    return tr(fallback);
   }
 }

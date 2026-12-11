@@ -69,7 +69,7 @@ void main() {
       expect(place.point, tapped);
     });
 
-    test('opens unnamed parks and natural landcover from a single tap', () {
+    test('parses unnamed parks and natural landcover for long-press selection', () {
       const tapped = GeoPoint(45.7642, 4.8359);
       final unnamed = StrasseMapController.placeFromRenderedFeature({
         'sourceLayer': 'landuse',
@@ -86,10 +86,10 @@ void main() {
       }, tappedPoint: tapped);
 
       expect(unnamed, isNotNull);
-      expect(unnamed!.name, 'Parc');
+      expect(unnamed!.name, '');
       expect(unnamed.category, 'Parc');
       expect(woodland, isNotNull);
-      expect(woodland!.name, 'Forêt');
+      expect(woodland!.name, '');
       expect(woodland.category, 'Forêt');
     });
 
@@ -144,7 +144,7 @@ void main() {
       expect(place.category, 'Route principale');
     });
 
-    test('opens an unnamed point of interest using its OSM category label', () {
+    test('keeps an unnamed point of interest unnamed and exposes its OSM category label', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'sourceLayer': 'poi',
         'properties': {
@@ -160,7 +160,7 @@ void main() {
 
       expect(place, isNotNull);
       expect(place!.category, 'École');
-      expect(place.name, isNotEmpty);
+      expect(place.name, isEmpty);
     });
 
     test('does not turn a generic polygon into a place sheet', () {
@@ -176,7 +176,7 @@ void main() {
       expect(polygon, isNull);
     });
 
-    test('opens an unnamed vector-tile POI from its class and subclass', () {
+    test('parses an unnamed vector-tile POI category without inventing a name', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'sourceLayer': 'poi',
         'properties': {'class': 'tourism', 'subclass': 'museum'},
@@ -188,7 +188,7 @@ void main() {
 
       expect(place, isNotNull);
       expect(place!.category, 'Musée');
-      expect(place.name, isNotEmpty);
+      expect(place.name, isEmpty);
     });
   });
 }

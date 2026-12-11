@@ -145,5 +145,22 @@ void main() {
         MapVectorSchema.shortbread,
       );
     });
+    test('adds Mapterhorn hillshade only when relief mode is enabled', () {
+      final settings = const AppSettings(showRelief: true);
+      final style = MapStyleBuilder.buildMap(
+        palette: MapPalette.light,
+        settings: settings,
+        tilesUrl: 'https://tiles.openfreemap.org/planet',
+        glyphsUrl: '',
+        font: 'Noto Sans Regular',
+      );
+      final sources = style['sources'] as Map<String, dynamic>;
+      final layers = (style['layers'] as List).cast<Map<String, dynamic>>();
+      expect(sources['strasse-relief-dem'], isA<Map<String, dynamic>>());
+      expect(sources['strasse-relief-dem']['type'], 'raster-dem');
+      expect(layers.any((layer) => layer['id'] == 'strasse-relief-hillshade'), isTrue);
+      final restored = AppSettings.fromJson(settings.toJson());
+      expect(restored.showRelief, isTrue);
+    });
   });
 }

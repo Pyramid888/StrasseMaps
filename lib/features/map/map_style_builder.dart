@@ -512,6 +512,32 @@ class MapStyleBuilder {
     }
 
     final sources = <String, dynamic>{if (hasTiles) 'strasse': source()};
+    if (settings.showRelief && !settings.showSatellite) {
+      // Mapterhorn fournit des modèles numériques de terrain mondiaux à partir de données ouvertes.
+      // Terrarium + hillshade est pris en charge par MapLibre Native sur Android et iOS.
+      sources['strasse-relief-dem'] = {
+        'type': 'raster-dem',
+        'url': 'https://tiles.mapterhorn.com/tilejson.json',
+        'encoding': 'terrarium',
+        'attribution': '© Mapterhorn',
+      };
+      final firstRoad = layers.indexWhere((layer) {
+        final id = layer['id']?.toString() ?? '';
+        return id.startsWith('road-') || id.startsWith('shortbread-road-');
+      });
+      layers.insert(firstRoad < 0 ? layers.length : firstRoad, {
+        'id': 'strasse-relief-hillshade',
+        'type': 'hillshade',
+        'source': 'strasse-relief-dem',
+        'paint': {
+          'hillshade-exaggeration': 0.42,
+          'hillshade-illumination-direction': 315,
+          'hillshade-shadow-color': palette.isDark ? '#26313D' : '#777B70',
+          'hillshade-highlight-color': palette.isDark ? '#718092' : '#FFFFFF',
+          'hillshade-accent-color': palette.isDark ? '#475466' : '#9A9D91',
+        },
+      });
+    }
     if (rasterSourceDefinition != null && rasterSourceDefinition['type'] == 'raster') {
       sources['provider-raster'] = Map<String, dynamic>.from(rasterSourceDefinition);
       layers.insert(1, {

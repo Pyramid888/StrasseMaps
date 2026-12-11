@@ -190,15 +190,52 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   final Map<String, Color> _poiColors = {};
 
-  void _openPoi(Poi p) {
+  Future<Place> _resolveUnnamedAddress(Place place, {CancelToken? cancel}) async {
+    if (place.name.trim().isNotEmpty) return place;
+    try {
+      final resolved = await ref.read(geocoderProvider).reverse(place.point, cancel: cancel);
+      if (resolved == null) return place;
+      return Place(
+        id: place.id,
+        name: resolved.name,
+        point: place.point,
+        address: resolved.address?.trim().isNotEmpty == true ? resolved.address : place.address,
+        category: place.category ?? resolved.category,
+        phone: place.phone ?? resolved.phone,
+        website: place.website ?? resolved.website,
+        openingHours: place.openingHours ?? resolved.openingHours,
+        description: place.description ?? resolved.description,
+        source: place.source,
+      );
+    } catch (_) {
+      return place;
+    }
+  }
+
+  Future<void> _openPoi(Poi p) async {
+    final token = CancelToken();
+    final place = await _resolveUnnamedAddress(p.place, cancel: token);
+    if (!mounted || token.isCancelled) return;
+    final resolvedPoi = Poi(
+      place: place,
+      kind: p.kind,
+      source: p.source,
+      photoUrl: p.photoUrl,
+      stars: p.stars,
+      popularity: p.popularity,
+      cuisine: p.cuisine,
+      reservationUrl: p.reservationUrl,
+      email: p.email,
+      distanceMeters: p.distanceMeters,
+    );
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => PoiSheet(
-        poi: p,
+        poi: resolvedPoi,
         onRoute: () {
           Navigator.of(ctx).pop();
-          _route(p.place);
+          _route(place);
         },
       ),
     );
@@ -231,12 +268,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _select(Place p, {bool loading = false, bool fly = true}) async {
+    _reverseCancel?.cancel();
+    final token = _reverseCancel = CancelToken();
     setState(() {
       _selected = p;
       _streetViewTarget = p.point;
-      _selectedLoading = loading;
+      _selectedLoading = loading || p.name.trim().isEmpty;
     });
     _pushResults(ref.read(mapResultsProvider));
+    if (p.name.trim().isEmpty) {
+      final resolved = await _resolveUnnamedAddress(p, cancel: token);
+      if (!mounted || token.isCancelled) return;
+      setState(() {
+        _selected = resolved;
+        _selectedLoading = false;
+      });
+    }
     if (fly) await _map?.flyTo(p.point, zoom: 16);
   }
 
@@ -253,16 +300,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _longPress(GeoPoint p) async {
-    _reverseCancel?.cancel();
-    final token = _reverseCancel = CancelToken();
     await _select(Place.fromCoordinates(p), loading: true, fly: false);
-    final found = await ref.read(geocoderProvider).reverse(p, cancel: token);
-    if (!mounted || token.isCancelled) return;
-    setState(() {
-      if (found != null) _selected = found;
-      _selectedLoading = false;
-    });
-    _pushResults(ref.read(mapResultsProvider));
   }
 
   Future<void> _openSearch() async {
@@ -629,6 +667,8 @@ class _RoundButton extends StatelessWidget {
 }
 
 /// Couches et style de carte.
+enum _MapTypeMode { standard, satellite, relief }
+
 class _LayersSheet extends ConsumerWidget {
   const _LayersSheet({this.scrollController});
 
@@ -639,45 +679,94 @@ class _LayersSheet extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final ctrl = ref.read(settingsProvider.notifier);
     final mapSource = ref.watch(providerResolverProvider).mapSource();
-    final satelliteAvailable = mapSource.available;
+    final mapSourceAvailable = mapSource.available;
     final config = ref.watch(appConfigProvider);
+    final selectedMode = s.showSatellite
+        ? _MapTypeMode.satellite
+        : (s.showRelief ? _MapTypeMode.relief : _MapTypeMode.standard);
+
+    void selectMode(_MapTypeMode mode) {
+      ctrl.update((x) => x.copyWith(
+            showSatellite: mode == _MapTypeMode.satellite,
+            showRelief: mode == _MapTypeMode.relief,
+          ));
+    }
+
     return SafeArea(
       child: SingleChildScrollView(
         controller: scrollController,
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle('Style de carte'),
+            const SectionTitle('Type de carte'),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _MapTypeTile(
+                  title: 'Carte',
+                  icon: Icons.map_outlined,
+                  mode: _MapTypeMode.standard,
+                  selected: selectedMode == _MapTypeMode.standard,
+                  onTap: () => selectMode(_MapTypeMode.standard),
+                ),
+                const SizedBox(width: 8),
+                _MapTypeTile(
+                  title: 'Satellite',
+                  icon: Icons.satellite_alt_rounded,
+                  mode: _MapTypeMode.satellite,
+                  selected: selectedMode == _MapTypeMode.satellite,
+                  enabled: mapSourceAvailable,
+                  onTap: () => selectMode(_MapTypeMode.satellite),
+                ),
+                const SizedBox(width: 8),
+                _MapTypeTile(
+                  title: 'Relief',
+                  icon: Icons.terrain_rounded,
+                  mode: _MapTypeMode.relief,
+                  selected: selectedMode == _MapTypeMode.relief,
+                  enabled: mapSourceAvailable,
+                  onTap: () => selectMode(_MapTypeMode.relief),
+                ),
+              ],
+            ),
+            if (!mapSourceAvailable)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(
+                  'Un fond cartographique de base est nécessaire pour changer de vue.',
+                  style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant),
+                ),
+              ),
+            const SectionTitle('Apparence'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final m in MapStyleChoice.values)
-                    ChoiceChip(label: Text(m.label), selected: s.mapStyle == m, onSelected: (_) => ctrl.update((x) => x.copyWith(mapStyle: m))),
+                    ChoiceChip(
+                      label: Text(tr(m.label)),
+                      selected: s.mapStyle == m,
+                      onSelected: (_) => ctrl.update((x) => x.copyWith(mapStyle: m)),
+                    ),
                 ],
               ),
             ),
-            const SectionTitle('Détails'),
+            const SectionTitle('Informations à afficher'),
             SwitchRow(title: 'Bâtiments', value: s.showBuildings, onChanged: (v) => ctrl.update((x) => x.copyWith(showBuildings: v))),
-            SwitchRow(
-              title: 'Satellite',
-              subtitle: satelliteAvailable ? 'Imagerie mondiale Sentinel-2 (2016–2017) et orthophotos IGN en France' : 'Aucun fournisseur cartographique disponible',
-              value: satelliteAvailable && s.showSatellite,
-              onChanged: satelliteAvailable ? (v) => ctrl.update((x) => x.copyWith(showSatellite: v)) : null,
-            ),
-            SwitchRow(title: 'Lieux d\'intérêt', value: s.showPoi, onChanged: (v) => ctrl.update((x) => x.copyWith(showPoi: v))),
-            SwitchRow(title: 'Transports en commun', subtitle: 'Lignes, arrêts et horaires ; zoomez pour les voir', value: s.showTransit, onChanged: (v) => ctrl.update((x) => x.copyWith(showTransit: v))),
-            SwitchRow(title: 'Hôtels', subtitle: 'Zoomez pour les afficher', value: s.showHotels, onChanged: (v) => ctrl.update((x) => x.copyWith(showHotels: v))),
-            SwitchRow(title: 'Restaurants', subtitle: 'Zoomez pour les afficher', value: s.showRestaurants, onChanged: (v) => ctrl.update((x) => x.copyWith(showRestaurants: v))),
-            SwitchRow(title: 'Sites touristiques', subtitle: 'Zoomez pour les afficher', value: s.showTourismSites, onChanged: (v) => ctrl.update((x) => x.copyWith(showTourismSites: v))),
+            SwitchRow(title: 'Lieux et points d’intérêt', value: s.showPoi, onChanged: (v) => ctrl.update((x) => x.copyWith(showPoi: v))),
+            SwitchRow(title: 'Transports en commun', subtitle: 'Lignes et arrêts disponibles dans la zone', value: s.showTransit, onChanged: (v) => ctrl.update((x) => x.copyWith(showTransit: v))),
+            SwitchRow(title: 'Hôtels', value: s.showHotels, onChanged: (v) => ctrl.update((x) => x.copyWith(showHotels: v))),
+            SwitchRow(title: 'Restaurants', value: s.showRestaurants, onChanged: (v) => ctrl.update((x) => x.copyWith(showRestaurants: v))),
+            SwitchRow(title: 'Sites touristiques', value: s.showTourismSites, onChanged: (v) => ctrl.update((x) => x.copyWith(showTourismSites: v))),
             SwitchRow(title: 'Pistes cyclables', value: s.showCycleways, onChanged: (v) => ctrl.update((x) => x.copyWith(showCycleways: v))),
-            SwitchRow(title: 'Signalements et incidents', subtitle: 'Nécessite un serveur Strasse', value: s.showTrafficEvents, onChanged: (v) => ctrl.update((x) => x.copyWith(showTrafficEvents: v))),
+            SwitchRow(title: 'Trafic et signalements', subtitle: 'Événements disponibles depuis la source configurée', value: s.showTrafficEvents, onChanged: (v) => ctrl.update((x) => x.copyWith(showTrafficEvents: v))),
             const Divider(height: 28),
             ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               leading: const Icon(Icons.public_rounded),
               title: const Text('Sources et crédits cartographiques'),
               subtitle: Column(
@@ -686,17 +775,184 @@ class _LayersSheet extends ConsumerWidget {
                   const Text('© Contributeurs OpenStreetMap · ODbL'),
                   if (config.tilesAttribution.trim().isNotEmpty) Text(config.tilesAttribution.trim()),
                   if (s.showSatellite) const Text('Imagerie : Copernicus Sentinel-2 · EOX et orthophotographies IGN (Licence Ouverte).'),
+                  if (s.showRelief) const Text('Relief : © Mapterhorn · données d’altitude ouvertes.'),
                   const Text('Données de transports en commun : OpenStreetMap · Transitous'),
                 ],
               ),
               trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-              onTap: () => launchUrl(Uri.parse(AppConfig.osmCopyrightUrl), mode: LaunchMode.externalApplication),
+              onTap: () => launchUrl(
+                Uri.parse(s.showRelief ? 'https://mapterhorn.com/attribution' : AppConfig.osmCopyrightUrl),
+                mode: LaunchMode.externalApplication,
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _MapTypeTile extends StatelessWidget {
+  const _MapTypeTile({
+    required this.title,
+    required this.icon,
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final String title;
+  final IconData icon;
+  final _MapTypeMode mode;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    return Expanded(
+      child: Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: Material(
+          color: selected ? cs.secondaryContainer : cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(15),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(15),
+            onTap: enabled ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      height: 62,
+                      width: double.infinity,
+                      child: CustomPaint(painter: _MapTypePreviewPainter(mode)),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(selected ? Icons.check_circle_rounded : icon, size: 15, color: selected ? cs.primary : cs.onSurfaceVariant),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          tr(title),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.tt.labelMedium?.copyWith(fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapTypePreviewPainter extends CustomPainter {
+  const _MapTypePreviewPainter(this.mode);
+
+  final _MapTypeMode mode;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final background = switch (mode) {
+      _MapTypeMode.standard => const Color(0xFFE8ECE5),
+      _MapTypeMode.satellite => const Color(0xFF687C55),
+      _MapTypeMode.relief => const Color(0xFFD8DED2),
+    };
+    canvas.drawRect(bounds, Paint()..color = background);
+
+    if (mode == _MapTypeMode.standard) {
+      final water = Path()
+        ..moveTo(size.width * 0.70, 0)
+        ..lineTo(size.width, 0)
+        ..lineTo(size.width, size.height * 0.55)
+        ..quadraticBezierTo(size.width * 0.78, size.height * 0.45, size.width * 0.70, size.height * 0.22)
+        ..close();
+      canvas.drawPath(water, Paint()..color = const Color(0xFF9FCBE1));
+      final park = RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.04, size.height * 0.05, size.width * 0.25, size.height * 0.35),
+        const Radius.circular(7),
+      );
+      canvas.drawRRect(park, Paint()..color = const Color(0xFFB7D2A9));
+      for (var i = 0; i < 6; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(size.width * (0.36 + (i % 3) * 0.12), size.height * (0.10 + (i ~/ 3) * 0.48), 9, 8),
+            const Radius.circular(2),
+          ),
+          Paint()..color = const Color(0xFFD5D8D1),
+        );
+      }
+    } else if (mode == _MapTypeMode.satellite) {
+      final fields = [
+        Rect.fromLTWH(size.width * 0.02, size.height * 0.06, size.width * 0.31, size.height * 0.42),
+        Rect.fromLTWH(size.width * 0.38, size.height * 0.08, size.width * 0.25, size.height * 0.38),
+        Rect.fromLTWH(size.width * 0.68, size.height * 0.12, size.width * 0.28, size.height * 0.42),
+        Rect.fromLTWH(size.width * 0.10, size.height * 0.58, size.width * 0.38, size.height * 0.34),
+      ];
+      for (var i = 0; i < fields.length; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(fields[i], const Radius.circular(4)),
+          Paint()..color = i.isEven ? const Color(0xFF7F9161) : const Color(0xFF9A9D6C),
+        );
+      }
+    } else {
+      final contours = Paint()
+        ..color = const Color(0xFF9BA98D)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1;
+      for (var i = 0; i < 5; i++) {
+        final path = Path()
+          ..addOval(Rect.fromCenter(
+            center: Offset(size.width * (0.28 + i * 0.12), size.height * (0.52 - i * 0.03)),
+            width: size.width * (0.28 + i * 0.11),
+            height: size.height * (0.25 + i * 0.08),
+          ));
+        canvas.drawPath(path, contours);
+      }
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, size.height * 0.9)
+          ..quadraticBezierTo(size.width * 0.35, size.height * 0.1, size.width * 0.72, size.height * 0.6)
+          ..lineTo(size.width, size.height * 0.15)
+          ..lineTo(size.width, size.height)
+          ..close(),
+        Paint()..color = const Color(0x446B765F),
+      );
+    }
+
+    final mainRoad = Paint()
+      ..color = mode == _MapTypeMode.satellite ? const Color(0xFFE5D9C1) : const Color(0xFFFFFFFF)
+      ..strokeWidth = mode == _MapTypeMode.relief ? 4 : 5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final path = Path()
+      ..moveTo(-4, size.height * 0.82)
+      ..cubicTo(size.width * 0.23, size.height * 0.55, size.width * 0.47, size.height * 0.65, size.width + 4, size.height * 0.20);
+    canvas.drawPath(path, mainRoad);
+    final centerLine = Paint()
+      ..color = mode == _MapTypeMode.satellite ? const Color(0xFFB5A989) : const Color(0xFFE4B86E)
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke;
+    canvas.drawPath(path, centerLine);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MapTypePreviewPainter oldDelegate) => oldDelegate.mode != mode;
 }
 
 /// Pastille de vitesse instantanée (valeur GPS, sans limite de vitesse : celle-ci n'apparaît qu'en navigation).

@@ -28,7 +28,7 @@ need_create=0
 [ -f android/gradlew ] || need_create=1
 [ -f ios/Runner.xcodeproj/project.pbxproj ] || need_create=1
 if [ "$need_create" = 1 ]; then
-  flutter create --org fr.strasse --project-name strasse --platforms android,ios .
+  flutter create --org com.pyramid --project-name strasse --platforms android,ios .
 fi
 
 flutter pub get

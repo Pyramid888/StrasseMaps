@@ -18,7 +18,7 @@ workflows:
         script: |
           set -e
           if [ ! -d android ]; then
-            flutter create --org fr.strasse --project-name strasse --platforms=android .
+            flutter create --org com.pyramid --project-name strasse --platforms=android .
           fi
 
           # Generate the iOS host project in a temporary Flutter app.

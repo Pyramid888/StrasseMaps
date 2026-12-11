@@ -70,5 +70,23 @@ void main() {
       expect(place!.name, 'Bâtiment communal');
       expect(place.category, 'Bâtiment');
     });
+    test('uses the reverse-geocoded address as the title when a place has no name', () {
+      const place = Place(
+        id: 'map:unnamed',
+        name: '',
+        point: tap,
+        address: '13 rue des Lilas, 69170 Tarare',
+        category: 'École',
+        source: 'map',
+      );
+      expect(place.title, '13 rue des Lilas, 69170 Tarare');
+    });
+
+    test('uses human-readable labels for common OSM values', () {
+      expect(Place.categoryLabel('highway', 'minor'), 'Route secondaire');
+      expect(Place.categoryLabel('highway', 'residential'), 'Rue résidentielle');
+      expect(Place.categoryLabel('leisure', 'swimming_pool'), 'Piscine');
+      expect(Place.categoryLabel('shop', 'unknown_shop'), 'Commerce');
+    });
   });
 }

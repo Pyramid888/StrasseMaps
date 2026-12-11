@@ -55,17 +55,7 @@ class PlaceInfoBlock extends ConsumerWidget {
               child: const Text('Lire la suite sur Wikipédia (CC BY-SA)'),
             ),
         ],
-        const SizedBox(height: 12),
-        Text('Vue immersive', style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
         MapillaryViewerPage(place: place, embedded: true, targetPoint: targetPoint ?? place.point),
-        Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(
-            'Images de rue communautaires Mapillary ou KartaView. Strasse choisit automatiquement une source disponible ; la couverture dépend des prises de vue publiées à proximité.',
-            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
-          ),
-        ),
       ],
     );
   }

@@ -126,6 +126,7 @@ class AppSettings {
     this.showTransit = false,
     this.showCycleways = true,
     this.showSatellite = false,
+    this.showRelief = false,
     this.mapDensity = 1,
     this.showTrafficEvents = true,
     this.markerColor = 0xFFD32F2F,
@@ -229,6 +230,7 @@ class AppSettings {
   final bool showTransit;
   final bool showCycleways;
   final bool showSatellite;
+  final bool showRelief;
 
   /// 0 = épuré, 1 = normal, 2 = détaillé.
   final int mapDensity;
@@ -321,6 +323,7 @@ class AppSettings {
     bool? showTransit,
     bool? showCycleways,
     bool? showSatellite,
+    bool? showRelief,
     int? mapDensity,
     bool? showTrafficEvents,
     int? markerColor,
@@ -391,6 +394,7 @@ class AppSettings {
         showTransit: showTransit ?? this.showTransit,
         showCycleways: showCycleways ?? this.showCycleways,
         showSatellite: showSatellite ?? this.showSatellite,
+        showRelief: showRelief ?? this.showRelief,
         mapDensity: mapDensity ?? this.mapDensity,
         showTrafficEvents: showTrafficEvents ?? this.showTrafficEvents,
         markerColor: markerColor ?? this.markerColor,
@@ -461,6 +465,7 @@ class AppSettings {
         'showTransit': showTransit,
         'showCycleways': showCycleways,
         'showSatellite': showSatellite,
+        'showRelief': showRelief,
         'mapDensity': mapDensity,
         'showTrafficEvents': showTrafficEvents,
         'markerColor': markerColor,
@@ -593,6 +598,7 @@ class AppSettings {
       showTransit: b('showTransit', d.showTransit),
       showCycleways: b('showCycleways', d.showCycleways),
       showSatellite: b('showSatellite', d.showSatellite),
+      showRelief: b('showRelief', d.showRelief),
       mapDensity: i('mapDensity', d.mapDensity).clamp(0, 2),
       showTrafficEvents: b('showTrafficEvents', d.showTrafficEvents),
       markerColor: i('markerColor', d.markerColor),

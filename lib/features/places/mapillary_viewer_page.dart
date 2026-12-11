@@ -625,9 +625,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
         (event.localPosition - previousPosition).distance <= 72) {
       _lastTapAt = null;
       _lastTapPosition = null;
-      if (!widget.embedded) {
-        _navigateSequence(event.localPosition.dx < width / 2 ? -1 : 1);
-      }
+      _navigateSequence(event.localPosition.dx < width / 2 ? -1 : 1);
       return;
     }
     _lastTapAt = now;
@@ -729,7 +727,21 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                 right: 0,
                 child: LinearProgressIndicator(minHeight: 2),
               ),
-            if (embedded)
+            if (embedded) ...[
+              Positioned(
+                top: 7,
+                left: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.58),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    child: Text('Vue de rue', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
               Positioned(
                 top: 7,
                 right: 7,
@@ -744,8 +756,28 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                     icon: const Icon(Icons.fullscreen_rounded),
                   ),
                 ),
-              )
-            else ...[
+              ),
+              if (_images.length > 1)
+                Positioned(
+                  left: 5,
+                  top: constraints.maxHeight / 2 - 20,
+                  child: _RoundPhotoControl(
+                    icon: Icons.chevron_left_rounded,
+                    tooltip: 'Photo précédente',
+                    onPressed: () => _navigateSequence(-1),
+                  ),
+                ),
+              if (_images.length > 1)
+                Positioned(
+                  right: 5,
+                  top: constraints.maxHeight / 2 - 20,
+                  child: _RoundPhotoControl(
+                    icon: Icons.chevron_right_rounded,
+                    tooltip: 'Photo suivante',
+                    onPressed: () => _navigateSequence(1),
+                  ),
+                ),
+            ] else ...[
               Positioned(
                 top: 8,
                 left: 8,
@@ -855,6 +887,8 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Une couverture absente n'affiche aucun bloc ni message dans la fiche du lieu.
+    if (widget.embedded && _images.isEmpty) return const SizedBox.shrink();
     if (widget.embedded) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(16),

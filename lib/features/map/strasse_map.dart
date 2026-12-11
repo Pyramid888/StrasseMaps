@@ -598,10 +598,10 @@ class StrasseMapController {
         : featureId;
     final street = valueFor(const ['addr:street', 'street']);
     final houseNumber = valueFor(const ['addr:housenumber', 'housenumber']);
-    final address = [if (street != null) street, if (houseNumber != null) houseNumber].join(' ');
+    final address = [if (houseNumber != null) houseNumber, if (street != null) street].join(' ');
     return Place(
       id: 'map:$stableId',
-      name: title,
+      name: name ?? '',
       point: point,
       address: address.isEmpty ? null : address,
       category: category,
@@ -615,12 +615,18 @@ class StrasseMapController {
 
   /// Lieu déjà repéré dans la zone touchée. Interroge le style chargé plutôt que des identifiants
   /// de couches propriétaires qui n'existent pas chez tous les fournisseurs MapLibre.
-  Future<Place?> placeAt(math.Point<double> screen, {GeoPoint? tappedPoint}) async {
+  Future<Place?> placeAt(math.Point<double> screen, {GeoPoint? tappedPoint, bool iconsOnly = false}) async {
     final c = _c;
     if (c == null) return null;
     try {
       final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 72, height: 72);
-      final layerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
+      final allLayerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
+      final layerIds = iconsOnly
+          ? allLayerIds.where((id) {
+              final normalized = id.toLowerCase();
+              return normalized.contains('badge') || normalized.contains('icon');
+            }).toList(growable: false)
+          : allLayerIds;
       if (layerIds.isEmpty) return null;
       final found = await c.queryRenderedFeaturesInRect(rect, layerIds, null);
       final ordered = found.toList();
@@ -640,6 +646,12 @@ class StrasseMapController {
         return priority(a).compareTo(priority(b));
       });
       for (final feature in ordered) {
+        if (iconsOnly) {
+          if (feature is! Map) continue;
+          final layer = feature['layer'];
+          final layerId = (layer is Map ? layer['id'] : null)?.toString().toLowerCase() ?? '';
+          if (!layerId.contains('badge') && !layerId.contains('icon')) continue;
+        }
         final place = placeFromRenderedFeature(feature, tappedPoint: tappedPoint);
         if (place != null) return place;
       }
@@ -1231,6 +1243,7 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
       settings.showTransit,
       settings.showCycleways,
       settings.showSatellite,
+      settings.showRelief,
       settings.mapDensity,
       brightness.name,
       src.tilesUrl,
@@ -1328,7 +1341,7 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
           },
           onMapClick: (math.Point<double> pt, ml.LatLng ll) async {
             if (widget.onPlaceTap != null) {
-              final place = await _controller.placeAt(pt, tappedPoint: GeoPoint(ll.latitude, ll.longitude));
+              final place = await _controller.placeAt(pt, tappedPoint: GeoPoint(ll.latitude, ll.longitude), iconsOnly: true);
               if (place != null) {
                 widget.onPlaceTap!(place);
                 return;
@@ -1336,13 +1349,8 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
             }
             widget.onTap?.call(GeoPoint(ll.latitude, ll.longitude));
           },
-          onMapLongClick: (math.Point<double> screenPoint, ml.LatLng ll) async {
-            final tappedPoint = GeoPoint(ll.latitude, ll.longitude);
-            if (widget.onPlaceTap != null) {
-              final place = await _controller.placeAt(screenPoint, tappedPoint: tappedPoint);
-              if (place != null) return;
-            }
-            widget.onLongPress?.call(tappedPoint);
+          onMapLongClick: (math.Point<double> screenPoint, ml.LatLng ll) {
+            widget.onLongPress?.call(GeoPoint(ll.latitude, ll.longitude));
           },
           onCameraIdle: widget.onCameraIdle,
           trackCameraPosition: true,
