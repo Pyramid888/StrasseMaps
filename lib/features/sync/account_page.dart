@@ -193,7 +193,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 'Avec le serveur Strasse hébergé, ils sont chiffrés sur votre appareil avant l\'envoi : le serveur ne peut pas les lire. Votre historique de trajets n\'est jamais synchronisé.',
           ),
           const SizedBox(height: 16),
-          _googleDriveCard(),
+          _googleAccountCard(),
           const SizedBox(height: 16),
           if (!api.configured)
             const InfoBanner(icon: Icons.settings_suggest_outlined, tone: BannerTone.warning, message: 'Aucun backend n\'est configuré : la synchronisation est indisponible. Renseignez votre projet Supabase ou un serveur Strasse dans Réglages > Services.')
