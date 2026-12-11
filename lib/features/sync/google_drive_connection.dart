@@ -4,7 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:strasse/core/config/app_config.dart';
 import 'package:strasse/core/storage/secure_store.dart';
 
-/// Résultat de la connexion Google. Le jeton d'accès reste éphémère.
+/// Résultat de la connexion Google. Les jetons restent éphémères.
 class GoogleAccountConnectionResult {
   const GoogleAccountConnectionResult({required this.email, required this.idToken, required this.accessToken});
   final String email;
