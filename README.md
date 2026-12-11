@@ -1,4 +1,4 @@
-# Strasse
+# StrasseMaps
 
 <p align="center">
   <img src="assets/app_icons/clair.png" alt="Strasse logo" width="220">
