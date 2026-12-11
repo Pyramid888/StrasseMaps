@@ -140,7 +140,7 @@ class FeedbackService {
     final mime = [
       'From: StrasseMaps <$from>',
       'To: srohsed.barjo.projet@gmail.com',
-      'Subject: \${subject(DateTime.now())}',
+      'Subject: ${subject(DateTime.now())}',
       'MIME-Version: 1.0',
       'Content-Type: text/plain; charset=UTF-8',
       'Content-Transfer-Encoding: base64',
@@ -159,7 +159,7 @@ class FeedbackService {
     final data = response.data;
     if (response.statusCode != 200 || data is! Map || data['id'] == null) {
       final reason = data is Map ? (data['error'] is Map ? (data['error'] as Map)['message'] : data['message'])?.toString() : null;
-      throw Failure(FailureKind.server, reason?.isNotEmpty == true ? reason! : 'Gmail a refusé l’envoi (HTTP \${response.statusCode ?? 0}).', code: 'gmail_send_failed');
+      throw Failure(FailureKind.server, reason?.isNotEmpty == true ? reason! : 'Gmail a refusé l’envoi (HTTP ${response.statusCode ?? 0}).', code: 'gmail_send_failed');
     }
   }
 }
