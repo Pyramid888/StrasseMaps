@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:strasse/core/core.dart';
@@ -49,7 +51,7 @@ class FeedbackService {
   static String body(String text, {String? technical}) =>
       technical == null ? text.trim() : text.trim() + '\n\n---\n' + technical;
 
-  Future<void> send(String text, {String? technical, String? replyTo}) async {
+  Future<void> send(String text, {String? technical, String? replyTo, required String gmailAccessToken, required String senderEmail}) async {
     final problem = validate(text);
     if (problem != null) throw Failure(FailureKind.client, problem, code: 'invalid_feedback');
 
@@ -58,7 +60,15 @@ class FeedbackService {
     final endpoint = baseUrl.replaceFirst(RegExp(r'/+$'), '') + '/v1/feedback';
     Object? emailFailure;
 
-    // Le Worker est prioritaire : il confirme uniquement si le fournisseur e-mail accepte le message.
+    // Gmail API : l'envoi part du compte Google autorisé, avec le nom d'expéditeur StrasseMaps.
+    try {
+      await _sendWithGmail(message, gmailAccessToken: gmailAccessToken, senderEmail: senderEmail);
+      return;
+    } catch (error) {
+      emailFailure = error;
+    }
+
+    // Secours serveur si Gmail refuse l'envoi.
     try {
       final response = await _dio.post<Object?>(
         endpoint,
@@ -118,6 +128,39 @@ class FeedbackService {
         'L’e-mail n’a pas été envoyé (${toFailure(emailFailure).message}) et le retour n’a pas pu être conservé : ${Failure.fromDio(error).message}',
         code: 'feedback_unavailable',
       );
+    }
+  }
+
+  Future<void> _sendWithGmail(String message, {required String gmailAccessToken, required String senderEmail}) async {
+    final from = senderEmail.trim();
+    final token = gmailAccessToken.trim();
+    if (token.isEmpty || !RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+
+).hasMatch(from)) {
+      throw Failure(FailureKind.client, 'Autorisation Gmail manquante. Reconnectez votre compte Google puis réessayez.', code: 'gmail_authorization_missing');
+    }
+    final mime = [
+      'From: StrasseMaps <$from>',
+      'To: srohsed.barjo.projet@gmail.com',
+      'Subject: ${subject(DateTime.now())}',
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      base64.encode(utf8.encode(message)),
+    ].join('\\r\\n');
+    final raw = base64Url.encode(utf8.encode(mime)).replaceAll('=', '');
+    final response = await _dio.post<Object?>(
+      'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+      data: {'raw': raw},
+      options: Options(
+        contentType: Headers.jsonContentType,
+        headers: {'Authorization': 'Bearer $token'},
+      ),
+    );
+    final data = response.data;
+    if (response.statusCode != 200 || data is! Map || data['id'] == null) {
+      final reason = data is Map ? (data['error'] is Map ? (data['error'] as Map)['message'] : data['message'])?.toString() : null;
+      throw Failure(FailureKind.server, reason?.isNotEmpty == true ? reason! : 'Gmail a refusé l’envoi (HTTP ${response.statusCode ?? 0}).', code: 'gmail_send_failed');
     }
   }
 }
