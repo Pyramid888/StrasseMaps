@@ -119,9 +119,9 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
           InfoBanner(
             icon: Icons.privacy_tip_outlined,
             tone: BannerTone.info,
-            message: 'Le message, la date et la version de Strasse sont enregistrés dans Supabase. Si Supabase est momentanément indisponible, le serveur Strasse est essayé en secours. Aucune position ni identifiant de compte n’est joint.',
+            message: 'Le message est envoyé par le serveur Strasse à l’adresse de contact du projet. Si l’envoi échoue, Strasse tente de conserver le message dans Supabase et vous indique clairement que l’e-mail n’est pas parti. Aucune position ni identifiant de compte n’est joint.',
           ),
-          if (_sent) const Padding(padding: EdgeInsets.only(top: 12), child: InfoBanner(icon: Icons.check_circle_outline_rounded, tone: BannerTone.info, message: 'Merci, votre retour a été enregistré.')),
+          if (_sent) const Padding(padding: EdgeInsets.only(top: 12), child: InfoBanner(icon: Icons.check_circle_outline_rounded, tone: BannerTone.info, message: 'Merci, votre retour a été envoyé.')),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
