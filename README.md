@@ -25,17 +25,17 @@
 
 ---
 
-## About Strasse
+## About StrasseMaps
 
-Strasse is a navigation app I'm developing as an independent project. The idea is simple: build a useful GPS app with a clean interface, plenty of customization options and as few unnecessary restrictions as possible.
+StrasseMaps is a navigation app I'm developing as an independent project. The idea is simple: build a useful GPS app with a clean interface, plenty of customization options and as few unnecessary restrictions as possible.
 
-It is designed for everyday journeys, whether you're driving, walking or cycling. Maps, routing and other services can be configured independently, so Strasse isn't tied to a single provider.
+It is designed for everyday journeys, whether you're driving, walking or cycling. Maps, routing and other services can be configured independently, so StrasseMaps isn't tied to a single provider.
 
 The app is built with Flutter and Dart and is available for both Android and iOS.
 
 ## Screenshots
 
-Here are a few views of Strasse.
+Here are a few views of StrasseMaps.
 
 <p align="center">
   <img src="docs/screenshots/home.jpeg" width="24%" alt="Strasse home screen">
@@ -70,7 +70,7 @@ Here are a few views of Strasse.
 
 ### Offline maps and routing
 
-Strasse includes offline map and routing features for areas you've downloaded in advance.
+StrasseMaps includes offline map and routing features for areas you've downloaded in advance.
 
 Offline routing uses locally stored OpenStreetMap road data. It is useful when an internet connection isn't available, although it has fewer options than online routing.
 
@@ -88,7 +88,7 @@ Other parts of the app include:
 
 ### Customization
 
-Strasse offers several ways to adjust the app to your preferences:
+StrasseMaps offers several ways to adjust the app to your preferences:
 
 - Light and dark themes.
 - Map appearance and colors.
@@ -99,7 +99,7 @@ Strasse offers several ways to adjust the app to your preferences:
 
 ## Maps and service providers
 
-Strasse uses open-source mapping technology and lets you choose compatible service providers.
+StrasseMaps uses open-source mapping technology and lets you choose compatible service providers.
 
 | Service | Technology |
 |---|---|
@@ -118,7 +118,7 @@ OpenStreetMap data is © OpenStreetMap contributors. See the [OpenStreetMap copy
 
 ## Privacy
 
-Privacy is one of the reasons behind Strasse.
+Privacy is one of the reasons behind StrasseMaps.
 
 The app is designed to work without requiring an account for its basic navigation features. Location is used for the features that need it, and external map or routing requests are sent to the providers configured by the user.
 
@@ -130,7 +130,7 @@ For more information, see [Privacy documentation](docs/CONFIDENTIALITE.md).
 
 ## Tested devices and bug reports
 
-Strasse has been tested on several Android and iOS devices.
+StrasseMaps has been tested on several Android and iOS devices.
 
 Different devices and operating system versions can still behave differently, and bugs may occur. If you find something that doesn't work as expected, please report it in [GitHub Issues](https://github.com/lastapps888/Strasse/issues).
 
@@ -146,7 +146,7 @@ Feature suggestions are welcome too.
 
 ## Technology
 
-Strasse is built with:
+StrasseMaps is built with:
 
 - **Flutter and Dart** for the mobile application.
 - **Riverpod** for state management.
@@ -188,7 +188,7 @@ A few useful files if you want to explore the project:
 
 ## Contributing
 
-Strasse is an independent project, and suggestions, bug reports and contributions are welcome.
+StrasseMaps is an independent project, and suggestions, bug reports and contributions are welcome.
 
 If you want to contribute, open an issue first to discuss larger changes. Pull requests should focus on one change at a time and include a short explanation of what was changed.
 
@@ -196,7 +196,7 @@ Please avoid committing private API keys, passwords or signing certificates.
 
 ## License
 
-Copyright (c) [2026] Lastapps888. All rights reserved.
+Copyright (c) [2026] Pyramid888. All rights reserved.
 
 Public access to this source code is granted solely for the purposes of consultation,
 learning, and personal inspiration.
@@ -208,7 +208,7 @@ part of this code is strictly prohibited without prior written authorization.
 manner is prohibited. Only the reuse of limited excerpts or the general
 structure for a separate project is permitted.
 3. Mandatory attribution: Any reuse, even partial, must clearly credit the
-original author (Lastapps888) and include a link to this repository.
+original author (Pyramid888) and include a link to this repository.
 4. Mandatory notification: Before publishing or making available online any
 project that incorporates a portion of this code, you must notify the
 author at the following address: srohsed.barjo.projet@gmail.com.
@@ -217,5 +217,5 @@ Any use that does not comply with these terms constitutes a copyright infringeme
 ---
 
 <p align="center">
-  Made by <strong>lastapps888</strong>
+  Made by <strong>pyramid888</strong>
 </p>
