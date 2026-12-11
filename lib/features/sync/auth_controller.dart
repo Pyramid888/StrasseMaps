@@ -55,6 +55,15 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> register(String email, String password) => _auth(() => api.register(email, password));
   Future<void> login(String email, String password) => _auth(() => api.login(email, password));
 
+  /// Connexion Google via Supabase Auth ; le moteur de synchronisation existant est ensuite utilisé.
+  Future<void> loginWithGoogle(String idToken, String email) async {
+    if (api is! SupabaseBackend) {
+      state = state.copyWith(error: 'La connexion Google nécessite le backend Supabase. Sélectionnez Supabase dans Réglages > Services > Compte.');
+      return;
+    }
+    await _auth(() => (api as SupabaseBackend).loginWithGoogleIdToken(idToken, email));
+  }
+
   /// Valide le lien e-mail ouvert par le schéma natif Strasse après l'inscription Supabase.
   Future<void> handleSupabaseCallback(Uri uri) async {
     if (api is! SupabaseBackend) return;
