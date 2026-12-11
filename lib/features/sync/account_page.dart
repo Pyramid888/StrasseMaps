@@ -8,7 +8,6 @@ import 'package:strasse/data/providers/providers.dart';
 import 'package:flutter/services.dart';
 import 'package:strasse/data/providers/strasse_cloud_backend.dart';
 import 'package:strasse/features/sync/auth_controller.dart';
-import 'package:strasse/features/sync/google_drive_connection.dart';
 
 /// Compte facultatif : connexion, création, synchronisation, déconnexion et suppression du compte serveur.
 class AccountPage extends ConsumerStatefulWidget {
