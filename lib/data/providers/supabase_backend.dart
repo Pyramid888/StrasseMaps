@@ -169,6 +169,19 @@ class SupabaseBackend implements AccountBackend {
         return _save(r.data as Map, email);
       });
 
+  /// Échange un jeton OpenID Connect Google contre une session Supabase.
+  /// Le jeton Google n'est jamais conservé : seuls les jetons de session Supabase le sont.
+  Future<String> loginWithGoogleIdToken(String idToken, String email) => _guard(() async {
+        final token = idToken.trim();
+        if (token.isEmpty) throw const Failure(FailureKind.client, 'Jeton Google manquant.', code: 'google_token_missing');
+        final response = await _dio.post(
+          '/auth/v1/token',
+          queryParameters: {'grant_type': 'id_token'},
+          data: {'provider': 'google', 'id_token': token},
+        );
+        return _save(response.data as Map, email);
+      });
+
   /// Termine la confirmation e-mail Supabase après le retour de l'URL de redirection native.
   /// Accepte le format implicite (access_token/refresh_token) et le format token_hash de GoTrue.
   Future<String> handleEmailConfirmation(Uri uri) => _guard(() async {
