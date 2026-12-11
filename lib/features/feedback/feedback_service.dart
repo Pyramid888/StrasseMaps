@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:strasse/core/core.dart';
 
-/// Enregistre les retours dans Supabase ; le Worker Strasse reste le secours si PostgREST est indisponible.
+/// Envoie les retours par e-mail via le Worker Strasse ; Supabase ne sert que de stockage de secours.
 class FeedbackService {
   FeedbackService({
     Dio? dio,
