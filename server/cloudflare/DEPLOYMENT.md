@@ -22,16 +22,14 @@ npm run db:init
 
 ## 2. Configurer l'envoi d'e-mails Cloudflare (recommandé)
 
-Le dépôt déclare déjà le binding `EMAIL` dans `wrangler.toml`. Dans le tableau de bord Cloudflare, ouvrez **Compute > Email Service > Email Sending**, puis activez un domaine expéditeur qui utilise le DNS Cloudflare. Cloudflare configure les entrées SPF, DKIM et DMARC nécessaires. Ajoutez et vérifiez ensuite l'adresse qui recevra les retours.
+Le dépôt déclare déjà le binding `EMAIL` dans `wrangler.toml`. Dans le tableau de bord Cloudflare, ouvrez **Compute > Email Service > Email Sending**, puis activez un domaine expéditeur qui utilise le DNS Cloudflare. Cloudflare configure les entrées SPF, DKIM et DMARC nécessaires. Ajoutez et vérifiez ensuite l'adresse qui recevra les retours. La destination Strasse est déjà configurée : `srohsed.barjo.projet@gmail.com`.
 
-Enregistrez les deux adresses comme secrets Worker (ne les écrivez jamais dans Git, dans `config/env.json` ou dans l'application) :
+Enregistrez l'adresse d'expédition comme secret Worker (ne l'écrivez jamais dans Git, dans `config/env.json` ou dans l'application) :
 
 ```bash
-npx wrangler secret put FEEDBACK_TO
 npx wrangler secret put FEEDBACK_FROM
 ```
 
-- `FEEDBACK_TO` : adresse de réception vérifiée dans Cloudflare Email Service.
 - `FEEDBACK_FROM` : expéditeur appartenant au domaine activé, par exemple `Strasse <retours@votre-domaine.fr>`. La destination `srohsed.barjo.projet@gmail.com` est déjà renseignée dans `wrangler.toml`.
 
 Sur le forfait Workers Free, l'envoi est gratuit vers les destinataires vérifiés du compte. Pour envoyer à des destinataires non vérifiés, Cloudflare demande le forfait Workers Paid. La limite quotidienne dépend de l'ancienneté et de la réputation du compte.
