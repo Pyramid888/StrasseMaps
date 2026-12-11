@@ -32,7 +32,7 @@ npx wrangler secret put FEEDBACK_FROM
 ```
 
 - `FEEDBACK_TO` : adresse de réception vérifiée dans Cloudflare Email Service.
-- `FEEDBACK_FROM` : expéditeur appartenant au domaine activé, par exemple `Strasse <retours@votre-domaine.fr>`.
+- `FEEDBACK_FROM` : expéditeur appartenant au domaine activé, par exemple `Strasse <retours@votre-domaine.fr>`. La destination `srohsed.barjo.projet@gmail.com` est déjà renseignée dans `wrangler.toml`.
 
 Sur le forfait Workers Free, l'envoi est gratuit vers les destinataires vérifiés du compte. Pour envoyer à des destinataires non vérifiés, Cloudflare demande le forfait Workers Paid. La limite quotidienne dépend de l'ancienneté et de la réputation du compte.
 
