@@ -47,9 +47,20 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     setState(() { _googleBusy = true; _googleError = null; });
     try {
       final result = await ref.read(googleDriveConnectionProvider).connect();
+      final currentEmail = ref.read(authProvider).email;
+      if (currentEmail != null && currentEmail.toLowerCase() != result.email.toLowerCase()) {
+        await ref.read(googleDriveConnectionProvider).disconnect();
+        throw Exception('Un autre compte Strasse est déjà connecté. Déconnectez-le avant de changer de compte Google.');
+      }
+      await ref.read(authProvider.notifier).loginWithGoogle(result.idToken, result.email);
+      final auth = ref.read(authProvider);
+      if (!auth.signedIn) {
+        await ref.read(googleDriveConnectionProvider).disconnect();
+        throw Exception(auth.error ?? 'La connexion Google à Supabase a échoué.');
+      }
       if (!mounted) return;
       setState(() => _googleEmail = result.email);
-      showMessage(context, 'Compte Google connecté. Accès au dossier privé Strasse autorisé.');
+      showMessage(context, 'Compte Google connecté. Synchronisation Strasse activée.');
     } catch (e) {
       if (!mounted) return;
       setState(() => _googleError = e.toString().replaceFirst('Exception: ', ''));
@@ -203,19 +214,19 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               const Icon(Icons.cloud_outlined, size: 28),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Google Drive', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text('Connexion Google', style: TextStyle(fontWeight: FontWeight.w700)),
                 Text(_googleEmail ?? 'Connexion facultative', style: Theme.of(context).textTheme.bodySmall),
               ])),
               if (_googleEmail != null) const Icon(Icons.check_circle_rounded, color: Colors.green),
             ]),
             const SizedBox(height: 8),
-            const Text('Autorise Strasse à utiliser uniquement son dossier privé dans Google Drive. Strasse ne peut pas parcourir vos autres fichiers Drive.'),
+            const Text('Connecte votre compte Google à Strasse. Vos favoris, collections, trajets planifiés et préférences sont ensuite synchronisés via le compte Strasse associé. L’accès demandé à Drive est limité au dossier privé de Strasse.'),
             const SizedBox(height: 12),
             if (_googleEmail == null)
               FilledButton.icon(
                 onPressed: _googleBusy ? null : _connectGoogle,
                 icon: _googleBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.login_rounded),
-                label: const Text('Connecter Google'),
+                label: const Text('Connecter et synchroniser'),
               )
             else
               OutlinedButton.icon(
