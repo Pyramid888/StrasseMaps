@@ -72,6 +72,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   Future<void> _disconnectGoogle() async {
     setState(() { _googleBusy = true; _googleError = null; });
     try {
+      await ref.read(authProvider.notifier).logout();
       await ref.read(googleDriveConnectionProvider).disconnect();
       if (mounted) setState(() => _googleEmail = null);
     } catch (e) {
@@ -220,7 +221,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               if (_googleEmail != null) const Icon(Icons.check_circle_rounded, color: Colors.green),
             ]),
             const SizedBox(height: 8),
-            const Text('Connecte votre compte Google à Strasse. Vos favoris, collections, trajets planifiés et préférences sont ensuite synchronisés via le compte Strasse associé. L’accès demandé à Drive est limité au dossier privé de Strasse.'),
+            const Text('Connecte votre compte Google à Strasse. Vos favoris, collections, trajets planifiés et préférences sont ensuite synchronisés via le compte Strasse associé. La synchronisation passe par le compte Strasse associé à cette identité Google.'),
             const SizedBox(height: 12),
             if (_googleEmail == null)
               FilledButton.icon(
