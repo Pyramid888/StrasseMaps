@@ -20,11 +20,15 @@ class SecureStore {
   static const _kAccess = 'accessToken';
   static const _kRefresh = 'refreshToken';
   static const _kEmail = 'accountEmail';
+  static const _kGoogleEmail = 'google.accountEmail';
+  static const _kGoogleId = 'google.accountId';
 
   String installId = '';
   String? accessToken;
   String? refreshToken;
   String? accountEmail;
+  String? googleAccountEmail;
+  String? googleAccountId;
 
   /// Lecture / écriture d'une valeur arbitraire (identifiants de services). Les erreurs de stockage sont absorbées.
   Future<String?> readRaw(String key) async {
@@ -55,6 +59,8 @@ class SecureStore {
       accessToken = await _storage.read(key: _kAccess);
       refreshToken = await _storage.read(key: _kRefresh);
       accountEmail = await _storage.read(key: _kEmail);
+      googleAccountEmail = await _storage.read(key: _kGoogleEmail);
+      googleAccountId = await _storage.read(key: _kGoogleId);
     } catch (_) {
       // Stockage sécurisé indisponible (appareil sans verrouillage, données corrompues) : session éphémère.
       if (installId.isEmpty) installId = const Uuid().v4();
@@ -72,6 +78,20 @@ class SecureStore {
       await _storage.write(key: _kRefresh, value: refresh);
       if (email != null) await _storage.write(key: _kEmail, value: email);
     } catch (_) {}
+  }
+
+  Future<void> saveGoogleAccount({required String email, required String id}) async {
+    googleAccountEmail = email;
+    googleAccountId = id;
+    await writeRaw(_kGoogleEmail, email);
+    await writeRaw(_kGoogleId, id);
+  }
+
+  Future<void> clearGoogleAccount() async {
+    googleAccountEmail = null;
+    googleAccountId = null;
+    await writeRaw(_kGoogleEmail, null);
+    await writeRaw(_kGoogleId, null);
   }
 
   Future<void> clearSession() async {

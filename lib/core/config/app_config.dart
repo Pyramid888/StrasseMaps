@@ -18,6 +18,9 @@ class AppConfig {
     this.supabaseAnonKey = '',
     this.openTripMapKey = '',
     this.spotifyClientId = '',
+    this.googleWebClientId = '',
+    this.googleIosClientId = '',
+    this.googleIosReversedClientId = '',
     this.mapillaryAccessToken = '',
     this.contact = '',
   });
@@ -40,6 +43,9 @@ class AppConfig {
     supabaseAnonKey: String.fromEnvironment('STRASSE_SUPABASE_ANON_KEY', defaultValue: defaultSupabasePublishableKey),
     openTripMapKey: String.fromEnvironment('STRASSE_OPENTRIPMAP_KEY'),
     spotifyClientId: String.fromEnvironment('STRASSE_SPOTIFY_CLIENT_ID'),
+    googleWebClientId: String.fromEnvironment('STRASSE_GOOGLE_WEB_CLIENT_ID'),
+    googleIosClientId: String.fromEnvironment('STRASSE_GOOGLE_IOS_CLIENT_ID'),
+    googleIosReversedClientId: String.fromEnvironment('STRASSE_GOOGLE_IOS_REVERSED_CLIENT_ID'),
     mapillaryAccessToken: String.fromEnvironment('STRASSE_MAPILLARY_ACCESS_TOKEN'),
     contact: String.fromEnvironment('STRASSE_CONTACT'),
   );
@@ -64,6 +70,11 @@ class AppConfig {
   /// Clé gratuite OpenTripMap, identifiant client Spotify (PKCE, public).
   final String openTripMapKey;
   final String spotifyClientId;
+
+  /// Identifiants OAuth publics Google : client Web et client iOS.
+  final String googleWebClientId;
+  final String googleIosClientId;
+  final String googleIosReversedClientId;
 
   /// Jeton d'accès client MapillaryJS (public, aucune clé secrète côté application).
   final String mapillaryAccessToken;

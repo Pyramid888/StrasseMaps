@@ -8,6 +8,7 @@ import 'package:strasse/data/providers/providers.dart';
 import 'package:flutter/services.dart';
 import 'package:strasse/data/providers/strasse_cloud_backend.dart';
 import 'package:strasse/features/sync/auth_controller.dart';
+import 'package:strasse/features/sync/google_drive_connection.dart';
 
 /// Compte facultatif : connexion, création, synchronisation, déconnexion et suppression du compte serveur.
 class AccountPage extends ConsumerStatefulWidget {
@@ -23,12 +24,51 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   final _form = GlobalKey<FormState>();
   bool _register = false;
   bool _obscure = true;
+  bool _googleBusy = false;
+  String? _googleEmail;
+  String? _googleError;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _googleEmail = ref.read(secureStoreProvider).googleAccountEmail);
+    });
+  }
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _connectGoogle() async {
+    setState(() { _googleBusy = true; _googleError = null; });
+    try {
+      final result = await ref.read(googleDriveConnectionProvider).connect();
+      if (!mounted) return;
+      setState(() => _googleEmail = result.email);
+      showMessage(context, 'Compte Google connecté. Accès au dossier privé Strasse autorisé.');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _googleError = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
+
+  Future<void> _disconnectGoogle() async {
+    setState(() { _googleBusy = true; _googleError = null; });
+    try {
+      await ref.read(googleDriveConnectionProvider).disconnect();
+      if (mounted) setState(() => _googleEmail = null);
+    } catch (e) {
+      if (mounted) setState(() => _googleError = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -142,6 +182,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 'Avec le serveur Strasse hébergé, ils sont chiffrés sur votre appareil avant l\'envoi : le serveur ne peut pas les lire. Votre historique de trajets n\'est jamais synchronisé.',
           ),
           const SizedBox(height: 16),
+          _googleDriveCard(),
+          const SizedBox(height: 16),
           if (!api.configured)
             const InfoBanner(icon: Icons.settings_suggest_outlined, tone: BannerTone.warning, message: 'Aucun backend n\'est configuré : la synchronisation est indisponible. Renseignez votre projet Supabase ou un serveur Strasse dans Réglages > Services.')
           else if (!auth.signedIn)
@@ -153,6 +195,39 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       ),
     );
   }
+
+  Widget _googleDriveCard() => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Icon(Icons.cloud_outlined, size: 28),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Google Drive', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(_googleEmail ?? 'Connexion facultative', style: Theme.of(context).textTheme.bodySmall),
+              ])),
+              if (_googleEmail != null) const Icon(Icons.check_circle_rounded, color: Colors.green),
+            ]),
+            const SizedBox(height: 8),
+            const Text('Autorise Strasse à utiliser uniquement son dossier privé dans Google Drive. Strasse ne peut pas parcourir vos autres fichiers Drive.'),
+            const SizedBox(height: 12),
+            if (_googleEmail == null)
+              FilledButton.icon(
+                onPressed: _googleBusy ? null : _connectGoogle,
+                icon: _googleBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.login_rounded),
+                label: const Text('Connecter Google'),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: _googleBusy ? null : _disconnectGoogle,
+                icon: const Icon(Icons.link_off_rounded),
+                label: const Text('Déconnecter Google'),
+              ),
+            if (_googleError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_googleError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+          ]),
+        ),
+      );
 
   Widget _authForm(BuildContext context, bool busy) => Form(
         key: _form,

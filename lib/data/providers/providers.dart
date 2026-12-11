@@ -43,6 +43,7 @@ import 'package:strasse/features/services/credentials_store.dart';
 import 'package:strasse/data/providers/poi_service.dart';
 import 'package:strasse/data/providers/place_info_service.dart';
 import 'package:strasse/data/providers/strasse_cloud_backend.dart';
+import 'package:strasse/features/sync/google_drive_connection.dart';
 import 'package:strasse/data/providers/search_ranking.dart';
 import 'package:strasse/features/navigation/speed_cameras.dart';
 import 'package:strasse/data/providers/geocoding_service.dart';
@@ -177,6 +178,12 @@ final strasseApiProvider = Provider<AccountBackend>((ref) {
 
 /// Clé de récupération fraîchement créée, à montrer une seule fois (puis effacée de la mémoire).
 final recoveryKeyProvider = StateProvider<String?>((ref) => null);
+
+/// Connexion Google facultative, avec accès limité au dossier privé de Strasse dans Drive.
+final googleDriveConnectionProvider = Provider<GoogleDriveConnection>((ref) => GoogleDriveConnection(
+      config: ref.watch(appConfigProvider),
+      secure: ref.watch(secureStoreProvider),
+    ));
 
 /// Backend des signalements. Il suit le compte lorsque les deux utilisent le même service ; sinon il lit le
 /// service choisi pour les signalements (lecture publique, écriture réservée aux comptes).
