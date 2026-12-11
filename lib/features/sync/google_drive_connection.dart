@@ -6,9 +6,10 @@ import 'package:strasse/core/storage/secure_store.dart';
 
 /// Résultat de la connexion Google. Le jeton d'accès reste éphémère.
 class GoogleAccountConnectionResult {
-  const GoogleAccountConnectionResult({required this.email, required this.idToken});
+  const GoogleAccountConnectionResult({required this.email, required this.idToken, required this.accessToken});
   final String email;
   final String idToken;
+  final String accessToken;
 }
 
 /// Authentification Google OpenID Connect pour le compte Strasse.
@@ -50,8 +51,11 @@ class GoogleAccountConnection {
     final authentication = account.authentication;
     final idToken = authentication.idToken?.trim() ?? '';
     if (idToken.isEmpty) throw Exception('Google n’a pas fourni de jeton OpenID Connect. Vérifiez le Client ID Web et le Client ID iOS/Android.');
+    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile']);
+    final accessToken = authorization.accessToken.trim();
+    if (accessToken.isEmpty) throw Exception('Google n’a pas fourni de jeton d’accès pour valider la connexion auprès de Supabase.');
     await secure.saveGoogleAccount(email: account.email, id: account.id);
-    return GoogleAccountConnectionResult(email: account.email, idToken: idToken);
+    return GoogleAccountConnectionResult(email: account.email, idToken: idToken, accessToken: accessToken);
   }
 
   /// Déconnecte Google et efface l'identité Google locale.
