@@ -9,6 +9,10 @@ database_name = "strasse"
 # Remplacé par l'identifiant donné par : npx wrangler d1 create strasse
 database_id = "REMPLACER_PAR_L_ID_D1"
 
+# Adresse de destination des retours Strasse. L'expéditeur doit être un domaine vérifié dans Cloudflare Email Service.
+[vars]
+FEEDBACK_TO = "srohsed.barjo.projet@gmail.com"
+
 # Envoi transactionnel intégré à Cloudflare Email Service (aucune clé Resend nécessaire).
 [[send_email]]
 name = "EMAIL"
