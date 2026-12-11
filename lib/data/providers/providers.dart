@@ -179,8 +179,8 @@ final strasseApiProvider = Provider<AccountBackend>((ref) {
 /// Clé de récupération fraîchement créée, à montrer une seule fois (puis effacée de la mémoire).
 final recoveryKeyProvider = StateProvider<String?>((ref) => null);
 
-/// Connexion Google facultative, avec accès limité au dossier privé de Strasse dans Drive.
-final googleDriveConnectionProvider = Provider<GoogleDriveConnection>((ref) => GoogleDriveConnection(
+/// Connexion Google utilisée comme identité du compte Strasse et du moteur de synchronisation.
+final googleAccountConnectionProvider = Provider<GoogleAccountConnection>((ref) => GoogleAccountConnection(
       config: ref.watch(appConfigProvider),
       secure: ref.watch(secureStoreProvider),
     ));
