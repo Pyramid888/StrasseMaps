@@ -60,6 +60,9 @@ jobs:
   android-release:
     name: Android release compilation
     runs-on: ubuntu-latest
+    concurrency:
+      group: strasse-android-oauth-debug-keystore
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,20 +82,45 @@ jobs:
       - name: Prepare Android and iOS native projects
         run: bash tool/ci_prepare.sh android
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Restore persistent Android OAuth debug keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: strasse-android-oauth-debug-keystore-v1
+
+      - name: Ensure Android signing key exists
+        id: android-signing-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          if [[ ! -s "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000
+          fi
+          test -s "$HOME/.android/debug.keystore"
+
+      - name: Save persistent Android OAuth debug keystore
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ~/.android/debug.keystore
+          key: strasse-android-oauth-debug-keystore-v1
 
       - name: Display Android OAuth SHA-1 fingerprint
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find build/app/outputs/flutter-apk -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          test -n "$APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -x "$APKSIGNER"
-          CERT_INFO="$("$APKSIGNER" verify --print-certs "$APK")"
+          CERT_INFO="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey)"
           printf '%s\\n' "$CERT_INFO"
-          SHA1="$(printf '%s\\n' "$CERT_INFO" | sed -n 's/.*certificate SHA-1 digest: //p' | head -n 1)"
+          SHA1="$(printf '%s\\n' "$CERT_INFO" | sed -n 's/^[[:space:]]*SHA1: //p' | head -n 1)"
           test -n "$SHA1"
           {
             echo "## Android OAuth certificate"
@@ -101,8 +129,12 @@ jobs:
             echo
             echo "**SHA-1:** `$SHA1`"
             echo
-            echo "> This is the certificate that signed this workflow's APK. The current workflow falls back to the temporary runner's debug key when no release keystore is configured. Do not treat it as a permanent Google Play release fingerprint."
+            echo "> This stable CI debug certificate is also used to sign release APKs when no production keystore is configured. It is suitable for the current test OAuth client, not a permanent Google Play signing fingerprint."
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Android OAuth SHA-1::$SHA1"
+
+      - name: Build release APK
+        run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
