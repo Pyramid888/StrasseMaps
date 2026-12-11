@@ -53,7 +53,14 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
       _sent = false;
     });
     try {
-      await _service().send(_text.text, technical: _technical ? FeedbackService.technicalInfo() : null, replyTo: _reply.text);
+      final gmail = await ref.read(googleAccountConnectionProvider).authorizeGmailSend();
+      await _service().send(
+        _text.text,
+        technical: _technical ? FeedbackService.technicalInfo() : null,
+        replyTo: _reply.text,
+        gmailAccessToken: gmail.accessToken,
+        senderEmail: gmail.email,
+      );
       _lastSend = DateTime.now();
       if (!mounted) return;
       setState(() {
@@ -119,7 +126,7 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
           InfoBanner(
             icon: Icons.privacy_tip_outlined,
             tone: BannerTone.info,
-            message: 'Le message est envoyé par le serveur Strasse à l’adresse de contact du projet. Si l’envoi échoue, Strasse tente de conserver le message dans Supabase et vous indique clairement que l’e-mail n’est pas parti. Aucune position ni identifiant de compte n’est joint.',
+            message: 'Le message est envoyé depuis le compte Google connecté, sous le nom StrasseMaps, à srohsed.barjo.projet@gmail.com. La première utilisation demande l’autorisation Gmail. Si Gmail refuse l’envoi, Strasse tente de conserver le message dans Supabase et vous indique clairement que l’e-mail n’est pas parti. Aucune position n’est jointe.',
           ),
           if (_sent) const Padding(padding: EdgeInsets.only(top: 12), child: InfoBanner(icon: Icons.check_circle_outline_rounded, tone: BannerTone.info, message: 'Merci, votre retour a été envoyé.')),
           if (_error != null)
