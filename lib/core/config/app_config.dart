@@ -43,9 +43,18 @@ class AppConfig {
     supabaseAnonKey: String.fromEnvironment('STRASSE_SUPABASE_ANON_KEY', defaultValue: defaultSupabasePublishableKey),
     openTripMapKey: String.fromEnvironment('STRASSE_OPENTRIPMAP_KEY'),
     spotifyClientId: String.fromEnvironment('STRASSE_SPOTIFY_CLIENT_ID'),
-    googleWebClientId: String.fromEnvironment('STRASSE_GOOGLE_WEB_CLIENT_ID'),
-    googleIosClientId: String.fromEnvironment('STRASSE_GOOGLE_IOS_CLIENT_ID'),
-    googleIosReversedClientId: String.fromEnvironment('STRASSE_GOOGLE_IOS_REVERSED_CLIENT_ID'),
+    googleWebClientId: String.fromEnvironment(
+      'STRASSE_GOOGLE_WEB_CLIENT_ID',
+      defaultValue: '340611064076-5sgfdt6vkdm01ggaru71ic0lhjrtpvu0.apps.googleusercontent.com',
+    ),
+    googleIosClientId: String.fromEnvironment(
+      'STRASSE_GOOGLE_IOS_CLIENT_ID',
+      defaultValue: '340611064076-rpqeivu5nss9nng6d3ulbu914vu9u8sa.apps.googleusercontent.com',
+    ),
+    googleIosReversedClientId: String.fromEnvironment(
+      'STRASSE_GOOGLE_IOS_REVERSED_CLIENT_ID',
+      defaultValue: 'com.googleusercontent.apps.340611064076-rpqeivu5nss9nng6d3ulbu914vu9u8sa',
+    ),
     mapillaryAccessToken: String.fromEnvironment('STRASSE_MAPILLARY_ACCESS_TOKEN'),
     contact: String.fromEnvironment('STRASSE_CONTACT'),
   );

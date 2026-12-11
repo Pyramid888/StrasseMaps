@@ -21,12 +21,12 @@
 			<string>Google Sign-In</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>$(STRASSE_GOOGLE_IOS_REVERSED_CLIENT_ID)</string>
+				<string>com.googleusercontent.apps.340611064076-rpqeivu5nss9nng6d3ulbu914vu9u8sa</string>
 			</array>
 		</dict>
 	</array>
 	<key>GIDClientID</key>
-	<string>$(STRASSE_GOOGLE_IOS_CLIENT_ID)</string>
+	<string>340611064076-rpqeivu5nss9nng6d3ulbu914vu9u8sa.apps.googleusercontent.com</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>spotify</string>
