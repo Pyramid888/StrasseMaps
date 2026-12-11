@@ -6,7 +6,7 @@ Strasse envoie les retours via le Worker Cloudflare, qui relaie le message au fo
 
 - Un compte Resend avec un domaine expéditeur vérifié.
 - Le Worker Strasse déployé avec son binding D1 `DB`.
-- Les identifiants e-mail ajoutés exclusivement comme secrets Cloudflare.
+- L'adresse d'expédition vérifiée ajoutée comme secret Cloudflare.
 
 ## Secrets du Worker
 
@@ -14,15 +14,13 @@ Depuis `server/cloudflare`, exécuter les trois commandes suivantes et saisir le
 
 ```bash
 npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put FEEDBACK_TO
 npx wrangler secret put FEEDBACK_FROM
 ```
 
 - `RESEND_API_KEY` : clé Resend limitée à l'envoi.
-- `FEEDBACK_TO` : adresse de réception du projet (déjà définie dans `wrangler.toml` pour `srohsed.barjo.projet@gmail.com`).
-- `FEEDBACK_FROM` : nom et adresse d'expédition utilisant un domaine que vous possédez et qui est vérifié dans Cloudflare Email Service ou Resend, par exemple `Strasse <retours@votre-domaine.fr>`. Le domaine doit réellement vous appartenir et être validé par le fournisseur.
+- - `FEEDBACK_FROM` : nom et adresse d'expédition utilisant un domaine que vous possédez et qui est vérifié dans Cloudflare Email Service ou Resend, par exemple `Strasse <retours@votre-domaine.fr>`. Le domaine doit réellement vous appartenir et être validé par le fournisseur.
 
-Ne pas placer ces valeurs dans `wrangler.toml`, dans les fichiers Dart, dans GitHub Actions ou dans les paramètres de l'application.
+Ne placez jamais `FEEDBACK_FROM` ni `RESEND_API_KEY` dans les fichiers Dart ou dans GitHub Actions. L'adresse destinataire est déjà définie dans `wrangler.toml`.
 
 ## Première configuration D1
 
