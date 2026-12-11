@@ -79,7 +79,7 @@ class AppConfig {
   bool get isDev => env == 'dev';
 
   static const String appName = 'Strasse';
-  static const String authCallbackUri = 'fr.strasse.strasse://auth-callback';
+  static const String authCallbackUri = 'com.pyramid.strasse://auth-callback';
   static const String version = '1.1.0';
   static const String osmAttribution = '© Contributeurs OpenStreetMap';
   static const String osmCopyrightUrl = 'https://www.openstreetmap.org/copyright';

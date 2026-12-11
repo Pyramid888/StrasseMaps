@@ -7,7 +7,7 @@ import 'package:strasse/features/music/music_models.dart';
 /// Détection et contrôle du lecteur système : MediaSession/Notification Listener sur Android,
 /// MPMusicPlayerController.systemMusicPlayer sur iOS.
 class SystemMediaBackend implements MusicBackend {
-  static const MethodChannel _channel = MethodChannel('fr.strasse.strasse/system_media');
+  static const MethodChannel _channel = MethodChannel('com.pyramid.strasse/system_media');
   bool _connected = false;
 
   @override

@@ -70,7 +70,7 @@ void main() {
 
     // Notification et commandes de l'écran verrouillé pour la lecture de musique ; un échec n'empêche pas l'application de démarrer.
     try {
-      await JustAudioBackground.init(androidNotificationChannelId: 'fr.strasse.strasse.audio', androidNotificationChannelName: 'Lecture audio', androidNotificationOngoing: true);
+      await JustAudioBackground.init(androidNotificationChannelId: 'com.pyramid.strasse.audio', androidNotificationChannelName: 'Lecture audio', androidNotificationOngoing: true);
     } catch (_) {}
 
     runApp(const _BootGate());

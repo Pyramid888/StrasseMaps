@@ -6,7 +6,7 @@ import 'package:home_widget_generator/home_widget_generator.dart';
   description: 'Recherche rapide et aperçu de la carte, avec informations de navigation',
   widgetUrl: 'strasse://widget/search',
   iOS: HomeWidgetIOSConfiguration(
-    groupId: 'group.fr.strasse.strasse',
+    groupId: 'group.com.pyramid.strasse',
     supportedFamilies: [
       HWWidgetFamily.systemSmall,
       HWWidgetFamily.systemMedium,

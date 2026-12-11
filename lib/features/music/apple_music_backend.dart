@@ -7,7 +7,7 @@ import 'package:strasse/features/music/music_models.dart';
 /// Apple Music via MusicKit (code natif Swift dans AppDelegate). iOS 15+ uniquement, abonnement requis pour la lecture.
 /// La lecture est faite par le lecteur système MusicKit : Strasse ne reçoit pas le flux audio.
 class AppleMusicBackend implements MusicBackend {
-  static const _ch = MethodChannel('fr.strasse.strasse/applemusic');
+  static const _ch = MethodChannel('com.pyramid.strasse/applemusic');
 
   bool _connected = false;
   bool _canPlay = false;

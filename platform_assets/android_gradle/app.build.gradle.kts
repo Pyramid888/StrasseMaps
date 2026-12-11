@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "fr.strasse.strasse"
+    namespace = "com.pyramid.strasse"
     // API 36 minimum : exigé par flutter_plugin_android_lifecycle et androidx récents.
     compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "fr.strasse.strasse"
+        applicationId = "com.pyramid.strasse"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

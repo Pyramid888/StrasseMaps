@@ -128,7 +128,7 @@ class UpdateService {
             ));
 
   final Dio _dio;
-  static const _channel = MethodChannel('fr.strasse.strasse/update');
+  static const _channel = MethodChannel('com.pyramid.strasse/update');
 
   static const releasesUrl = 'https://api.github.com/repos/lastapps888/Strasse/releases?per_page=50';
 

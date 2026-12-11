@@ -6,7 +6,7 @@
 #   distribution par GitHub Releases.
 # signed : IPA signée par un compte Apple Developer payant (Ad Hoc / App Store / Entreprise). Nécessite que Codemagic ait
 #   chargé le certificat et le profil (section « iOS code signing » de Codemagic, ou `xcode-project use-profiles`) et que
-#   le profil corresponde à l'identifiant fr.strasse.strasse. Sortie : build/ios/ipa/*.ipa
+#   le profil corresponde à l'identifiant com.pyramid.strasse. Sortie : build/ios/ipa/*.ipa
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:-unsigned}"

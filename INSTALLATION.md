@@ -14,7 +14,7 @@ flutter run --dart-define-from-file=config/env.json
 ```
 The script runs `flutter create` (which fills in missing files—including the Xcode project `Runner.xcodeproj`—without overwriting existing files), applies Strasse-specific configurations (idempotent), and executes `flutter pub get`.
 
-> The default application identifier is `fr.strasse.strasse`. To change it, update `applicationId`/`namespace` in `android/app/build.gradle.kts` (as well as the Kotlin directory structure) and the "Bundle Identifier" in Xcode.
+> The default application identifier is `com.pyramid.strasse`. To change it, update `applicationId`/`namespace` in `android/app/build.gradle.kts` (as well as the Kotlin directory structure) and the "Bundle Identifier" in Xcode.
 
 ## Android
 Android Gradle Plugin 8.7.3, Gradle 8.10.2, Kotlin 2.0.21, minSdk 24. The `gradle-wrapper.jar` file is not included (as it is a binary); Flutter will regenerate it during the first `flutter build`.

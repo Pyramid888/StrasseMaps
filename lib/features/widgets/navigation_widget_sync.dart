@@ -10,7 +10,7 @@ final homeWidgetSearchRequestProvider = StateProvider<int>((ref) => 0);
 
 /// Synchronisation non bloquante de l'état de navigation et de l'aperçu cartographique.
 abstract final class NavigationWidgetSync {
-  static const appGroupId = 'group.fr.strasse.strasse';
+  static const appGroupId = 'group.com.pyramid.strasse';
 
   static Stream<Uri> get launches => StrasseNavigationHomeWidget.launchedFromWidget();
 

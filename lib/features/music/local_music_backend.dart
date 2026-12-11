@@ -17,7 +17,7 @@ import 'package:strasse/features/music/music_models.dart';
 class LocalMusicBackend implements MusicBackend {
   LocalMusicBackend({required this.engine});
 
-  static const _channel = MethodChannel('fr.strasse.strasse/music');
+  static const _channel = MethodChannel('com.pyramid.strasse/music');
   final AudioEngine engine;
 
   bool _connected = false;

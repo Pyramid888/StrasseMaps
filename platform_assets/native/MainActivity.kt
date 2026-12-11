@@ -1,4 +1,4 @@
-package fr.strasse.strasse
+package com.pyramid.strasse
 
 import android.content.ComponentName
 import android.content.ContentUris
@@ -33,9 +33,9 @@ import kotlin.concurrent.thread
 
 /**
  * Activité principale. Deux canaux natifs :
- *  - `fr.strasse.strasse/music` : liste des titres de l'appareil (MediaStore).
- *  - `fr.strasse.strasse/system_media` : détection et commandes du lecteur système.
- *  - `fr.strasse.strasse/icons` : changement réel de l'icône de l'application (activity-alias).
+ *  - `com.pyramid.strasse/music` : liste des titres de l'appareil (MediaStore).
+ *  - `com.pyramid.strasse/system_media` : détection et commandes du lecteur système.
+ *  - `com.pyramid.strasse/icons` : changement réel de l'icône de l'application (activity-alias).
  * AudioServiceActivity est requise par just_audio_background (lecture en arrière-plan).
  */
 class MainActivity : AudioServiceActivity() {
@@ -45,7 +45,7 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
 
-        MethodChannel(messenger, "fr.strasse.strasse/system_media").setMethodCallHandler { call, result ->
+        MethodChannel(messenger, "com.pyramid.strasse/system_media").setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
                     "permission" -> result.success(hasNotificationListenerAccess())
@@ -72,7 +72,7 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
-        MethodChannel(messenger, "fr.strasse.strasse/music").setMethodCallHandler { call, result ->
+        MethodChannel(messenger, "com.pyramid.strasse/music").setMethodCallHandler { call, result ->
             when (call.method) {
                 "listTracks" -> thread {
                     try {
@@ -134,7 +134,7 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
-        MethodChannel(messenger, "fr.strasse.strasse/icons").setMethodCallHandler { call, result ->
+        MethodChannel(messenger, "com.pyramid.strasse/icons").setMethodCallHandler { call, result ->
             when (call.method) {
                 "supported" -> result.success(true)
                 "current" -> result.success(currentIcon(call.argument<List<String>>("names") ?: emptyList()))
@@ -156,7 +156,7 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
-        MethodChannel(messenger, "fr.strasse.strasse/update").setMethodCallHandler { call, result ->
+        MethodChannel(messenger, "com.pyramid.strasse/update").setMethodCallHandler { call, result ->
             when (call.method) {
                 "canInstall" -> result.success(Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())
                 "openInstallSettings" -> {

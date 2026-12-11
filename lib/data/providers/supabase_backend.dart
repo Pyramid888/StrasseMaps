@@ -251,7 +251,7 @@ class SupabaseBackend implements AccountBackend {
   Future<void> resetPassword(String email) => _guard(() async {
         await _dio.post(
           '/auth/v1/recover',
-          queryParameters: {'redirect_to': 'fr.strasse.strasse://auth-callback'},
+          queryParameters: {'redirect_to': 'com.pyramid.strasse://auth-callback'},
           data: {'email': email},
         );
       });

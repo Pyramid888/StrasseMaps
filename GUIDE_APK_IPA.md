@@ -22,7 +22,7 @@ flutter build apk --release --split-per-abi --dart-define-from-file=config/env.j
 ## B. iPhone — IPA file (requires a Mac)
 
 1. Install Xcode (via the App Store) and CocoaPods (`sudo gem install cocoapods`). 2. Run `bash tool/ci_prepare.sh ios`, then `cd ios && pod install && cd ..`.
-3. Open `ios/Runner.xcworkspace` in Xcode → select the **Runner** and **StrasseNavigationWidget** targets → *Signing & Capabilities*: choose your **Team**. The widget shares data through the App Group `group.fr.strasse.strasse`, which must be registered and enabled for both targets in the Apple Developer account; this capability requires paid Apple Developer Program membership. A free Apple account can test the main app without the iOS widget, but cannot provision the App Group entitlement. Change the *Bundle Identifier* and App Group in `home_widget/strasse_navigation.dart` together if the identifier is already in use.
+3. Open `ios/Runner.xcworkspace` in Xcode → select the **Runner** and **StrasseNavigationWidget** targets → *Signing & Capabilities*: choose your **Team**. The widget shares data through the App Group `group.com.pyramid.strasse`, which must be registered and enabled for both targets in the Apple Developer account; this capability requires paid Apple Developer Program membership. A free Apple account can test the main app without the iOS widget, but cannot provision the App Group entitlement. Change the *Bundle Identifier* and App Group in `home_widget/strasse_navigation.dart` together if the identifier is already in use.
 4. Build:
 ```bash
 flutter build ipa --release --dart-define-from-file=config/env.json

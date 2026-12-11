@@ -265,7 +265,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
   Future<void> _minimizeNavigation() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final entered = await const MethodChannel('fr.strasse.strasse/pip')
+        final entered = await const MethodChannel('com.pyramid.strasse/pip')
             .invokeMethod<bool>('enterNavigationPiP');
         if (entered == true) return;
       } catch (_) {}

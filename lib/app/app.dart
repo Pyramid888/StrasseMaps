@@ -85,7 +85,7 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
   }
 
   Future<void> _handleAuthLink(Uri uri) async {
-    if (uri.scheme.toLowerCase() != 'fr.strasse.strasse' || uri.host != 'auth-callback' || !mounted) return;
+    if (uri.scheme.toLowerCase() != 'com.pyramid.strasse' || uri.host != 'auth-callback' || !mounted) return;
     final value = uri.toString();
     if (_lastAuthLink == value) return;
     _lastAuthLink = value;

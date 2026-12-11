@@ -29,7 +29,7 @@ import MusicKit
   // MARK: - Canaux natifs
 
   private func registerStrasseChannels(messenger: FlutterBinaryMessenger) {
-    FlutterMethodChannel(name: "fr.strasse.strasse/icons", binaryMessenger: messenger).setMethodCallHandler { call, result in
+    FlutterMethodChannel(name: "com.pyramid.strasse/icons", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "supported":
         result(UIApplication.shared.supportsAlternateIcons)
@@ -57,7 +57,7 @@ import MusicKit
       }
     }
 
-    FlutterMethodChannel(name: "fr.strasse.strasse/music", binaryMessenger: messenger).setMethodCallHandler { call, result in
+    FlutterMethodChannel(name: "com.pyramid.strasse/music", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "authorizationStatus":
         result(MPMediaLibrary.authorizationStatus() == .authorized)
@@ -169,7 +169,7 @@ import MusicKit
 
     let systemMusicPlayer = MPMusicPlayerController.systemMusicPlayer
     systemMusicPlayer.beginGeneratingPlaybackNotifications()
-    FlutterMethodChannel(name: "fr.strasse.strasse/system_media", binaryMessenger: messenger).setMethodCallHandler { call, result in
+    FlutterMethodChannel(name: "com.pyramid.strasse/system_media", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "permission":
         result(MPMediaLibrary.authorizationStatus() == .authorized)
@@ -217,16 +217,16 @@ import MusicKit
     #if canImport(MusicKit)
     if #available(iOS 15.0, *) {
       let bridge = MusicKitBridge()
-      FlutterMethodChannel(name: "fr.strasse.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { call, result in
+      FlutterMethodChannel(name: "com.pyramid.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { call, result in
         bridge.handle(call, result)
       }
     } else {
-      FlutterMethodChannel(name: "fr.strasse.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { _, result in
+      FlutterMethodChannel(name: "com.pyramid.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { _, result in
         result(FlutterError(code: "unsupported", message: "Apple Music nécessite iOS 15 ou plus récent.", details: nil))
       }
     }
     #else
-    FlutterMethodChannel(name: "fr.strasse.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { _, result in
+    FlutterMethodChannel(name: "com.pyramid.strasse/applemusic", binaryMessenger: messenger).setMethodCallHandler { _, result in
       result(FlutterError(code: "unsupported", message: "MusicKit n'est pas disponible dans cette compilation.", details: nil))
     }
     #endif

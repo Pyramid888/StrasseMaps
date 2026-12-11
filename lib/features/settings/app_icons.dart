@@ -32,7 +32,7 @@ const String kDefaultAppIcon = 'clair';
 /// Changement réel de l'icône sur l'écran d'accueil.
 /// Android : un activity-alias par icône, un seul actif. iOS : setAlternateIconName avec un jeu d'icônes par variante.
 class AppIconService {
-  static const _channel = MethodChannel('fr.strasse.strasse/icons');
+  static const _channel = MethodChannel('com.pyramid.strasse/icons');
 
   static List<String> get _androidNames => [for (final i in kAppIcons) i.id];
 
