@@ -82,6 +82,28 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Display Android OAuth SHA-1 fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find build/app/outputs/flutter-apk -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          CERT_INFO="$("$APKSIGNER" verify --print-certs "$APK")"
+          printf '%s\\n' "$CERT_INFO"
+          SHA1="$(printf '%s\\n' "$CERT_INFO" | sed -n 's/.*certificate SHA-1 digest: //p' | head -n 1)"
+          test -n "$SHA1"
+          {
+            echo "## Android OAuth certificate"
+            echo
+            echo "**Package:** `com.pyramid.strasse`"
+            echo
+            echo "**SHA-1:** `$SHA1`"
+            echo
+            echo "> This is the certificate that signed this workflow's APK. The current workflow falls back to the temporary runner's debug key when no release keystore is configured. Do not treat it as a permanent Google Play release fingerprint."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
