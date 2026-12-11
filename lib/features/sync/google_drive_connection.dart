@@ -12,6 +12,13 @@ class GoogleAccountConnectionResult {
   final String accessToken;
 }
 
+/// Autorisation Gmail ponctuelle pour envoyer les retours Strasse.
+class GmailSendAuthorization {
+  const GmailSendAuthorization({required this.email, required this.accessToken});
+  final String email;
+  final String accessToken;
+}
+
 /// Authentification Google OpenID Connect pour le compte Strasse.
 class GoogleAccountConnection {
   GoogleAccountConnection({required this.config, required this.secure});
@@ -56,6 +63,23 @@ class GoogleAccountConnection {
     if (accessToken.isEmpty) throw Exception('Google n’a pas fourni de jeton d’accès pour valider la connexion auprès de Supabase.');
     await secure.saveGoogleAccount(email: account.email, id: account.id);
     return GoogleAccountConnectionResult(email: account.email, idToken: idToken, accessToken: accessToken);
+  }
+
+  /// Demande uniquement au moment de l'envoi l'autorisation Gmail nécessaire aux retours.
+  /// Le jeton est conservé en mémoire par le SDK et n'est jamais enregistré par Strasse.
+  Future<GmailSendAuthorization> authorizeGmailSend() async {
+    await _initialize();
+    final pendingAuthentication = GoogleSignIn.instance.attemptLightweightAuthentication();
+    final account = pendingAuthentication == null ? null : await pendingAuthentication;
+    if (account == null) {
+      throw Exception('Connectez d’abord votre compte Google dans Compte et synchronisation.');
+    }
+    const scopes = ['https://www.googleapis.com/auth/gmail.send'];
+    final authorization = await account.authorizationClient.authorizationForScopes(scopes) ??
+        await account.authorizationClient.authorizeScopes(scopes);
+    final token = authorization.accessToken.trim();
+    if (token.isEmpty) throw Exception('Google n’a pas fourni l’autorisation Gmail. Réessayez.');
+    return GmailSendAuthorization(email: account.email, accessToken: token);
   }
 
   /// Déconnecte Google et efface l'identité Google locale.
