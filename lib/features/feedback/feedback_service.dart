@@ -55,40 +55,12 @@ class FeedbackService {
 
     final trimmedReply = replyTo?.trim() ?? '';
     final message = body(text, technical: technical);
-    final createdAt = DateTime.now().toUtc().toIso8601String();
-    Object? supabaseFailure;
+    final endpoint = baseUrl.replaceFirst(RegExp(r'/+$'), '') + '/v1/feedback';
+    Object? emailFailure;
 
+    // Le Worker est prioritaire : il confirme uniquement si le fournisseur e-mail accepte le message.
     try {
       final response = await _dio.post<Object?>(
-        '$supabaseUrl/rest/v1/feedback',
-        data: {
-          'message': message,
-          if (trimmedReply.isNotEmpty) 'reply_to': trimmedReply,
-          'app_version': AppConfig.version,
-          'created_at': createdAt,
-        },
-        options: Options(
-          contentType: Headers.jsonContentType,
-          headers: {'apikey': supabaseKey, 'Prefer': 'return=minimal'},
-        ),
-      );
-      if (response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300) return;
-      final data = response.data;
-      final reason = data is Map ? (data['message'] ?? data['msg'] ?? data['error'])?.toString() : null;
-      supabaseFailure = Failure(
-        FailureKind.server,
-        reason?.isNotEmpty == true ? reason! : 'Supabase a refusé le retour (HTTP ${response.statusCode ?? 0}).',
-        code: 'supabase_feedback_rejected',
-      );
-    } on DioException catch (error) {
-      supabaseFailure = Failure.fromDio(error);
-    } catch (error) {
-      supabaseFailure = error;
-    }
-
-    final endpoint = baseUrl.replaceFirst(RegExp(r'/+$'), '') + '/v1/feedback';
-    try {
-      final response = await _dio.post<Object>(
         endpoint,
         data: {'message': message, if (trimmedReply.isNotEmpty) 'replyTo': trimmedReply},
         options: Options(contentType: Headers.jsonContentType),
@@ -100,17 +72,50 @@ class FeedbackService {
               ? (data['error'] as Map)['message']?.toString()
               : data['message']?.toString()
           : null;
+      emailFailure = Failure(
+        FailureKind.server,
+        reason?.isNotEmpty == true ? reason! : 'Le serveur de retours a refusé l’envoi (HTTP ${response.statusCode ?? 0}).',
+        code: data is Map && data['error'] is Map ? (data['error'] as Map)['code']?.toString() : 'feedback_rejected',
+      );
+    } on DioException catch (error) {
+      emailFailure = Failure.fromDio(error);
+    } catch (error) {
+      emailFailure = error;
+    }
+
+    // Secours : conserver le message en base, sans jamais annoncer qu'un e-mail a été envoyé.
+    try {
+      final response = await _dio.post<Object?>(
+        '$supabaseUrl/rest/v1/feedback',
+        data: {
+          'message': message,
+          if (trimmedReply.isNotEmpty) 'reply_to': trimmedReply,
+          'app_version': AppConfig.version,
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        options: Options(
+          contentType: Headers.jsonContentType,
+          headers: {'apikey': supabaseKey, 'Prefer': 'return=minimal'},
+        ),
+      );
+      if (response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300) {
+        throw Failure(
+          FailureKind.server,
+          'Votre retour a été conservé, mais l’e-mail n’a pas pu être envoyé. ${toFailure(emailFailure).message}',
+          code: 'feedback_saved_email_failed',
+        );
+      }
+      final data = response.data;
+      final reason = data is Map ? (data['message'] ?? data['msg'] ?? data['error'])?.toString() : null;
       throw Failure(
         FailureKind.server,
-        reason?.isNotEmpty == true
-            ? reason!
-            : 'Supabase et le serveur de secours n’ont pas accepté le retour (HTTP ${response.statusCode ?? 0}).',
-        code: 'feedback_rejected',
+        'L’envoi de l’e-mail a échoué (${toFailure(emailFailure).message}) et le retour n’a pas pu être conservé dans Supabase${reason?.isNotEmpty == true ? ' : $reason' : '.'}',
+        code: 'feedback_unavailable',
       );
     } on DioException catch (error) {
       throw Failure(
         FailureKind.server,
-        'Enregistrement Supabase impossible (${toFailure(supabaseFailure).message}). Le serveur de secours est également injoignable : ${Failure.fromDio(error).message}',
+        'L’e-mail n’a pas été envoyé (${toFailure(emailFailure).message}) et le retour n’a pas pu être conservé : ${Failure.fromDio(error).message}',
         code: 'feedback_unavailable',
       );
     }
