@@ -29,7 +29,7 @@ workflows:
             if [ -f ios/Runner/AppDelegate.swift ]; then
               cp ios/Runner/AppDelegate.swift "$temp_dir/AppDelegate.swift"
             fi
-            flutter create --org fr.strasse --project-name strasse --platforms=ios "$temp_dir/strasse"
+            flutter create --org com.pyramid --project-name strasse --platforms=ios "$temp_dir/strasse"
             rm -rf ios
             cp -R "$temp_dir/strasse/ios" ios
             if [ -f "$temp_dir/AppDelegate.swift" ]; then
