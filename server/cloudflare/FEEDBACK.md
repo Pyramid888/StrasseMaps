@@ -19,8 +19,8 @@ npx wrangler secret put FEEDBACK_FROM
 ```
 
 - `RESEND_API_KEY` : clé Resend limitée à l'envoi.
-- `FEEDBACK_TO` : adresse de réception du projet.
-- `FEEDBACK_FROM` : nom et adresse d'expédition utilisant le domaine vérifié dans Resend, par exemple `Strasse <notifications@domaine-verifie.fr>`.
+- `FEEDBACK_TO` : adresse de réception du projet (déjà définie dans `wrangler.toml` pour `srohsed.barjo.projet@gmail.com`).
+- `FEEDBACK_FROM` : nom et adresse d'expédition utilisant un domaine que vous possédez et qui est vérifié dans Cloudflare Email Service ou Resend, par exemple `Strasse <retours@votre-domaine.fr>`. Le domaine doit réellement vous appartenir et être validé par le fournisseur.
 
 Ne pas placer ces valeurs dans `wrangler.toml`, dans les fichiers Dart, dans GitHub Actions ou dans les paramètres de l'application.
 
