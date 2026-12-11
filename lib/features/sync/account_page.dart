@@ -52,7 +52,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         await ref.read(googleAccountConnectionProvider).disconnect();
         throw Exception('Un autre compte Strasse est déjà connecté. Déconnectez-le avant de changer de compte Google.');
       }
-      final signedIn = await ref.read(authProvider.notifier).loginWithGoogle(result.idToken, result.email);
+      final signedIn = await ref.read(authProvider.notifier).loginWithGoogle(result.idToken, result.accessToken, result.email);
       final auth = ref.read(authProvider);
       if (!signedIn) {
         await ref.read(googleAccountConnectionProvider).disconnect();
