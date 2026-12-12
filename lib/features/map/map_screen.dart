@@ -50,9 +50,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   DateTime _lastWidgetSnapshot = DateTime.fromMillisecondsSinceEpoch(0);
   bool _widgetSnapshotBusy = false;
   bool _widgetLocationLookupBusy = false;
+  bool _widgetNearbyLookupBusy = false;
+  CancelToken? _widgetNearbyCancel;
   int _lastHandledWidgetSearchRequest = 0;
   DateTime _lastWidgetLocationLookup = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastWidgetNearbyLookup = DateTime.fromMillisecondsSinceEpoch(0);
   GeoPoint? _lastWidgetLocationPoint;
+  GeoPoint? _lastWidgetNearbyPoint;
   double _bearing = 0;
   CancelToken? _transitCancel;
   bool _transitErrorShown = false;
@@ -66,6 +70,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _reverseCancel?.cancel();
     _transitCancel?.cancel();
     _poiCancel?.cancel();
+    _widgetNearbyCancel?.cancel();
     super.dispose();
   }
 
@@ -100,6 +105,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       return;
     }
     _resolveWidgetLocationLabel(fix.point);
+    _resolveWidgetNearbyPlaces(fix.point);
     final stale = DateTime.now().difference(fix.time).inSeconds > 20;
     c.setVehicle(ref.read(settingsProvider).vehicleIcon);
     c.setUser(fix.point, accuracy: fix.accuracyM, stale: stale, color: primary, bearing: fix.hasHeading ? fix.headingDeg : null);
@@ -140,6 +146,46 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         await NavigationWidgetSync.updateLocationLabel('Ma position');
       } finally {
         _widgetLocationLookupBusy = false;
+      }
+    }());
+  }
+
+  void _resolveWidgetNearbyPlaces(GeoPoint point) {
+    final now = DateTime.now();
+    final previous = _lastWidgetNearbyPoint;
+    if (_widgetNearbyLookupBusy ||
+        now.difference(_lastWidgetNearbyLookup) < const Duration(minutes: 5) &&
+            previous != null &&
+            distanceM(previous, point) < 200) {
+      return;
+    }
+
+    final service = ref.read(poiServiceProvider);
+    if (!service.configured) return;
+
+    _widgetNearbyLookupBusy = true;
+    _lastWidgetNearbyLookup = now;
+    _lastWidgetNearbyPoint = point;
+    final token = _widgetNearbyCancel = CancelToken();
+
+    unawaited(() async {
+      try {
+        final places = await service.nearby(
+          point,
+          radiusM: 900,
+          limit: 8,
+          cancel: token,
+        );
+        if (!mounted || token.isCancelled) return;
+        await NavigationWidgetSync.updateNearbyPlaces(places);
+      } catch (error) {
+        if (error is DioException && CancelToken.isCancel(error)) return;
+        // A temporary public Overpass failure keeps the last successful widget summary.
+      } finally {
+        if (identical(_widgetNearbyCancel, token)) {
+          _widgetNearbyCancel = null;
+          _widgetNearbyLookupBusy = false;
+        }
       }
     }());
   }
