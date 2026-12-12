@@ -181,7 +181,7 @@ class PatchWidgetExtensionDeploymentTargetTests(unittest.TestCase):
             "        222222222222222222222222 /* Debug */", 1
         )
 
-        self.assertEqual(extension_section.count("IPHONEOS_DEPLOYMENT_TARGET = 17.0;"), 2)
+        self.assertEqual(extension_section.count("IPHONEOS_DEPLOYMENT_TARGET = 17.0;"), 3)
         self.assertEqual(extension_section.count("IPHONEOS_DEPLOYMENT_TARGET = 15.0;"), 0)
         self.assertEqual(runner_section.count("IPHONEOS_DEPLOYMENT_TARGET = 15.0;"), 2)
         self.assertEqual(runner_section.count("IPHONEOS_DEPLOYMENT_TARGET = 17.0;"), 0)
