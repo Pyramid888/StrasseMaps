@@ -8,6 +8,7 @@ import 'package:strasse/features/music/deezer_backend.dart';
 import 'package:strasse/features/music/local_music_backend.dart';
 import 'package:strasse/features/music/music_backend.dart';
 import 'package:strasse/features/music/music_models.dart';
+import 'package:strasse/features/widgets/navigation_widget_sync.dart';
 import 'package:strasse/features/music/spotify_backend.dart';
 import 'package:strasse/features/music/system_media_backend.dart';
 import 'package:strasse/features/services/provider_models.dart';
@@ -237,7 +238,14 @@ class MusicController extends StateNotifier<MusicState> {
     _polling = true;
     try {
       final snap = await b.snapshot();
-      if (mounted) state = state.copyWith(snapshot: snap, snapshotAt: DateTime.now(), clearError: state.error != null && !state.needsLogin);
+      if (mounted) {
+        state = state.copyWith(snapshot: snap, snapshotAt: DateTime.now(), clearError: state.error != null && !state.needsLogin);
+        unawaited(NavigationWidgetSync.updateMusic(
+          title: snap.track?.title ?? '',
+          source: state.source?.label ?? 'Musique',
+          playing: snap.playing,
+        ));
+      }
     } on MusicException catch (e) {
       // Les relevés ne remplacent pas une erreur de commande plus utile ; les permissions système restent explicites.
       if (mounted && (e.needsLogin || state.source == MusicSource.system)) {
