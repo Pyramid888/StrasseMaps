@@ -50,6 +50,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   DateTime _lastWidgetSnapshot = DateTime.fromMillisecondsSinceEpoch(0);
   bool _widgetSnapshotBusy = false;
   bool _widgetLocationLookupBusy = false;
+  int _lastHandledWidgetSearchRequest = 0;
   DateTime _lastWidgetLocationLookup = DateTime.fromMillisecondsSinceEpoch(0);
   GeoPoint? _lastWidgetLocationPoint;
   double _bearing = 0;
@@ -438,12 +439,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ref.listen<LocationState>(locationControllerProvider, (_, n) => _pushUser(n));
     ref.listen<TrafficState>(trafficProvider, (_, n) => _pushEvents(n));
     ref.listen<List<Place>>(mapResultsProvider, (_, n) => _pushResults(n));
-    ref.listen<int>(homeWidgetSearchRequestProvider, (previous, next) {
-      if (previous == null || next == previous) return;
+    final widgetSearchRequest = ref.watch(homeWidgetSearchRequestProvider);
+    if (widgetSearchRequest > _lastHandledWidgetSearchRequest) {
+      _lastHandledWidgetSearchRequest = widgetSearchRequest;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openSearch();
       });
-    });
+    }
     ref.listen<AppSettings>(settingsProvider, (a, b) {
       if (a?.showTrafficEvents != b.showTrafficEvents) _pushEvents(ref.read(trafficProvider));
       if (a?.showTransit != b.showTransit) _loadTransit();
