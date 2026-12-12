@@ -23,7 +23,7 @@ final homeWidgetMusicRequestProvider = StateProvider<HomeWidgetMusicRequest?>((r
 abstract final class NavigationWidgetSync {
   static const appGroupId = 'group.com.pyramid.strasse';
 
-  static Stream<Uri> get launches => StrasseNavigationHomeWidget.launches();
+  static Stream<StrasseNavigationLaunch> get launches => StrasseNavigationHomeWidget.launches();
 
   static bool isWidgetUri(Uri uri) =>
       uri.scheme == 'strasse' &&
