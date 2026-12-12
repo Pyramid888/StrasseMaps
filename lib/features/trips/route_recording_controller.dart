@@ -121,8 +121,8 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
       speed: '${(state.averageSpeedMps * 3.6).toStringAsFixed(1)} km/h',
       elevation: 'D+ ${state.ascentM.round()} m',
       duration: hours > 0
-          ? '\${hours.toString().padLeft(2, '0')}:\${minutes.toString().padLeft(2, '0')}:\${remaining.toString().padLeft(2, '0')}'
-          : '\${minutes.toString().padLeft(2, '0')}:\${remaining.toString().padLeft(2, '0')}',
+          ? '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${remaining.toString().padLeft(2, '0')}'
+          : '${minutes.toString().padLeft(2, '0')}:${remaining.toString().padLeft(2, '0')}',
     ));
   }
 
