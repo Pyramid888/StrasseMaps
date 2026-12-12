@@ -5,21 +5,25 @@ void main() {
   group('Navigation widget launch links', () {
     test('accepts the native search URL with the HomeWidget marker', () {
       expect(
-        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse://widget/search?homeWidget')),
+        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse-widget://widget/search?homeWidget')),
         isTrue,
       );
     });
 
     test('rejects URLs without the marker', () {
       expect(
-        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse://widget/search')),
+        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse-widget://widget/search')),
         isFalse,
       );
     });
 
     test('rejects unrelated widget paths and schemes', () {
       expect(
-        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse://widget/map?homeWidget')),
+        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse-widget://widget/map?homeWidget')),
+        isFalse,
+      );
+      expect(
+        NavigationWidgetSync.isQuickSearchUri(Uri.parse('strasse://widget/search?homeWidget')),
         isFalse,
       );
       expect(
