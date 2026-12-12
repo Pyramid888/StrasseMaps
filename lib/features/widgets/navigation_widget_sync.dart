@@ -39,6 +39,24 @@ abstract final class NavigationWidgetSync {
   static bool isQuickSearchUri(Uri uri) =>
       isWidgetUri(uri) && uri.path == '/search';
 
+  /// The 2×2 iOS widget has one global tap target. Resolve its current view
+  /// from the shared widget store so that tap opens the matching Strasse page.
+  static Future<String> smallWidgetDestination() async {
+    final values = await Future.wait<bool?>([
+      HomeWidget.getWidgetData<bool>('navigationActive', defaultValue: false),
+      HomeWidget.getWidgetData<bool>('recordingActive', defaultValue: false),
+      HomeWidget.getWidgetData<bool>('favoritesVisible', defaultValue: false),
+      HomeWidget.getWidgetData<bool>('musicVisible', defaultValue: false),
+      HomeWidget.getWidgetData<bool>('recordMenuVisible', defaultValue: false),
+    ]);
+    if (values[0] == true) return 'map';
+    if (values[1] == true) return 'recording';
+    if (values[2] == true) return 'favorites';
+    if (values[3] == true) return 'music';
+    if (values[4] == true) return 'recording';
+    return 'search';
+  }
+
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
