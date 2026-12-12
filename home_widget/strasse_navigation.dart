@@ -250,6 +250,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                     style: HWRoleTextStyle(role: HWTextStyleRole.body),
                   ),
+                  HWLink('musicPlay', url: 'strasse://widget/music?source=preferred&action=toggle', child: HWText.fixed('Lecture / Pause')),
                   HWRow(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
