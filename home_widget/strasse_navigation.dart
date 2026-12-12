@@ -1,9 +1,9 @@
 import 'package:home_widget_generator/home_widget_generator.dart';
 
-/// Widgets natifs de navigation Strasse : 2×2 et 4×2 sur iOS et Android.
+/// Widgets natifs Strasse : format compact 2×2 et format paysage 4×2.
 @HomeWidget(
   name: 'StrasseNavigationWidget',
-  description: 'Recherche rapide et aperçu de la carte, avec informations de navigation',
+  description: 'Carte, position et raccourcis Strasse',
   widgetUrl: 'strasse://widget/search',
   iOS: HomeWidgetIOSConfiguration(
     groupId: 'group.com.pyramid.strasse',
@@ -28,87 +28,137 @@ import 'package:home_widget_generator/home_widget_generator.dart';
   widget: HWSizeAdaptive(
     small: HWColumn(
       children: [
-        HWText.fixed(
-          'RECHERCHE RAPIDE',
-          style: HWRoleTextStyle(
-            role: HWTextStyleRole.caption,
-            fontWeight: HWFontWeight.bold,
-          ),
+        HWRow(
+          mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+          children: [
+            HWText(
+              HWString('locationLabel', defaultValue: 'Ma position'),
+              style: HWRoleTextStyle(
+                role: HWTextStyleRole.title,
+                fontWeight: HWFontWeight.bold,
+              ),
+            ),
+            HWText.fixed(
+              'STRASSE',
+              style: HWRoleTextStyle(
+                role: HWTextStyleRole.caption,
+                fontWeight: HWFontWeight.bold,
+              ),
+            ),
+          ],
         ),
-        HWText(
-          HWString('destination', defaultValue: 'Où souhaitez-vous aller ?'),
-          style: HWRoleTextStyle(
-            role: HWTextStyleRole.headline,
-            fontWeight: HWFontWeight.bold,
-          ),
-        ),
-        HWText.fixed(
-          'Touchez pour rechercher dans Strasse',
-          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-        ),
-        HWText(
-          HWString('status', defaultValue: 'Aucune navigation active'),
-          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-        ),
-      ],
-    ),
-    medium: HWRow(
-      children: [
         HWDataExists(
           data: HWImageData('mapPreview'),
           whenPresent: HWImage(
             HWImageData('mapPreview'),
-            width: 112,
-            height: 88,
+            width: 180,
+            height: 104,
             fit: HWImageFit.cover,
-            semanticLabel: 'Aperçu de la carte Strasse',
+            semanticLabel: 'Carte Strasse autour de votre position',
           ),
           whenAbsent: HWColoredBox(
-            color: HWColor.fixed(0xFFE7EFEA),
+            color: HWColor.fixed(0xFFE9EEF0),
             child: HWText.fixed(
-              'Ouvrez Strasse pour charger la carte',
+              'Carte en attente de position',
               style: HWRoleTextStyle(role: HWTextStyleRole.caption),
             ),
           ),
         ),
-        HWColumn(
+        HWText(
+          HWString('status', defaultValue: 'Prêt à partir'),
+          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+        ),
+        HWRow(
+          mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+          children: [
+            HWText.fixed('★', style: HWRoleTextStyle(role: HWTextStyleRole.title)),
+            HWText.fixed('▶', style: HWRoleTextStyle(role: HWTextStyleRole.title)),
+            HWText.fixed('⌕', style: HWRoleTextStyle(role: HWTextStyleRole.title)),
+          ],
+        ),
+      ],
+    ),
+    medium: HWColumn(
+      children: [
+        HWRow(
+          mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
           children: [
             HWText(
-              HWString('destination'),
+              HWString('locationLabel', defaultValue: 'Ma position'),
               style: HWRoleTextStyle(
-                role: HWTextStyleRole.headline,
+                role: HWTextStyleRole.title,
                 fontWeight: HWFontWeight.bold,
               ),
             ),
             HWText(
-              HWString('nextTurn', defaultValue: 'Votre prochaine manœuvre apparaîtra ici'),
-              style: HWRoleTextStyle(role: HWTextStyleRole.body),
+              HWString('status', defaultValue: 'Prêt à partir'),
+              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
             ),
-            HWRow(
-              mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+          ],
+        ),
+        HWRow(
+          children: [
+            HWDataExists(
+              data: HWImageData('mapPreview'),
+              whenPresent: HWImage(
+                HWImageData('mapPreview'),
+                width: 190,
+                height: 112,
+                fit: HWImageFit.cover,
+                semanticLabel: 'Carte Strasse autour de votre position',
+              ),
+              whenAbsent: HWColoredBox(
+                color: HWColor.fixed(0xFFE9EEF0),
+                child: HWText.fixed(
+                  'Carte en attente de position',
+                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                ),
+              ),
+            ),
+            HWColumn(
               children: [
                 HWText(
+                  HWString('destination', defaultValue: 'Où souhaitez-vous aller ?'),
+                  style: HWRoleTextStyle(
+                    role: HWTextStyleRole.headline,
+                    fontWeight: HWFontWeight.bold,
+                  ),
+                ),
+                HWText(
+                  HWString('nextTurn', defaultValue: 'Aucun guidage actif'),
+                  style: HWRoleTextStyle(role: HWTextStyleRole.body),
+                ),
+                HWText(
                   HWString('distanceToTurn', defaultValue: '—'),
-                  style: HWRoleTextStyle(role: HWTextStyleRole.callout),
+                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                 ),
                 HWText(
                   HWString('remainingDistance', defaultValue: '—'),
-                  style: HWRoleTextStyle(role: HWTextStyleRole.callout),
+                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                 ),
                 HWText(
                   HWString('eta', defaultValue: '—'),
                   style: HWRoleTextStyle(
-                    role: HWTextStyleRole.title,
+                    role: HWTextStyleRole.callout,
                     fontWeight: HWFontWeight.bold,
                   ),
                 ),
               ],
             ),
-            HWText(
-              HWString('mapAttribution', defaultValue: '© OpenStreetMap contributors'),
-              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-            ),
           ],
+        ),
+        HWRow(
+          mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+          children: [
+            HWText.fixed('★  Favoris', style: HWRoleTextStyle(role: HWTextStyleRole.callout)),
+            HWText.fixed('▶  Parcours', style: HWRoleTextStyle(role: HWTextStyleRole.callout)),
+            HWText.fixed('⌕  Rechercher', style: HWRoleTextStyle(role: HWTextStyleRole.callout)),
+            HWText.fixed('♫  Musique', style: HWRoleTextStyle(role: HWTextStyleRole.callout)),
+          ],
+        ),
+        HWText(
+          HWString('mapAttribution', defaultValue: '© OpenStreetMap contributors'),
+          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
         ),
       ],
     ),
