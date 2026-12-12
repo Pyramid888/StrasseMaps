@@ -63,6 +63,16 @@ dependency_overrides:
       url: https://github.com/ABausG/home_widget.git
       ref: 2d175a0a206d96577986b97940914186e1cd584a
       path: packages/home_widget
+  home_widget_generator:
+    git:
+      url: https://github.com/ABausG/home_widget.git
+      ref: 2d175a0a206d96577986b97940914186e1cd584a
+      path: packages/home_widget_generator
+  home_widget_cli:
+    git:
+      url: https://github.com/ABausG/home_widget.git
+      ref: 2d175a0a206d96577986b97940914186e1cd584a
+      path: packages/home_widget_cli
 
 dev_dependencies:
   flutter_test:
