@@ -10,9 +10,11 @@ import 'package:strasse/app/shell.dart';
 import 'package:strasse/app/theme/app_theme.dart';
 import 'package:strasse/core/core.dart';
 import 'package:strasse/data/providers/providers.dart';
+import 'package:strasse/domain/domain.dart';
+import 'package:strasse/features/routing/route_preview_page.dart';
 import 'package:strasse/features/widgets/navigation_widget_sync.dart';
 import 'package:strasse/features/navigation/navigation_mini_overlay.dart';
-import 'package:strasse/features/navigation/navigation_controller.dart' show navigationActiveProvider;
+import 'package:strasse/features/navigation/navigation_controller.dart' show navigationActiveProvider, activeNavigationArgsProvider, navigationControllerProvider;
 import 'package:strasse/features/music/music_widgets.dart';
 import 'package:strasse/features/profile/onboarding_page.dart';
 import 'package:strasse/features/settings/settings_model.dart';
@@ -78,10 +80,118 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
     });
   }
 
-  void _handleWidgetLaunch(Uri uri) {
-    if (!NavigationWidgetSync.isQuickSearchUri(uri) || !mounted || !ref.read(settingsProvider).onboardingDone) return;
-    ref.read(shellIndexProvider.notifier).state = 1;
-    ref.read(homeWidgetSearchRequestProvider.notifier).state++;
+  void _handleWidgetLaunch(StrasseNavigationLaunch launch) {
+    final uri = launch.toUri();
+    if (!NavigationWidgetSync.isWidgetUri(uri) ||
+        !mounted ||
+        !ref.read(settingsProvider).onboardingDone) {
+      return;
+    }
+
+    switch (uri.path) {
+      case '/search':
+        ref.read(shellIndexProvider.notifier).state = 1;
+        ref.read(homeWidgetSearchRequestProvider.notifier).state++;
+        break;
+      case '/map':
+        ref.read(shellIndexProvider.notifier).state = 1;
+        break;
+      case '/favorites':
+        ref.read(shellIndexProvider.notifier).state = 2;
+        ref.read(librarySubProvider.notifier).state = 0;
+        break;
+      case '/music':
+        ref.read(shellIndexProvider.notifier).state = 3;
+        ref.read(homeWidgetMusicRequestProvider.notifier).state =
+            HomeWidgetMusicRequest(
+          source: uri.queryParameters['source'] ?? 'system',
+          nonce: DateTime.now().microsecondsSinceEpoch,
+        );
+        break;
+      case '/record':
+        final activity = RouteActivity.values.firstWhere(
+          (value) => value.name == uri.queryParameters['activity'],
+          orElse: () => RouteActivity.walking,
+        );
+        ref.read(shellIndexProvider.notifier).state = 2;
+        ref.read(librarySubProvider.notifier).state = 1;
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted || ref.read(routeRecordingProvider).recording) return;
+          await ref.read(routeRecordingProvider.notifier).start(activity);
+        });
+        break;
+      case '/record-stop-save':
+        _finishWidgetRecording(save: true);
+        break;
+      case '/record-stop-discard':
+        _finishWidgetRecording(save: false);
+        break;
+      case '/navigation-stop':
+        final args = ref.read(activeNavigationArgsProvider);
+        if (args != null) {
+          unawaited(ref.read(navigationControllerProvider(args).notifier).stop());
+        }
+        ref.read(shellIndexProvider.notifier).state = 1;
+        break;
+      case '/favorite':
+        final name = uri.queryParameters['name']?.trim();
+        final lat = double.tryParse(uri.queryParameters['lat'] ?? '');
+        final lon = double.tryParse(uri.queryParameters['lon'] ?? '');
+        if (name == null ||
+            name.isEmpty ||
+            lat == null ||
+            lon == null ||
+            !lat.isFinite ||
+            !lon.isFinite ||
+            lat.abs() > 90 ||
+            lon.abs() > 180) {
+          ref.read(shellIndexProvider.notifier).state = 1;
+          return;
+        }
+        final destination = Place(
+          id: 'widget-favorite:$lat:$lon',
+          name: name,
+          point: GeoPoint(lat, lon),
+          address: uri.queryParameters['address'],
+          category: uri.queryParameters['category'],
+          source: 'favorite',
+        );
+        ref.read(shellIndexProvider.notifier).state = 1;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final context = navigatorKey.currentContext;
+          if (!mounted || context == null || !context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => RoutePreviewPage(
+                destination: destination,
+                autoStart: true,
+              ),
+            ),
+          );
+        });
+        break;
+      default:
+        break;
+    }
+  }
+
+  void _finishWidgetRecording({required bool save}) {
+    ref.read(shellIndexProvider.notifier).state = 2;
+    ref.read(librarySubProvider.notifier).state = 1;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !ref.read(routeRecordingProvider).recording) return;
+      final controller = ref.read(routeRecordingProvider.notifier);
+      if (save) {
+        try {
+          await controller.finish();
+          ref.invalidate(recordedRoutesProvider);
+        } catch (_) {
+          // L'écran d'enregistrement conserve l'erreur et permet de réessayer.
+        }
+      } else {
+        await controller.discard();
+      }
+    });
   }
 
   Future<void> _handleAuthLink(Uri uri) async {
