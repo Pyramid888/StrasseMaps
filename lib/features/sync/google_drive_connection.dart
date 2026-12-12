@@ -12,6 +12,13 @@ class GoogleAccountConnectionResult {
   final String accessToken;
 }
 
+/// Autorisation temporaire pour le dossier privé Strasse dans Google Drive.
+class DriveSyncAuthorization {
+  const DriveSyncAuthorization({required this.email, required this.accessToken});
+  final String email;
+  final String accessToken;
+}
+
 /// Autorisation Gmail ponctuelle pour envoyer les retours Strasse.
 class GmailSendAuthorization {
   const GmailSendAuthorization({required this.email, required this.accessToken});
@@ -58,11 +65,27 @@ class GoogleAccountConnection {
     final authentication = account.authentication;
     final idToken = authentication.idToken?.trim() ?? '';
     if (idToken.isEmpty) throw Exception('Google n’a pas fourni de jeton OpenID Connect. Vérifiez le Client ID Web et le Client ID iOS/Android.');
-    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile']);
+    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile', 'https://www.googleapis.com/auth/drive.appdata']);
     final accessToken = authorization.accessToken.trim();
     if (accessToken.isEmpty) throw Exception('Google n’a pas fourni de jeton d’accès pour valider la connexion auprès de Supabase.');
     await secure.saveGoogleAccount(email: account.email, id: account.id);
     return GoogleAccountConnectionResult(email: account.email, idToken: idToken, accessToken: accessToken);
+  }
+
+  /// Obtient un jeton temporaire pour lire et écrire le dossier privé de Strasse dans Drive.
+  Future<DriveSyncAuthorization> authorizeDriveSync() async {
+    await _initialize();
+    final pendingAuthentication = GoogleSignIn.instance.attemptLightweightAuthentication();
+    final account = pendingAuthentication == null ? null : await pendingAuthentication;
+    if (account == null) {
+      throw Exception('Connectez d’abord votre compte Google dans Compte et synchronisation.');
+    }
+    const scopes = ['https://www.googleapis.com/auth/drive.appdata'];
+    final authorization = await account.authorizationClient.authorizationForScopes(scopes) ??
+        await account.authorizationClient.authorizeScopes(scopes);
+    final token = authorization.accessToken.trim();
+    if (token.isEmpty) throw Exception('Google n’a pas fourni l’autorisation Google Drive. Réessayez.');
+    return DriveSyncAuthorization(email: account.email, accessToken: token);
   }
 
   /// Demande uniquement au moment de l'envoi l'autorisation Gmail nécessaire aux retours.
