@@ -5,7 +5,9 @@ Future<void> onStrasseNavigationInteraction(
   StrasseNavigationInteraction interaction,
 ) async {
   final view = switch (interaction) {
-    StrasseNavigationHomeInteraction() => 'home',
+    StrasseNavigationHomeFavoritesInteraction() => 'home',
+    StrasseNavigationHomeMusicInteraction() => 'home',
+    StrasseNavigationHomeRecordInteraction() => 'home',
     StrasseNavigationFavoritesInteraction() => 'favorites',
     StrasseNavigationRecordInteraction() => 'record',
     StrasseNavigationMusicInteraction() => 'music',
