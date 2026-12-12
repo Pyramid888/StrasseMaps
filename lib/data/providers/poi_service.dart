@@ -51,6 +51,31 @@ class PoiService {
     return overpass.inBounds(PoiKind.tourism, b, from: from, cancel: cancel);
   }
 
+  /// Returns a small, distance-sorted set of named places around a live GPS position.
+  ///
+  /// One combined Overpass request keeps the home widget inexpensive to refresh.
+  /// It shares the global rate gate and cache with the map's existing POI layer.
+  Future<List<Poi>> nearby(
+    GeoPoint center, {
+    double radiusM = 900,
+    int limit = 8,
+    CancelToken? cancel,
+  }) {
+    return overpass.byFilters(
+      const [
+        '["amenity"~"^(restaurant|fast_food|cafe|pharmacy|fuel|parking|atm|toilets|charging_station)$"]',
+        '["shop"~"^(supermarket|convenience|bakery)$"]',
+        '["tourism"~"^(hotel|hostel|guest_house|attraction|viewpoint|museum|gallery)$"]',
+      ],
+      GeoBounds.around(center, radiusM),
+      kind: PoiKind.other,
+      from: center,
+      limit: limit,
+      requireName: true,
+      cancel: cancel,
+    );
+  }
+
   static const Map<PlaceCategory, List<String>> _categoryFilters = {
     PlaceCategory.fuel: ['["amenity"="fuel"]'],
     PlaceCategory.parking: ['["amenity"="parking"]["access"!~"^(private|customers)\$"]'],
