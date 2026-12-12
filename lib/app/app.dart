@@ -31,7 +31,7 @@ class StrasseApp extends ConsumerStatefulWidget {
 }
 
 class _StrasseAppState extends ConsumerState<StrasseApp> {
-  StreamSubscription<Uri>? _widgetLaunches;
+  StreamSubscription<StrasseNavigationLaunch>? _widgetLaunches;
   StreamSubscription<Uri>? _authLinks;
   final AppLinks _appLinks = AppLinks();
   String? _lastAuthLink;
