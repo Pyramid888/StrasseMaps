@@ -49,6 +49,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Timer? _widgetSnapshotDebounce;
   DateTime _lastWidgetSnapshot = DateTime.fromMillisecondsSinceEpoch(0);
   bool _widgetSnapshotBusy = false;
+  bool _widgetLocationLookupBusy = false;
+  DateTime _lastWidgetLocationLookup = DateTime.fromMillisecondsSinceEpoch(0);
+  GeoPoint? _lastWidgetLocationPoint;
   double _bearing = 0;
   CancelToken? _transitCancel;
   bool _transitErrorShown = false;
@@ -95,6 +98,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       c.setUser(null);
       return;
     }
+    _resolveWidgetLocationLabel(fix.point);
     final stale = DateTime.now().difference(fix.time).inSeconds > 20;
     c.setVehicle(ref.read(settingsProvider).vehicleIcon);
     c.setUser(fix.point, accuracy: fix.accuracyM, stale: stale, color: primary, bearing: fix.hasHeading ? fix.headingDeg : null);
@@ -104,6 +108,39 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     } else {
       c.clearFollowCamera();
     }
+  }
+
+  void _resolveWidgetLocationLabel(GeoPoint point) {
+    final now = DateTime.now();
+    final previous = _lastWidgetLocationPoint;
+    if (_widgetLocationLookupBusy ||
+        now.difference(_lastWidgetLocationLookup) < const Duration(minutes: 5) &&
+            previous != null &&
+            distanceM(previous, point) < 200) {
+      return;
+    }
+
+    _widgetLocationLookupBusy = true;
+    _lastWidgetLocationLookup = now;
+    _lastWidgetLocationPoint = point;
+    unawaited(() async {
+      try {
+        final place = await ref.read(geocoderProvider).reverse(point);
+        if (!mounted) return;
+        final name = place?.name.trim();
+        final address = place?.address?.split(',').first.trim();
+        final label = name != null && name.isNotEmpty
+            ? name
+            : address != null && address.isNotEmpty
+                ? address
+                : 'Ma position';
+        await NavigationWidgetSync.updateLocationLabel(label);
+      } catch (_) {
+        await NavigationWidgetSync.updateLocationLabel('Ma position');
+      } finally {
+        _widgetLocationLookupBusy = false;
+      }
+    }());
   }
 
   /// Couche « Transports en commun » : lignes et arrêts publiés pour la zone visible.
