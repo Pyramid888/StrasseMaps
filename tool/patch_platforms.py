@@ -482,13 +482,17 @@ def patch_widget_extension_deployment_target():
         setting_pattern = re.compile(
             r"(?m)^(?P<indent>[ \t]*)IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[^;]+;"
         )
-        setting_matches = list(setting_pattern.finditer(settings_text))
-        if setting_matches:
-            first = setting_matches[0]
-            replacement = f"{first.group('indent')}IPHONEOS_DEPLOYMENT_TARGET = 17.0;"
-            new_settings = setting_text[:first.start()] + replacement + setting_text[first.end():]
-            for duplicate in reversed(setting_matches[1:]):
-                new_settings = new_settings[:duplicate.start()] + new_settings[duplicate.end():]
+        if setting_pattern.search(settings_text):
+            first_setting = True
+
+            def set_extension_target(match):
+                nonlocal first_setting
+                if first_setting:
+                    first_setting = False
+                    return f"{match.group('indent')}IPHONEOS_DEPLOYMENT_TARGET = 17.0;"
+                return ""
+
+            new_settings = setting_pattern.sub(set_extension_target, settings_text)
         else:
             newline = "\r\n" if "\r\n" in updated else "\n"
             indent_match = re.search(r"(?m)^([ \t]*)\S", settings_text)
