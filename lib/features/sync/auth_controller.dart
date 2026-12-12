@@ -10,6 +10,7 @@ import 'package:strasse/data/providers/supabase_backend.dart';
 import 'package:strasse/features/notifications/notifications_service.dart';
 import 'package:strasse/features/settings/settings_model.dart';
 import 'package:strasse/features/sync/sync_service.dart';
+import 'package:strasse/features/sync/google_drive_sync_service.dart';
 
 class AuthState {
   const AuthState({this.email, this.busy = false, this.error, this.lastSync, this.syncMessage});
@@ -37,6 +38,7 @@ class AuthController extends StateNotifier<AuthState> {
   AuthController({
     required this.api,
     required this.sync,
+    required this.driveSync,
     required this.secure,
     required this.prefs,
     required this.notifications,
@@ -45,6 +47,7 @@ class AuthController extends StateNotifier<AuthState> {
 
   final AccountBackend api;
   final SyncService sync;
+  final GoogleDriveSyncService driveSync;
   final SecureStore secure;
   final PreferencesStore prefs;
   final NotificationsService notifications;
@@ -130,8 +133,31 @@ class AuthController extends StateNotifier<AuthState> {
     if (!state.signedIn) return;
     state = state.copyWith(busy: true, clearError: true, clearMessage: true);
     try {
+      var driveReady = secure.googleAccountEmail != null;
+      String? driveWarning;
+      if (driveReady) {
+        try {
+          await driveSync.restore();
+        } catch (e) {
+          driveReady = false;
+          driveWarning = 'restauration impossible : ${toFailure(e).message}';
+        }
+      }
+
       final report = await sync.syncNow();
-      state = state.copyWith(busy: false, lastSync: report.at, syncMessage: 'Synchronisation terminée.');
+      if (driveReady) {
+        try {
+          await driveSync.backup();
+        } catch (e) {
+          driveWarning = 'sauvegarde impossible : ${toFailure(e).message}';
+        }
+      }
+      final message = secure.googleAccountEmail == null
+          ? 'Synchronisation Supabase terminée.'
+          : driveWarning == null
+              ? 'Synchronisation Supabase et Google Drive terminée.'
+              : 'Synchronisation Supabase terminée ; Google Drive : $driveWarning';
+      state = state.copyWith(busy: false, lastSync: report.at, syncMessage: message);
       if (!silent && settings().notifySync) await notifications.notifySyncDone();
     } catch (e) {
       final f = toFailure(e);
