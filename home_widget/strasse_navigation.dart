@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:home_widget_generator/home_widget_generator.dart';
 import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
 
@@ -115,6 +114,18 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
             HWText(
               HWString('nextTurn', defaultValue: 'En attente du GPS'),
               style: HWRoleTextStyle(role: HWTextStyleRole.body),
+            ),
+            HWText(
+              HWString('distanceToTurn', defaultValue: '—'),
+              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+            ),
+            HWText(
+              HWString('remainingDistance', defaultValue: '—'),
+              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+            ),
+            HWText(
+              HWString('eta', defaultValue: '—'),
+              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
             ),
             HWColumn(
               crossAxisAlignment: HWCrossAxisAlignment.start,
