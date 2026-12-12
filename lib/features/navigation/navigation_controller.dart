@@ -144,6 +144,7 @@ class NavigationController extends StateNotifier<NavState> {
     await _ref.read(locationControllerProvider.notifier).setNavigationMode(true);
     await _saveSession();
     _ref.read(navigationActiveProvider.notifier).state = true;
+    _ref.read(activeNavigationArgsProvider.notifier).state = args;
     _watchdog = Timer.periodic(const Duration(seconds: 3), (_) => _checkGps());
     final fix = _ref.read(locationControllerProvider).fix;
     if (fix != null) onFix(fix);
@@ -364,6 +365,10 @@ class NavigationController extends StateNotifier<NavState> {
     _finished = true;
     _watchdog?.cancel();
     _ref.read(navigationActiveProvider.notifier).state = false;
+    if (identical(_ref.read(activeNavigationArgsProvider), args)) {
+      _ref.read(activeNavigationArgsProvider.notifier).state = null;
+    }
+    unawaited(NavigationWidgetSync.endNavigation());
     await _voice.stop();
     try {
       await WakelockPlus.disable();
@@ -421,6 +426,9 @@ final navigationControllerProvider = StateNotifierProvider.autoDispose.family<Na
 
 /// Navigation arguments retained while the full-screen guidance page is minimized.
 final navigationMiniArgsProvider = StateProvider<NavArgs?>((ref) => null);
+
+/// Arguments for the navigation session currently running, used by widget actions.
+final activeNavigationArgsProvider = StateProvider<NavArgs?>((ref) => null);
 
 /// True while guidance owns the screen, including while its mini-window is displayed.
 final navigationActiveProvider = StateProvider<bool>((ref) => false);
