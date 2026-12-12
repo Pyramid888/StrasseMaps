@@ -26,10 +26,15 @@ abstract final class NavigationWidgetSync {
 
   static Stream<StrasseNavigationLaunch> get launches => StrasseNavigationHomeWidget.launches();
 
-  static bool isWidgetUri(Uri uri) =>
-      uri.scheme == 'strasse-widget' &&
-      uri.host == 'widget' &&
-      uri.queryParameters.containsKey('homeWidget');
+  static bool isWidgetUri(Uri uri) {
+    final hasHomeWidgetMarker = uri.query.split('&').any((parameter) {
+      final name = parameter.split('=').first;
+      return name == 'homeWidget';
+    });
+    return uri.scheme == 'strasse-widget' &&
+        uri.host == 'widget' &&
+        hasHomeWidgetMarker;
+  }
 
   static bool isQuickSearchUri(Uri uri) =>
       isWidgetUri(uri) && uri.path == '/search';
