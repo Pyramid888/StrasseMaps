@@ -5,7 +5,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
 @HomeWidget(
   name: 'StrasseNavigationWidget',
   description: 'Carte, favoris, parcours et musique Strasse',
-  widgetUrl: 'strasse://widget/map',
+  widgetUrl: 'strasse-widget://widget/map',
   onInteraction: onStrasseNavigationInteraction,
   iOS: HomeWidgetIOSConfiguration(
     groupId: 'group.com.pyramid.strasse',
@@ -93,7 +93,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 ),
                 HWLink(
                   'navigationStop',
-                  url: 'strasse://widget/navigation-stop',
+                  url: 'strasse-widget://widget/navigation-stop',
                   child: HWText.fixed(
                     'Arrêter',
                     style: HWRoleTextStyle(
@@ -138,7 +138,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 children: [
                   HWLink(
                     'recordStopSave',
-                    url: 'strasse://widget/record-stop-save',
+                    url: 'strasse-widget://widget/record-stop-save',
                     child: HWText.fixed(
                       'Arrêter et enregistrer',
                       style: HWRoleTextStyle(
@@ -149,7 +149,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   ),
                   HWLink(
                     'recordStopDiscard',
-                    url: 'strasse://widget/record-stop-discard',
+                    url: 'strasse-widget://widget/record-stop-discard',
                     child: HWText.fixed(
                       'Abandonner',
                       style: HWRoleTextStyle(role: HWTextStyleRole.caption),
@@ -188,7 +188,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   crossAxisAlignment: HWCrossAxisAlignment.start,
                   item: HWLink(
                     'favorite',
-                    url: 'strasse://widget/favorite',
+                    url: 'strasse-widget://widget/favorite',
                     data: [
                       HWPayload('name', HWItemData(HWString('name', defaultValue: 'Lieu enregistré'))),
                       HWPayload('lat', HWItemData(HWDouble('lat', defaultValue: 0))),
@@ -251,14 +251,14 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                     style: HWRoleTextStyle(role: HWTextStyleRole.body),
                   ),
-                  HWLink('musicPlay', url: 'strasse://widget/music?source=preferred&action=toggle', child: HWText.fixed('Lecture / Pause')),
+                  HWLink('musicPlay', url: 'strasse-widget://widget/music?source=preferred&action=toggle', child: HWText.fixed('Lecture / Pause')),
                   HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
-                      HWLink('musicSystem', url: 'strasse://widget/music?source=system', child: HWText.fixed('En cours')),
-                      HWLink('musicDeezer', url: 'strasse://widget/music?source=deezer', child: HWText.fixed('Deezer')),
-                      HWLink('musicLocal', url: 'strasse://widget/music?source=local', child: HWText.fixed('Locaux')),
-                      HWLink('musicCustom', url: 'strasse://widget/music?source=custom', child: HWText.fixed('Personnalisé')),
+                      HWLink('musicSystem', url: 'strasse-widget://widget/music?source=system', child: HWText.fixed('En cours')),
+                      HWLink('musicDeezer', url: 'strasse-widget://widget/music?source=deezer', child: HWText.fixed('Deezer')),
+                      HWLink('musicLocal', url: 'strasse-widget://widget/music?source=local', child: HWText.fixed('Locaux')),
+                      HWLink('musicCustom', url: 'strasse-widget://widget/music?source=custom', child: HWText.fixed('Personnalisé')),
                     ],
                   ),
                 ],
@@ -285,9 +285,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
-                        HWLink('recordWalk', url: 'strasse://widget/record?activity=walking', child: HWText.fixed('Marche')),
-                        HWLink('recordBike', url: 'strasse://widget/record?activity=cycling', child: HWText.fixed('Vélo')),
-                        HWLink('recordRun', url: 'strasse://widget/record?activity=running', child: HWText.fixed('Course')),
+                        HWLink('recordWalk', url: 'strasse-widget://widget/record?activity=walking', child: HWText.fixed('Marche')),
+                        HWLink('recordBike', url: 'strasse-widget://widget/record?activity=cycling', child: HWText.fixed('Vélo')),
+                        HWLink('recordRun', url: 'strasse-widget://widget/record?activity=running', child: HWText.fixed('Course')),
                       ],
                     ),
                   ],
@@ -313,7 +313,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         ),
                         HWLink(
                           'search',
-                          url: 'strasse://widget/search',
+                          url: 'strasse-widget://widget/search',
                           child: HWText.fixed('⌕ Recherche'),
                         ),
                         HWButton(
