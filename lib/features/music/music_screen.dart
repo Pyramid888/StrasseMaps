@@ -11,6 +11,7 @@ import 'package:strasse/core/i18n/translator.dart';
 import 'package:strasse/features/music/local_music_backend.dart';
 import 'package:strasse/features/music/deezer_backend.dart';
 import 'package:strasse/features/music/music_controller.dart';
+import 'package:strasse/features/widgets/navigation_widget_sync.dart';
 import 'package:strasse/features/music/music_models.dart';
 import 'package:strasse/features/music/music_widgets.dart';
 
@@ -44,7 +45,12 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _loadCustomTarget();
       await _ctrl.init();
-      await _ctrl.selectSystem();
+      final request = ref.read(homeWidgetMusicRequestProvider);
+      if (request == null) {
+        await _ctrl.selectSystem();
+      } else {
+        await _applyWidgetMusicRequest(request);
+      }
     });
   }
 
@@ -200,6 +206,19 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     }
   }
 
+  Future<void> _applyWidgetMusicRequest(HomeWidgetMusicRequest request) async {
+    final tab = switch (request.source.toLowerCase()) {
+      'deezer' => 1,
+      'local' || 'locals' => 2,
+      'custom' || 'personnalise' || 'personnalisé' => 3,
+      _ => 0,
+    };
+    await _selectTab(tab);
+    if (identical(ref.read(homeWidgetMusicRequestProvider), request)) {
+      ref.read(homeWidgetMusicRequestProvider.notifier).state = null;
+    }
+  }
+
   Future<void> _selectSource(MusicSource s) async {
     setState(() {
       _results = null;
@@ -323,6 +342,12 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<HomeWidgetMusicRequest?>(homeWidgetMusicRequestProvider, (previous, next) {
+      if (next == null || identical(previous, next)) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyWidgetMusicRequest(next);
+      });
+    });
     final st = ref.watch(musicProvider);
     final padding = MediaQuery.paddingOf(context);
     final backend = _ctrl.backend;
