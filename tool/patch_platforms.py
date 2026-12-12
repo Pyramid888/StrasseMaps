@@ -66,6 +66,30 @@ def patch_native_android():
     if os.path.exists(manifest) and os.path.exists(template) and "ALIAS_ICONES_DEBUT" not in read(manifest):
         shutil.copy2(template, manifest)
         print("AndroidManifest.xml remplacé par le modèle Strasse (alias d'icônes, audio, authentification).")
+    if os.path.exists(manifest):
+        manifest_content = read(manifest)
+        if 'android:name=".WidgetLaunchActivity"' not in manifest_content:
+            launcher_anchor = '        <activity\\n            android:name=".MainActivity"'
+            widget_bridge = (
+                '        <activity\\n'
+                '            android:name=".WidgetLaunchActivity"\\n'
+                '            android:exported="false"\\n'
+                '            android:excludeFromRecents="true"\\n'
+                '            android:noHistory="true"\\n'
+                '            android:launchMode="singleTop"\\n'
+                '            android:theme="@android:style/Theme.Translucent.NoTitleBar">\\n'
+                '            <intent-filter>\\n'
+                '                <action android:name="android.intent.action.MAIN"/>\\n'
+                '                <category android:name="android.intent.category.LAUNCHER"/>\\n'
+                '            </intent-filter>\\n'
+                '        </activity>\\n'
+            )
+            if launcher_anchor in manifest_content:
+                manifest_content = manifest_content.replace(launcher_anchor, widget_bridge + launcher_anchor, 1)
+                write(manifest, manifest_content)
+                print("AndroidManifest.xml : activité relais privée du widget ajoutée.")
+            else:
+                warn("Activité MainActivity introuvable : relais du widget Android non déclaré.")
     kt = glob.glob("android/app/src/main/kotlin/**/MainActivity.kt", recursive=True)
     src = "platform_assets/native/MainActivity.kt"
     if not kt or not os.path.exists(src):
