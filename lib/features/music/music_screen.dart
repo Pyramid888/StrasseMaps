@@ -220,7 +220,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       _ => 0,
     };
     await _selectTab(tab);
-    if (request.action == 'toggle') {
+    if (request.action == 'toggle' && tab != 3) {
       await _ctrl.togglePlay();
     }
     if (identical(ref.read(homeWidgetMusicRequestProvider), request)) {
