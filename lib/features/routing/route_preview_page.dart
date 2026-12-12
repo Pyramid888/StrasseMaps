@@ -29,6 +29,7 @@ class RoutePreviewPage extends ConsumerStatefulWidget {
   final TravelMode? mode;
   final RoutePrefs? prefs;
   final String? plannedTripId;
+  final bool autoStart;
 
   @override
   ConsumerState<RoutePreviewPage> createState() => _RoutePreviewPageState();
