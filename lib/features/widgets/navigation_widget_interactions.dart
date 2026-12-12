@@ -1,6 +1,7 @@
 import 'package:strasse/src/home_widget/strasse_navigation.home_widget.dart';
 
 /// Handles controls that can run inside the native widget without opening Strasse.
+@pragma('vm:entry-point')
 Future<void> onStrasseNavigationInteraction(
   StrasseNavigationInteraction interaction,
 ) async {
