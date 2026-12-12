@@ -82,7 +82,7 @@ def patch_native_android():
         bridge_code = read(bridge_src)
         if pkg:
             bridge_code = re.sub(
-                r"^package\\s+[\\w.]+",
+                r"^package\s+[\w.]+",
                 "package " + pkg.group(1),
                 bridge_code,
                 count=1,
