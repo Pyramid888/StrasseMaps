@@ -62,6 +62,7 @@ abstract final class NavigationWidgetSync {
         recordingElevation: 'D+ 0 m',
         recordingDuration: '00:00',
         musicTrack: 'Aucune lecture en cours',
+        nearbySummary: 'Recherche des lieux proches…',
         mapAttribution: '© OpenStreetMap contributors',
       );
       await StrasseNavigationHomeWidget.updateWidget();
@@ -158,6 +159,23 @@ abstract final class NavigationWidgetSync {
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
       // Une liste de favoris indisponible ne doit jamais empêcher l'ouverture de l'application.
+    }
+  }
+
+  static Future<void> updateNearbyPlaces(List<Poi> places) async {
+    final names = places
+        .where((poi) => poi.place.name.trim().isNotEmpty)
+        .take(2)
+        .map((poi) => poi.place.name.trim())
+        .toList(growable: false);
+    final summary = names.isEmpty
+        ? 'Aucun lieu proche trouvé'
+        : names.join(' · ');
+    try {
+      await StrasseNavigationHomeWidget.saveData(nearbySummary: summary);
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {
+      // A POI lookup failure never affects map tracking or navigation.
     }
   }
 
