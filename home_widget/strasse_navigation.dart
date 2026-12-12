@@ -189,7 +189,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   data: HWBool('favorite0Enabled', defaultValue: false),
                   whenTrue: HWLink(
                     'favorite0',
-                    url: 'strasse-widget://widget/favorite',
+                    url: 'strasse-widget://widget/favorite?slot=0',
                     data: [
                       HWPayload('name', HWString('favorite0Name', defaultValue: 'Lieu enregistré')),
                       HWPayload('lat', HWDouble('favorite0Lat', defaultValue: 0)),
@@ -211,7 +211,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   data: HWBool('favorite1Enabled', defaultValue: false),
                   whenTrue: HWLink(
                     'favorite1',
-                    url: 'strasse-widget://widget/favorite',
+                    url: 'strasse-widget://widget/favorite?slot=1',
                     data: [
                       HWPayload('name', HWString('favorite1Name', defaultValue: 'Lieu enregistré')),
                       HWPayload('lat', HWDouble('favorite1Lat', defaultValue: 0)),
@@ -233,7 +233,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   data: HWBool('favorite2Enabled', defaultValue: false),
                   whenTrue: HWLink(
                     'favorite2',
-                    url: 'strasse-widget://widget/favorite',
+                    url: 'strasse-widget://widget/favorite?slot=2',
                     data: [
                       HWPayload('name', HWString('favorite2Name', defaultValue: 'Lieu enregistré')),
                       HWPayload('lat', HWDouble('favorite2Lat', defaultValue: 0)),
@@ -255,7 +255,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   data: HWBool('favorite3Enabled', defaultValue: false),
                   whenTrue: HWLink(
                     'favorite3',
-                    url: 'strasse-widget://widget/favorite',
+                    url: 'strasse-widget://widget/favorite?slot=3',
                     data: [
                       HWPayload('name', HWString('favorite3Name', defaultValue: 'Lieu enregistré')),
                       HWPayload('lat', HWDouble('favorite3Lat', defaultValue: 0)),
