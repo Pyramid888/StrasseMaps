@@ -82,6 +82,9 @@ abstract final class NavigationWidgetSync {
         remainingDistance: remainingDistance,
         navigationActive: true,
         recordingActive: false,
+        favoritesVisible: false,
+        musicVisible: false,
+        recordMenuVisible: false,
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
@@ -99,6 +102,9 @@ abstract final class NavigationWidgetSync {
         distanceToTurn: '—',
         remainingDistance: '—',
         eta: '—',
+        favoritesVisible: false,
+        musicVisible: false,
+        recordMenuVisible: false,
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {}
@@ -145,6 +151,10 @@ abstract final class NavigationWidgetSync {
     try {
       await StrasseNavigationHomeWidget.saveData(
         recordingActive: active,
+        navigationActive: false,
+        favoritesVisible: false,
+        musicVisible: false,
+        recordMenuVisible: false,
         recordingMode: mode,
         recordingDistance: distance,
         recordingSpeed: speed,
