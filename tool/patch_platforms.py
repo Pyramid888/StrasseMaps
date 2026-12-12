@@ -190,6 +190,20 @@ def patch_manifest():
         s = s.replace("<application", '<application\n        android:roundIcon="@mipmap/ic_launcher_round"', 1)
     if "usesCleartextTraffic" not in s:
         s = s.replace("<application", '<application\n        android:usesCleartextTraffic="false"', 1)
+    if 'android:scheme="strasse-widget"' not in s:
+        main_activity = s.find('android:name=".MainActivity"')
+        if main_activity >= 0:
+            activity_end = s.find("</activity>", main_activity)
+            if activity_end >= 0:
+                widget_filter = (
+                    '            <intent-filter>\\n'
+                    '                <action android:name="android.intent.action.VIEW"/>\\n'
+                    '                <category android:name="android.intent.category.DEFAULT"/>\\n'
+                    '                <category android:name="android.intent.category.BROWSABLE"/>\\n'
+                    '                <data android:scheme="strasse-widget" android:host="widget"/>\\n'
+                    '            </intent-filter>\\n'
+                )
+                s = s[:activity_end] + widget_filter + s[activity_end:]
     write(path, s)
     print("AndroidManifest.xml configuré (permissions, nom, icônes, HTTPS obligatoire).")
 
@@ -268,11 +282,12 @@ def patch_info_plist():
         for scheme in entry.get("CFBundleURLSchemes", [])
         if isinstance(scheme, str)
     }
-    if "strasse" not in existing_schemes:
-        url_types.append({
-            "CFBundleTypeRole": "Editor",
-            "CFBundleURLSchemes": ["strasse"],
-        })
+    for scheme in ("strasse", "strasse-widget"):
+        if scheme not in existing_schemes:
+            url_types.append({
+                "CFBundleTypeRole": "Editor",
+                "CFBundleURLSchemes": [scheme],
+            })
     plist_data["CFBundleURLTypes"] = url_types
     s = plistlib.dumps(plist_data, fmt=plistlib.FMT_XML, sort_keys=False).decode("utf-8")
     # Cycle de vie UIScene (Flutter 3.38+) : indispensable à l'enregistrement des canaux natifs (voir AppDelegate.swift).
