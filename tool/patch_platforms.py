@@ -69,20 +69,20 @@ def patch_native_android():
     if os.path.exists(manifest):
         manifest_content = read(manifest)
         if 'android:name=".WidgetLaunchActivity"' not in manifest_content:
-            launcher_anchor = '        <activity\\n            android:name=".MainActivity"'
+            launcher_anchor = '        <activity\n            android:name=".MainActivity"'
             widget_bridge = (
-                '        <activity\\n'
-                '            android:name=".WidgetLaunchActivity"\\n'
-                '            android:exported="false"\\n'
-                '            android:excludeFromRecents="true"\\n'
-                '            android:noHistory="true"\\n'
-                '            android:launchMode="singleTop"\\n'
-                '            android:theme="@android:style/Theme.Translucent.NoTitleBar">\\n'
-                '            <intent-filter>\\n'
-                '                <action android:name="android.intent.action.MAIN"/>\\n'
-                '                <category android:name="android.intent.category.LAUNCHER"/>\\n'
-                '            </intent-filter>\\n'
-                '        </activity>\\n'
+                '        <activity\n'
+                '            android:name=".WidgetLaunchActivity"\n'
+                '            android:exported="false"\n'
+                '            android:excludeFromRecents="true"\n'
+                '            android:noHistory="true"\n'
+                '            android:launchMode="singleTop"\n'
+                '            android:theme="@android:style/Theme.Translucent.NoTitleBar">\n'
+                '            <intent-filter>\n'
+                '                <action android:name="android.intent.action.MAIN"/>\n'
+                '                <category android:name="android.intent.category.LAUNCHER"/>\n'
+                '            </intent-filter>\n'
+                '        </activity>\n'
             )
             if launcher_anchor in manifest_content:
                 manifest_content = manifest_content.replace(launcher_anchor, widget_bridge + launcher_anchor, 1)
@@ -237,12 +237,12 @@ def patch_manifest():
             activity_end = s.find("</activity>", main_activity)
             if activity_end >= 0:
                 widget_filter = (
-                    '            <intent-filter>\\n'
-                    '                <action android:name="android.intent.action.VIEW"/>\\n'
-                    '                <category android:name="android.intent.category.DEFAULT"/>\\n'
-                    '                <category android:name="android.intent.category.BROWSABLE"/>\\n'
-                    '                <data android:scheme="strasse-widget" android:host="widget"/>\\n'
-                    '            </intent-filter>\\n'
+                    '            <intent-filter>\n'
+                    '                <action android:name="android.intent.action.VIEW"/>\n'
+                    '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                    '                <category android:name="android.intent.category.BROWSABLE"/>\n'
+                    '                <data android:scheme="strasse-widget" android:host="widget"/>\n'
+                    '            </intent-filter>\n'
                 )
                 s = s[:activity_end] + widget_filter + s[activity_end:]
     write(path, s)
