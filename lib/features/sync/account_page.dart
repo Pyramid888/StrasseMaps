@@ -207,7 +207,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     );
   }
 
-  Widget _googleDriveCard() => Card(
+  Widget _googleAccountCard() => Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -221,7 +221,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               if (_googleEmail != null) const Icon(Icons.check_circle_rounded, color: Colors.green),
             ]),
             const SizedBox(height: 8),
-            const Text('Google sert à vous connecter à votre compte Strasse. Vos favoris, collections, trajets planifiés et préférences sont synchronisés sur vos appareils via le backend Supabase associé.'),
+            const Text('Google connecte votre compte Strasse et autorise la synchronisation complémentaire dans le dossier privé de l’application sur Google Drive. Supabase reste le backend de compte ; Drive conserve une sauvegarde synchronisée des favoris, collections, trajets planifiés et préférences.'),
             const SizedBox(height: 12),
             if (_googleEmail == null)
               FilledButton.icon(
