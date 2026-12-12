@@ -127,39 +127,16 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               HWString('eta', defaultValue: '—'),
               style: HWRoleTextStyle(role: HWTextStyleRole.caption),
             ),
-            HWColumn(
-              crossAxisAlignment: HWCrossAxisAlignment.start,
-              spacing: 1,
-              children: [
-                HWText(
-                  HWString('eta', defaultValue: '—'),
-                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+            HWLink(
+              'navigationStop',
+              url: 'strasse-widget://widget/navigation-stop',
+              child: HWText(
+                HWString.fixed('Arrêter'),
+                style: HWRoleTextStyle(
+                  role: HWTextStyleRole.callout,
+                  fontWeight: HWFontWeight.bold,
                 ),
-                HWText(
-                  HWString('remainingDistance', defaultValue: '—'),
-                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                ),
-              ],
-            ),
-            HWColumn(
-              mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
-              children: [
-                HWText(
-                  HWString('distanceToTurn', defaultValue: '—'),
-                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                ),
-                HWLink(
-                  'navigationStop',
-                  url: 'strasse-widget://widget/navigation-stop',
-                  child: HWText(HWString.fixed(
-                    'Arrêter'),
-                    style: HWRoleTextStyle(
-                      role: HWTextStyleRole.callout,
-                      fontWeight: HWFontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
@@ -254,12 +231,22 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWPayload('address', HWString('favorite0Address', defaultValue: '')),
                       HWPayload('category', HWString('favorite0Category', defaultValue: '')),
                     ],
-                    child: HWText(
-                      HWString('favorite0Name', defaultValue: 'Lieu enregistré'),
-                      style: HWRoleTextStyle(
-                        role: HWTextStyleRole.callout,
-                        fontWeight: HWFontWeight.bold,
-                      ),
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite0Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite0Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
                     ),
                   ),
                   whenFalse: HWText(HWString.fixed('')),
@@ -276,12 +263,22 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWPayload('address', HWString('favorite1Address', defaultValue: '')),
                       HWPayload('category', HWString('favorite1Category', defaultValue: '')),
                     ],
-                    child: HWText(
-                      HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
-                      style: HWRoleTextStyle(
-                        role: HWTextStyleRole.callout,
-                        fontWeight: HWFontWeight.bold,
-                      ),
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite1Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
                     ),
                   ),
                   whenFalse: HWText(HWString.fixed('')),
@@ -298,12 +295,22 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWPayload('address', HWString('favorite2Address', defaultValue: '')),
                       HWPayload('category', HWString('favorite2Category', defaultValue: '')),
                     ],
-                    child: HWText(
-                      HWString('favorite2Name', defaultValue: 'Lieu enregistré'),
-                      style: HWRoleTextStyle(
-                        role: HWTextStyleRole.callout,
-                        fontWeight: HWFontWeight.bold,
-                      ),
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite2Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite2Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
                     ),
                   ),
                   whenFalse: HWText(HWString.fixed('')),
@@ -320,12 +327,22 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWPayload('address', HWString('favorite3Address', defaultValue: '')),
                       HWPayload('category', HWString('favorite3Category', defaultValue: '')),
                     ],
-                    child: HWText(
-                      HWString('favorite3Name', defaultValue: 'Lieu enregistré'),
-                      style: HWRoleTextStyle(
-                        role: HWTextStyleRole.callout,
-                        fontWeight: HWFontWeight.bold,
-                      ),
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite3Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite3Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
                     ),
                   ),
                   whenFalse: HWText(HWString.fixed('')),
