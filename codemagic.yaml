@@ -38,11 +38,11 @@ workflows:
             rm -rf "$temp_dir"
           fi
 
-      - name: Configure native permissions and app names
-        script: python3 tool/patch_platforms.py
-
       - name: Install dependencies
         script: flutter pub get
+
+      - name: Configure native permissions and generate widgets
+        script: python3 tool/patch_platforms.py
 
       - name: Build Android APK
         script: |
