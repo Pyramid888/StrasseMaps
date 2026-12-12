@@ -181,50 +181,139 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     ),
                   ],
                 ),
-                HWColumn.builder(
-                  'favorites',
-                  maxItems: 4,
-                  spacing: 4,
+                HWColumn(
                   crossAxisAlignment: HWCrossAxisAlignment.start,
-                  item: HWLink(
-                    'favorite',
+                  spacing: 4,
+                  children: [
+                HWBoolConditional(
+                  data: HWBool('favorite0Enabled', defaultValue: false),
+                  whenTrue: HWLink(
+                    'favorite0',
                     url: 'strasse-widget://widget/favorite',
                     data: [
-                      HWPayload('name', HWItemData(HWString('name', defaultValue: 'Lieu enregistré'))),
-                      HWPayload('lat', HWItemData(HWDouble('lat', defaultValue: 0))),
-                      HWPayload('lon', HWItemData(HWDouble('lon', defaultValue: 0))),
-                      HWPayload('address', HWItemData(HWString('address', defaultValue: ''))),
-                      HWPayload('category', HWItemData(HWString('category', defaultValue: ''))),
+                      HWPayload('name', HWString('favorite0Name', defaultValue: 'Lieu enregistré')),
+                      HWPayload('lat', HWDouble('favorite0Lat', defaultValue: 0)),
+                      HWPayload('lon', HWDouble('favorite0Lon', defaultValue: 0)),
+                      HWPayload('address', HWString('favorite0Address', defaultValue: '')),
+                      HWPayload('category', HWString('favorite0Category', defaultValue: '')),
                     ],
                     child: HWColumn(
                       crossAxisAlignment: HWCrossAxisAlignment.start,
-                      spacing: 2,
+                      spacing: 1,
                       children: [
-                        HWIcon(
-                          HWIconData.fixed(Icons.star_rounded),
-                          size: 18,
+                        HWText(
+                          HWString('favorite0Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
                         ),
-                        HWColumn(
-                          crossAxisAlignment: HWCrossAxisAlignment.start,
-                          spacing: 1,
-                          children: [
-                            HWText(
-                              HWItemData(HWString('name', defaultValue: 'Lieu enregistré')),
-                              style: HWRoleTextStyle(
-                                role: HWTextStyleRole.callout,
-                                fontWeight: HWFontWeight.bold,
-                              ),
-                            ),
-                            HWText(
-                              HWItemData(HWString('address', defaultValue: '')),
-                              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                            ),
-                          ],
+                        HWText(
+                          HWString('favorite0Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                       ],
                     ),
                   ),
-                  whenEmpty: HWText.fixed('Aucun favori enregistré.'),
+                  whenFalse: HWText.fixed(''),
+                ),
+                HWBoolConditional(
+                  data: HWBool('favorite1Enabled', defaultValue: false),
+                  whenTrue: HWLink(
+                    'favorite1',
+                    url: 'strasse-widget://widget/favorite',
+                    data: [
+                      HWPayload('name', HWString('favorite1Name', defaultValue: 'Lieu enregistré')),
+                      HWPayload('lat', HWDouble('favorite1Lat', defaultValue: 0)),
+                      HWPayload('lon', HWDouble('favorite1Lon', defaultValue: 0)),
+                      HWPayload('address', HWString('favorite1Address', defaultValue: '')),
+                      HWPayload('category', HWString('favorite1Category', defaultValue: '')),
+                    ],
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite1Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
+                    ),
+                  ),
+                  whenFalse: HWText.fixed(''),
+                ),
+                HWBoolConditional(
+                  data: HWBool('favorite2Enabled', defaultValue: false),
+                  whenTrue: HWLink(
+                    'favorite2',
+                    url: 'strasse-widget://widget/favorite',
+                    data: [
+                      HWPayload('name', HWString('favorite2Name', defaultValue: 'Lieu enregistré')),
+                      HWPayload('lat', HWDouble('favorite2Lat', defaultValue: 0)),
+                      HWPayload('lon', HWDouble('favorite2Lon', defaultValue: 0)),
+                      HWPayload('address', HWString('favorite2Address', defaultValue: '')),
+                      HWPayload('category', HWString('favorite2Category', defaultValue: '')),
+                    ],
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite2Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite2Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
+                    ),
+                  ),
+                  whenFalse: HWText.fixed(''),
+                ),
+                HWBoolConditional(
+                  data: HWBool('favorite3Enabled', defaultValue: false),
+                  whenTrue: HWLink(
+                    'favorite3',
+                    url: 'strasse-widget://widget/favorite',
+                    data: [
+                      HWPayload('name', HWString('favorite3Name', defaultValue: 'Lieu enregistré')),
+                      HWPayload('lat', HWDouble('favorite3Lat', defaultValue: 0)),
+                      HWPayload('lon', HWDouble('favorite3Lon', defaultValue: 0)),
+                      HWPayload('address', HWString('favorite3Address', defaultValue: '')),
+                      HWPayload('category', HWString('favorite3Category', defaultValue: '')),
+                    ],
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        HWText(
+                          HWString('favorite3Name', defaultValue: 'Lieu enregistré'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.callout,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWText(
+                          HWString('favorite3Address', defaultValue: ''),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
+                    ),
+                  ),
+                  whenFalse: HWText.fixed(''),
+                )
+                  ],
                 ),
               ],
             ),
