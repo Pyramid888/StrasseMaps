@@ -122,19 +122,34 @@ abstract final class NavigationWidgetSync {
 
   static Future<void> updateFavorites(List<Favorite> favorites) async {
     try {
-      final values = [
-        for (final favorite in favorites.where((item) => !item.deleted).take(30))
-          StrasseNavigationFavoritesItem(
-            name: favorite.name.isEmpty ? 'Lieu enregistré' : favorite.name,
-            lat: favorite.point.lat,
-            lon: favorite.point.lon,
-            address: (favorite.address?.trim().isNotEmpty ?? false)
-                ? favorite.address!.trim()
-                : (favorite.category ?? ''),
-            category: favorite.category ?? '',
-          ),
-      ];
-      await StrasseNavigationHomeWidget.saveData(favorites: values);
+      final visible = favorites.where((item) => !item.deleted).take(4).toList();
+      Favorite? at(int index) => index < visible.length ? visible[index] : null;
+      await StrasseNavigationHomeWidget.saveData(
+        favorite0Enabled: at(0) != null,
+        favorite0Name: at(0)?.name.isNotEmpty == true ? at(0)!.name : 'Lieu enregistré',
+        favorite0Lat: at(0)?.point.lat ?? 0,
+        favorite0Lon: at(0)?.point.lon ?? 0,
+        favorite0Address: at(0)?.address ?? at(0)?.category ?? '',
+        favorite0Category: at(0)?.category ?? '',
+        favorite1Enabled: at(1) != null,
+        favorite1Name: at(1)?.name.isNotEmpty == true ? at(1)!.name : 'Lieu enregistré',
+        favorite1Lat: at(1)?.point.lat ?? 0,
+        favorite1Lon: at(1)?.point.lon ?? 0,
+        favorite1Address: at(1)?.address ?? at(1)?.category ?? '',
+        favorite1Category: at(1)?.category ?? '',
+        favorite2Enabled: at(2) != null,
+        favorite2Name: at(2)?.name.isNotEmpty == true ? at(2)!.name : 'Lieu enregistré',
+        favorite2Lat: at(2)?.point.lat ?? 0,
+        favorite2Lon: at(2)?.point.lon ?? 0,
+        favorite2Address: at(2)?.address ?? at(2)?.category ?? '',
+        favorite2Category: at(2)?.category ?? '',
+        favorite3Enabled: at(3) != null,
+        favorite3Name: at(3)?.name.isNotEmpty == true ? at(3)!.name : 'Lieu enregistré',
+        favorite3Lat: at(3)?.point.lat ?? 0,
+        favorite3Lon: at(3)?.point.lon ?? 0,
+        favorite3Address: at(3)?.address ?? at(3)?.category ?? '',
+        favorite3Category: at(3)?.category ?? '',
+      );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
       // Une liste de favoris indisponible ne doit jamais empêcher l'ouverture de l'application.
