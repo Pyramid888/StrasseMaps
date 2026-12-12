@@ -94,6 +94,9 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
     }
 
     switch (uri.path) {
+      case '/small':
+        unawaited(_handleSmallWidgetTap());
+        break;
       case '/search':
         ref.read(shellIndexProvider.notifier).state = 1;
         ref.read(homeWidgetSearchRequestProvider.notifier).state++;
@@ -177,6 +180,36 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
         });
         break;
       default:
+        break;
+    }
+  }
+
+  Future<void> _handleSmallWidgetTap() async {
+    final destination = await NavigationWidgetSync.smallWidgetDestination();
+    if (!mounted) return;
+    switch (destination) {
+      case 'map':
+        ref.read(shellIndexProvider.notifier).state = 1;
+        break;
+      case 'recording':
+        ref.read(shellIndexProvider.notifier).state = 2;
+        ref.read(librarySubProvider.notifier).state = 1;
+        break;
+      case 'favorites':
+        ref.read(shellIndexProvider.notifier).state = 2;
+        ref.read(librarySubProvider.notifier).state = 0;
+        break;
+      case 'music':
+        ref.read(shellIndexProvider.notifier).state = 3;
+        ref.read(homeWidgetMusicRequestProvider.notifier).state =
+            HomeWidgetMusicRequest(
+          source: 'preferred',
+          nonce: DateTime.now().microsecondsSinceEpoch,
+        );
+        break;
+      default:
+        ref.read(shellIndexProvider.notifier).state = 1;
+        ref.read(homeWidgetSearchRequestProvider.notifier).state++;
         break;
     }
   }
