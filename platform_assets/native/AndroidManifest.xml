@@ -39,7 +39,7 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="com.pyramid.strasse" android:host="auth-callback"/>
             </intent-filter>
-                    <intent-filter>
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
@@ -253,7 +253,6 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="strasse"/>
-                <data android:scheme="strasse-widget"/>
             </intent-filter>
         </activity>
         <!-- BLOC_AUTH_FIN -->
