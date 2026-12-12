@@ -117,6 +117,20 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               style: HWRoleTextStyle(role: HWTextStyleRole.body),
             ),
             HWColumn(
+              crossAxisAlignment: HWCrossAxisAlignment.start,
+              spacing: 1,
+              children: [
+                HWText(
+                  HWString('eta', defaultValue: '—'),
+                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                ),
+                HWText(
+                  HWString('remainingDistance', defaultValue: '—'),
+                  style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                ),
+              ],
+            ),
+            HWColumn(
               mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
               children: [
                 HWText(
