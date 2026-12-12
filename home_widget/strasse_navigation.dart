@@ -4,7 +4,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
 @HomeWidget(
   name: 'StrasseNavigationWidget',
   description: 'Carte, favoris, parcours et musique Strasse',
-  widgetUrl: 'strasse-widget://widget/search',
+  widgetUrl: 'strasse-widget://widget/small',
   onInteraction: onStrasseNavigationInteraction,
   iOS: HomeWidgetIOSConfiguration(
     groupId: 'group.com.pyramid.strasse',
@@ -59,7 +59,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 HWString('distanceToTurn', defaultValue: '—'),
                 style: HWRoleTextStyle(role: HWTextStyleRole.caption),
               ),
-              HWText(HWString.fixed('Touchez pour ouvrir Strasse et contrôler le guidage')),
+              HWText(HWString.fixed('Touchez le widget pour afficher le guidage')),
             ],
           ),
           whenFalse: HWBoolConditional(
@@ -82,7 +82,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWText(HWString('recordingDuration', defaultValue: '00:00')),
                   ],
                 ),
-                HWText(HWString.fixed('Touchez pour ouvrir Strasse et terminer le parcours')),
+                HWText(HWString.fixed('Touchez le widget pour gérer le parcours')),
               ],
             ),
             whenFalse: HWBoolConditional(
@@ -123,7 +123,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     ),
                     whenFalse: HWText(HWString.fixed('Aucun autre favori')),
                   ),
-                  HWText(HWString.fixed('Le guidage détaillé est disponible dans le format 4×2')),
+                  HWText(HWString.fixed('Touchez le widget pour choisir un favori')),
                 ],
               ),
               whenFalse: HWBoolConditional(
@@ -152,7 +152,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.body),
                     ),
-                    HWText(HWString.fixed('Les commandes musicales complètes sont dans le format 4×2')),
+                    HWText(HWString.fixed('Touchez le widget pour ouvrir le lecteur')),
                   ],
                 ),
                 whenFalse: HWBoolConditional(
@@ -178,7 +178,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         ],
                       ),
                       HWText(HWString.fixed('Marche · Vélo · Course')),
-                      HWText(HWString.fixed('Touchez pour ouvrir Strasse et démarrer')),
+                      HWText(HWString.fixed('Touchez le widget pour démarrer')),
                     ],
                   ),
                   whenFalse: HWColumn(
@@ -228,7 +228,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           ),
                         ],
                       ),
-                      HWText(HWString.fixed('Touchez pour rechercher dans Strasse')),
+                      HWText(HWString.fixed('Touchez le widget pour rechercher')),
                     ],
                   ),
                 ),
