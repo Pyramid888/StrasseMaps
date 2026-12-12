@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:strasse/core/core.dart';
 import 'package:strasse/data/repositories/recorded_routes_repository.dart';
 import 'package:strasse/domain/domain.dart';
+import 'package:strasse/features/widgets/navigation_widget_sync.dart';
 import 'package:uuid/uuid.dart';
 
 class RouteRecordingState {
@@ -93,6 +94,37 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
   double? _minAltitudeM;
   double? _maxAltitudeM;
   bool _finishing = false;
+  DateTime _lastWidgetSync = DateTime.fromMillisecondsSinceEpoch(0);
+  double _lastWidgetDistanceM = -1000;
+
+  void _syncWidget({bool force = false}) {
+    if (!state.recording) {
+      unawaited(NavigationWidgetSync.updateRecording(active: false));
+      return;
+    }
+    final now = DateTime.now();
+    if (!force &&
+        now.difference(_lastWidgetSync) < const Duration(seconds: 10) &&
+        state.distanceM - _lastWidgetDistanceM < 20) {
+      return;
+    }
+    _lastWidgetSync = now;
+    _lastWidgetDistanceM = state.distanceM;
+    final seconds = state.durationS.round().clamp(0, 999999);
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    final remaining = seconds % 60;
+    unawaited(NavigationWidgetSync.updateRecording(
+      active: true,
+      mode: state.activity?.label ?? 'Enregistrement en cours',
+      distance: '${(state.distanceM / 1000).toStringAsFixed(2)} km',
+      speed: '${(state.averageSpeedMps * 3.6).toStringAsFixed(1)} km/h',
+      elevation: 'D+ ${state.ascentM.round()} m',
+      duration: hours > 0
+          ? '\${hours.toString().padLeft(2, '0')}:\${minutes.toString().padLeft(2, '0')}:\${remaining.toString().padLeft(2, '0')}'
+          : '\${minutes.toString().padLeft(2, '0')}:\${remaining.toString().padLeft(2, '0')}',
+    ));
+  }
 
   Future<void> start(RouteActivity activity) async {
     if (state.starting || state.recording) return;
@@ -137,6 +169,9 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
         activity: activity,
         startedAt: _startedAt,
       );
+      _lastWidgetSync = DateTime.fromMillisecondsSinceEpoch(0);
+      _lastWidgetDistanceM = -1000;
+      _syncWidget(force: true);
 
       _positionSubscription = Geolocator.getPositionStream(
         locationSettings: _locationSettings(),
@@ -155,12 +190,14 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
         state = state.copyWith(
           durationS: DateTime.now().difference(started).inMilliseconds / 1000,
         );
+        _syncWidget();
       });
     } catch (error) {
       _clock?.cancel();
       await _positionSubscription?.cancel();
       _positionSubscription = null;
       state = RouteRecordingState(error: error.toString().replaceFirst('Bad state: ', ''));
+      _syncWidget(force: true);
     }
   }
 
@@ -262,6 +299,7 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
       durationS: started == null ? state.durationS : DateTime.now().difference(started).inMilliseconds / 1000,
       clearError: true,
     );
+    _syncWidget();
   }
 
   Future<void> openAppSettings() async {
@@ -338,6 +376,9 @@ class RouteRecordingController extends StateNotifier<RouteRecordingState> {
     _maxAltitudeM = null;
     _finishing = false;
     state = const RouteRecordingState();
+    _lastWidgetSync = DateTime.fromMillisecondsSinceEpoch(0);
+    _lastWidgetDistanceM = -1000;
+    unawaited(NavigationWidgetSync.updateRecording(active: false));
   }
 
   @override
