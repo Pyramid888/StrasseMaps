@@ -1,0 +1,20 @@
+import 'package:strasse/src/home_widget/strasse_navigation.home_widget.dart';
+
+/// Handles controls that can run inside the native widget without opening Strasse.
+Future<void> onStrasseNavigationInteraction(
+  StrasseNavigationInteraction interaction,
+) async {
+  final view = switch (interaction) {
+    StrasseNavigationHomeInteraction() => 'home',
+    StrasseNavigationFavoritesInteraction() => 'favorites',
+    StrasseNavigationRecordInteraction() => 'record',
+    StrasseNavigationMusicInteraction() => 'music',
+  };
+
+  await StrasseNavigationHomeWidget.saveData(
+    favoritesVisible: view == 'favorites',
+    musicVisible: view == 'music',
+    recordMenuVisible: view == 'record',
+  );
+  await StrasseNavigationHomeWidget.updateWidget();
+}
