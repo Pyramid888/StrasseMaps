@@ -462,6 +462,42 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
       ),
     ],
   ),
+      androidSizeRanges: [
+      HWAndroidSizeRange(
+        maxWidth: 180,
+        child: HWColumn(
+    crossAxisAlignment: HWCrossAxisAlignment.start,
+    spacing: 4,
+    children: [
+      HWText(
+        HWString('locationLabel', defaultValue: 'Ma position'),
+        style: HWRoleTextStyle(
+          role: HWTextStyleRole.title,
+          fontWeight: HWFontWeight.bold,
+        ),
+      ),
+      HWDataExists(
+        data: HWImageData('mapPreview'),
+        whenPresent: HWImage(
+          HWImageData('mapPreview'),
+          width: 140,
+          height: 70,
+          fit: HWImageFit.cover,
+          semanticLabel: 'Carte Strasse autour de votre position',
+        ),
+        whenAbsent: HWColoredBox(
+          color: HWColor.fixed(0xFFE9EEF0),
+          child: HWText(HWString.fixed('Carte en attente de position')),
+        ),
+      ),
+      HWText(
+        HWString('status', defaultValue: 'Prêt à partir'),
+        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+      ),
+    ],
   ),
+      ),
+    ],
+),
 )
 class StrasseNavigation {}
