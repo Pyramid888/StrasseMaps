@@ -11,10 +11,11 @@ final homeWidgetSearchRequestProvider = StateProvider<int>((ref) => 0);
 
 /// Requête de changement de source musicale venant du widget.
 class HomeWidgetMusicRequest {
-  const HomeWidgetMusicRequest({required this.source, required this.nonce});
+  const HomeWidgetMusicRequest({required this.source, required this.nonce, this.action = 'open'});
 
   final String source;
   final int nonce;
+  final String action;
 }
 
 final homeWidgetMusicRequestProvider = StateProvider<HomeWidgetMusicRequest?>((ref) => null);
