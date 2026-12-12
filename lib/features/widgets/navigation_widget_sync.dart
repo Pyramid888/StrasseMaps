@@ -27,7 +27,7 @@ abstract final class NavigationWidgetSync {
   static Stream<StrasseNavigationLaunch> get launches => StrasseNavigationHomeWidget.launches();
 
   static bool isWidgetUri(Uri uri) =>
-      uri.scheme == 'strasse' &&
+      uri.scheme == 'strasse-widget' &&
       uri.host == 'widget' &&
       uri.queryParameters.containsKey('homeWidget');
 
