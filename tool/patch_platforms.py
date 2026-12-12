@@ -77,6 +77,23 @@ def patch_native_android():
     write(kt[0], code)
     print("MainActivity.kt copié (changement d'icône, musique locale).")
 
+    bridge_src = "platform_assets/native/WidgetLaunchActivity.kt"
+    if os.path.exists(bridge_src):
+        bridge_code = read(bridge_src)
+        if pkg:
+            bridge_code = re.sub(
+                r"^package\\s+[\\w.]+",
+                "package " + pkg.group(1),
+                bridge_code,
+                count=1,
+                flags=re.M,
+            )
+        bridge_dst = os.path.join(os.path.dirname(kt[0]), "WidgetLaunchActivity.kt")
+        write(bridge_dst, bridge_code)
+        print("WidgetLaunchActivity.kt copié (relais privé des lancements du widget).")
+    else:
+        warn("WidgetLaunchActivity.kt introuvable : les taps globaux du widget Android ne seront pas relayés.")
+
 
 def patch_native_ios():
     """AppDelegate.swift et déclaration idempotente des icônes alternatives dans Xcode."""
