@@ -12,17 +12,9 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.pyramid.strasse</string>
-			        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>CFBundleURLName</key>
-            <string>Strasse widget actions</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>strasse-widget</string>
-            </array>
-        </dict>
-</array>
+				<string>strasse</string>
+				<string>strasse-widget</string>
+			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
