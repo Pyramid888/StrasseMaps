@@ -16,6 +16,12 @@ void main() {
       expect(bridge, contains('action = widgetIntent.action'));
       expect(bridge, contains('data = widgetIntent.data'));
       expect(preparation, contains('WidgetLaunchActivity.kt'));
+      final checkedInManifest = await File('android/app/src/main/AndroidManifest.xml').readAsString();
+      final appDelegate = await File('platform_assets/native/AppDelegate.swift').readAsString();
+      expect(checkedInManifest, contains('android:name=".WidgetLaunchActivity"'));
+      expect(preparation, contains('AndroidManifest.xml : activité relais privée du widget ajoutée.'));
+      expect(appDelegate, contains('import home_widget'));
+      expect(appDelegate, contains('HomeWidgetBackgroundWorker.setPluginRegistrantCallback'));
     });
   });
 
