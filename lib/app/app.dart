@@ -12,6 +12,7 @@ import 'package:strasse/core/core.dart';
 import 'package:strasse/data/providers/providers.dart';
 import 'package:strasse/domain/domain.dart';
 import 'package:strasse/features/routing/route_preview_page.dart';
+import 'package:strasse/src/home_widget/strasse_navigation.home_widget.dart';
 import 'package:strasse/features/widgets/navigation_widget_sync.dart';
 import 'package:strasse/features/navigation/navigation_mini_overlay.dart';
 import 'package:strasse/features/navigation/navigation_controller.dart' show navigationActiveProvider, activeNavigationArgsProvider, navigationControllerProvider;
@@ -56,6 +57,10 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
       await offline.load();
       await ref.read(credentialsProvider.notifier).load();
       await ref.read(routingGraphStoreProvider.notifier).load();
+      try {
+        final favorites = await ref.read(favoritesProvider.future);
+        await NavigationWidgetSync.updateFavorites(favorites);
+      } catch (_) {}
       offline.verifyAll();
       if (ref.read(authProvider).signedIn && ref.read(settingsProvider).autoSync) {
         ref.read(authProvider.notifier).syncNow(silent: true);
@@ -223,6 +228,9 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AsyncValue<List<Favorite>>>(favoritesProvider, (previous, next) {
+      next.whenData((favorites) => unawaited(NavigationWidgetSync.updateFavorites(favorites)));
+    });
     final s = ref.watch(settingsProvider);
     final navigationActive = ref.watch(navigationActiveProvider);
     _ensureLanguage(AppLanguage.resolve(s.language, WidgetsBinding.instance.platformDispatcher.locale.languageCode));
