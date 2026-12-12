@@ -19,7 +19,7 @@ import 'package:strasse/features/traffic/traffic_controller.dart';
 
 /// Aperçu des itinéraires : départ, étapes, arrivée, mode, alternatives comparées sur la carte, options, puis démarrage.
 class RoutePreviewPage extends ConsumerStatefulWidget {
-  const RoutePreviewPage({super.key, required this.destination, this.origin, this.via = const [], this.mode, this.prefs, this.plannedTripId});
+  const RoutePreviewPage({super.key, required this.destination, this.origin, this.via = const [], this.mode, this.prefs, this.plannedTripId, this.autoStart = false});
 
   final Place destination;
 
@@ -51,6 +51,7 @@ class _RoutePreviewPageState extends ConsumerState<RoutePreviewPage> {
   CancelToken? _cancel;
   DateTime _departAt = DateTime.now();
   bool _departNow = true;
+  bool _autoStartRequested = false;
 
   @override
   void initState() {
@@ -115,6 +116,12 @@ class _RoutePreviewPageState extends ConsumerState<RoutePreviewPage> {
       }
       _drawRoutes();
       _fit();
+      if (widget.autoStart && !_autoStartRequested && _mode != TravelMode.transit && _routes.isNotEmpty) {
+        _autoStartRequested = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _start();
+        });
+      }
     } catch (e) {
       if (!mounted || (e is DioException && CancelToken.isCancel(e))) return;
       setState(() {
