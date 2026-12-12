@@ -50,7 +50,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         ),
         whenAbsent: HWColoredBox(
           color: HWColor.fixed(0xFFE9EEF0),
-          child: HWText.fixed('Carte en attente de position'),
+          child: HWText(HWString.fixed('Carte en attente de position')),
         ),
       ),
       HWText(
