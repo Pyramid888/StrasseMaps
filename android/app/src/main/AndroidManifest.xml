@@ -36,7 +36,13 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"/>
-        </activity>
+                    <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="strasse-widget" android:host="widget"/>
+            </intent-filter>
+</activity>
         <service
             android:name=".StrasseMediaNotificationListener"
             android:label="Strasse — accès média"
