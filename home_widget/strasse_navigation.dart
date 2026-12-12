@@ -372,7 +372,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       ],
                     ),
                     HWText(
-                      HWString('musicTrack', defaultValue: ''),
+                      HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                     ),
                   ],
