@@ -56,6 +56,10 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         HWString('status', defaultValue: 'Prêt à partir'),
         style: HWRoleTextStyle(role: HWTextStyleRole.caption),
       ),
+      HWText(
+        HWString('nearbySummary', defaultValue: 'Lieux proches'),
+        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+      ),
       HWRow(
         spacing: 8,
         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
@@ -437,6 +441,10 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('status', defaultValue: 'Prêt à partir'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                     ),
+                    HWText(
+                      HWString('nearbySummary', defaultValue: 'Lieux proches'),
+                      style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                    ),
                     HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
@@ -506,6 +514,10 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
       ),
       HWText(
         HWString('status', defaultValue: 'Prêt à partir'),
+        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+      ),
+      HWText(
+        HWString('nearbySummary', defaultValue: 'Lieux proches'),
         style: HWRoleTextStyle(role: HWTextStyleRole.caption),
       ),
       HWRow(
