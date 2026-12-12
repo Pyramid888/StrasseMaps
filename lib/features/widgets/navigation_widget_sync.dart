@@ -61,28 +61,6 @@ abstract final class NavigationWidgetSync {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
       await StrasseNavigationHomeWidget.registerInteractivity();
-      await StrasseNavigationHomeWidget.saveData(
-        status: 'Prêt à partir',
-        destination: 'Où souhaitez-vous aller ?',
-        eta: '—',
-        nextTurn: 'Votre prochaine manœuvre apparaîtra ici',
-        distanceToTurn: '—',
-        remainingDistance: '—',
-        locationLabel: 'Ma position',
-        navigationActive: false,
-        recordingActive: false,
-        favoritesVisible: false,
-        musicVisible: false,
-        recordMenuVisible: false,
-        recordingMode: 'Enregistrement en cours',
-        recordingDistance: '0,00 km',
-        recordingSpeed: '0,0 km/h',
-        recordingElevation: 'D+ 0 m',
-        recordingDuration: '00:00',
-        musicTrack: 'Aucune lecture en cours',
-        nearbySummary: 'Recherche des lieux proches…',
-        mapAttribution: '© OpenStreetMap contributors',
-      );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
       // Un échec du widget ne doit jamais bloquer le démarrage ou le guidage.
