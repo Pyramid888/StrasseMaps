@@ -253,6 +253,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="strasse"/>
+                <data android:scheme="strasse-widget"/>
             </intent-filter>
         </activity>
         <!-- BLOC_AUTH_FIN -->
