@@ -12,6 +12,7 @@ import 'package:strasse/features/music/local_music_backend.dart';
 import 'package:strasse/features/music/deezer_backend.dart';
 import 'package:strasse/features/music/music_controller.dart';
 import 'package:strasse/features/widgets/navigation_widget_sync.dart';
+import 'package:strasse/data/providers/providers.dart';
 import 'package:strasse/features/music/music_models.dart';
 import 'package:strasse/features/music/music_widgets.dart';
 
