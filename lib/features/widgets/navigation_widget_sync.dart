@@ -3,35 +3,64 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart' show MemoryImage;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:strasse/domain/domain.dart';
 import 'package:strasse/src/home_widget/strasse_navigation.home_widget.dart';
 
 /// Incrémenté lorsqu'un widget demande d'ouvrir la recherche rapide dans l'onglet Carte.
 final homeWidgetSearchRequestProvider = StateProvider<int>((ref) => 0);
 
-/// Synchronisation non bloquante de l'état de navigation et de l'aperçu cartographique.
+/// Requête de changement de source musicale venant du widget.
+class HomeWidgetMusicRequest {
+  const HomeWidgetMusicRequest({required this.source, required this.nonce});
+
+  final String source;
+  final int nonce;
+}
+
+final homeWidgetMusicRequestProvider = StateProvider<HomeWidgetMusicRequest?>((ref) => null);
+
+/// Synchronisation des données de l'application vers les widgets iOS et Android.
 abstract final class NavigationWidgetSync {
   static const appGroupId = 'group.com.pyramid.strasse';
 
-  static Stream<Uri> get launches => StrasseNavigationHomeWidget.launchedFromWidget();
+  static Stream<Uri> get launches => StrasseNavigationHomeWidget.launches();
+
+  static bool isWidgetUri(Uri uri) =>
+      uri.scheme == 'strasse' &&
+      uri.host == 'widget' &&
+      uri.queryParameters.containsKey('homeWidget');
 
   static bool isQuickSearchUri(Uri uri) =>
-      uri.scheme == 'strasse' && uri.host == 'widget' && uri.path == '/search' && uri.queryParameters.containsKey('homeWidget');
+      isWidgetUri(uri) && uri.path == '/search';
 
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
+      await StrasseNavigationHomeWidget.registerInteractivity();
       await StrasseNavigationHomeWidget.saveData(
-        status: 'Aucune navigation active',
+        status: 'Prêt à partir',
         destination: 'Où souhaitez-vous aller ?',
         eta: '—',
         nextTurn: 'Votre prochaine manœuvre apparaîtra ici',
         distanceToTurn: '—',
         remainingDistance: '—',
+        locationLabel: 'Ma position',
+        navigationActive: false,
+        recordingActive: false,
+        favoritesVisible: false,
+        musicVisible: false,
+        recordMenuVisible: false,
+        recordingMode: 'Enregistrement en cours',
+        recordingDistance: '0,00 km',
+        recordingSpeed: '0,0 km/h',
+        recordingElevation: 'D+ 0 m',
+        recordingDuration: '00:00',
+        musicTrack: 'Aucune lecture en cours',
         mapAttribution: '© OpenStreetMap contributors',
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
-      // Le guidage ne doit pas dépendre de la disponibilité des widgets ou des App Groups.
+      // Un échec du widget ne doit jamais bloquer le démarrage ou le guidage.
     }
   }
 
@@ -51,16 +80,102 @@ abstract final class NavigationWidgetSync {
         nextTurn: nextTurn,
         distanceToTurn: distanceToTurn,
         remainingDistance: remainingDistance,
+        navigationActive: true,
+        recordingActive: false,
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
-      // Les limites de rafraîchissement WidgetKit / Glance ne doivent pas perturber la navigation.
+      // Les limites de rafraîchissement du système ne doivent pas perturber la navigation.
     }
   }
 
-  /// L'image est transférée dans le groupe partagé iOS / stockage HomeWidget Android.
-  /// Les widgets ne tentent jamais de charger une URL réseau pendant leur rendu natif.
-  static Future<void> updateMapPreview(Uint8List png, {String attribution = '© OpenStreetMap contributors'}) async {
+  static Future<void> endNavigation() async {
+    try {
+      await StrasseNavigationHomeWidget.saveData(
+        navigationActive: false,
+        status: 'Prêt à partir',
+        destination: 'Où souhaitez-vous aller ?',
+        nextTurn: 'Aucun guidage actif',
+        distanceToTurn: '—',
+        remainingDistance: '—',
+        eta: '—',
+      );
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {}
+  }
+
+  static Future<void> updateLocationLabel(String label) async {
+    final value = label.trim();
+    if (value.isEmpty) return;
+    try {
+      await StrasseNavigationHomeWidget.saveData(locationLabel: value);
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {}
+  }
+
+  static Future<void> updateFavorites(List<Favorite> favorites) async {
+    try {
+      final values = [
+        for (final favorite in favorites.where((item) => !item.deleted).take(30))
+          StrasseNavigationFavoritesItem(
+            name: favorite.name.isEmpty ? 'Lieu enregistré' : favorite.name,
+            lat: favorite.point.lat,
+            lon: favorite.point.lon,
+            address: (favorite.address?.trim().isNotEmpty ?? false)
+                ? favorite.address!.trim()
+                : (favorite.category ?? ''),
+            category: favorite.category ?? '',
+          ),
+      ];
+      await StrasseNavigationHomeWidget.saveData(favorites: values);
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {
+      // Une liste de favoris indisponible ne doit jamais empêcher l'ouverture de l'application.
+    }
+  }
+
+  static Future<void> updateRecording({
+    required bool active,
+    String mode = 'Enregistrement en cours',
+    String distance = '0,00 km',
+    String speed = '0,0 km/h',
+    String elevation = 'D+ 0 m',
+    String duration = '00:00',
+  }) async {
+    try {
+      await StrasseNavigationHomeWidget.saveData(
+        recordingActive: active,
+        recordingMode: mode,
+        recordingDistance: distance,
+        recordingSpeed: speed,
+        recordingElevation: elevation,
+        recordingDuration: duration,
+      );
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {
+      // L'enregistrement GPS continue même si le widget ne peut pas être actualisé.
+    }
+  }
+
+  static Future<void> updateMusic({
+    required String title,
+    required String source,
+    required bool playing,
+  }) async {
+    final label = title.trim().isEmpty
+        ? (playing ? 'Lecture en cours' : 'Aucune lecture en cours')
+        : '$title · $source';
+    try {
+      await StrasseNavigationHomeWidget.saveData(musicTrack: label);
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {}
+  }
+
+  /// L'image est stockée localement et partagée avec WidgetKit / Glance.
+  static Future<void> updateMapPreview(
+    Uint8List png, {
+    String attribution = '© OpenStreetMap contributors',
+  }) async {
     if (png.isEmpty) return;
     try {
       await StrasseNavigationHomeWidget.saveData(
@@ -69,7 +184,7 @@ abstract final class NavigationWidgetSync {
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
-      // Un aperçu indisponible n'interrompt jamais le guidage GPS.
+      // L'aperçu cartographique n'interrompt jamais le suivi GPS.
     }
   }
 }
