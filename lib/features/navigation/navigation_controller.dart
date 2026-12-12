@@ -155,7 +155,7 @@ class NavigationController extends StateNotifier<NavState> {
     final maneuverIndex = state.update?.nextManeuverIndex ?? -1;
     if (!force &&
         maneuverIndex == _lastHomeWidgetManeuver &&
-        now.difference(_lastHomeWidgetSync).inMinutes < 5) {
+        now.difference(_lastHomeWidgetSync) < const Duration(seconds: 15)) {
       return;
     }
 
