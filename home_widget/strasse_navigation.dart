@@ -4,7 +4,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
 @HomeWidget(
   name: 'StrasseNavigationWidget',
   description: 'Carte, favoris, parcours et musique Strasse',
-  widgetUrl: 'strasse-widget://widget/map',
+  widgetUrl: 'strasse-widget://widget/search',
   onInteraction: onStrasseNavigationInteraction,
   iOS: HomeWidgetIOSConfiguration(
     groupId: 'group.com.pyramid.strasse',
@@ -28,54 +28,216 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
   ),
   widget: HWSizeAdaptive(
     small: HWColumn(
-    crossAxisAlignment: HWCrossAxisAlignment.start,
-    spacing: 4,
-    children: [
-      HWText(
-        HWString('locationLabel', defaultValue: 'Ma position'),
-        style: HWRoleTextStyle(
-          role: HWTextStyleRole.title,
-          fontWeight: HWFontWeight.bold,
-        ),
-      ),
-      HWDataExists(
-        data: HWImageData('mapPreview'),
-        whenPresent: HWImage(
-          HWImageData('mapPreview'),
-          width: 112,
-          height: 38,
-          fit: HWImageFit.cover,
-          semanticLabel: 'Carte Strasse autour de votre position',
-        ),
-        whenAbsent: HWColoredBox(
-          color: HWColor.fixed(0xFFE9EEF0),
-          child: HWText(HWString.fixed('Carte en attente de position')),
-        ),
-      ),
-      HWText(
-        HWString('status', defaultValue: 'Prêt à partir'),
-        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-      ),
-      HWText(
-        HWString('nearbySummary', defaultValue: 'Lieux proches'),
-        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-      ),
-      HWRow(
-        spacing: 8,
-        mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
-        children: [
-          HWButton('smallFavorites', child: HWText(HWString.fixed('★'))),
-          HWButton('smallRecord', child: HWText(HWString.fixed('●'))),
-          HWLink(
-            'smallSearch',
-            url: 'strasse-widget://widget/search?compact=small',
-            child: HWText(HWString.fixed('⌕')),
+      crossAxisAlignment: HWCrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        HWText(
+          HWString('locationLabel', defaultValue: 'Ma position'),
+          style: HWRoleTextStyle(
+            role: HWTextStyleRole.title,
+            fontWeight: HWFontWeight.bold,
           ),
-          HWButton('smallMusic', child: HWText(HWString.fixed('♫'))),
-        ],
-      ),
-    ],
-  ),
+        ),
+        HWBoolConditional(
+          data: HWBool('navigationActive', defaultValue: false),
+          whenTrue: HWColumn(
+            crossAxisAlignment: HWCrossAxisAlignment.start,
+            spacing: 3,
+            children: [
+              HWText(
+                HWString('destination', defaultValue: 'Guidage en cours'),
+                style: HWRoleTextStyle(
+                  role: HWTextStyleRole.headline,
+                  fontWeight: HWFontWeight.bold,
+                ),
+              ),
+              HWText(
+                HWString('nextTurn', defaultValue: 'En attente du GPS'),
+                style: HWRoleTextStyle(role: HWTextStyleRole.body),
+              ),
+              HWText(
+                HWString('distanceToTurn', defaultValue: '—'),
+                style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+              ),
+              HWText(HWString.fixed('Touchez pour ouvrir Strasse et contrôler le guidage')),
+            ],
+          ),
+          whenFalse: HWBoolConditional(
+            data: HWBool('recordingActive', defaultValue: false),
+            whenTrue: HWColumn(
+              crossAxisAlignment: HWCrossAxisAlignment.start,
+              spacing: 3,
+              children: [
+                HWText(
+                  HWString('recordingMode', defaultValue: 'Enregistrement en cours'),
+                  style: HWRoleTextStyle(
+                    role: HWTextStyleRole.headline,
+                    fontWeight: HWFontWeight.bold,
+                  ),
+                ),
+                HWRow(
+                  mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                  children: [
+                    HWText(HWString('recordingDistance', defaultValue: '0,00 km')),
+                    HWText(HWString('recordingDuration', defaultValue: '00:00')),
+                  ],
+                ),
+                HWText(HWString.fixed('Touchez pour ouvrir Strasse et terminer le parcours')),
+              ],
+            ),
+            whenFalse: HWBoolConditional(
+              data: HWBool('favoritesVisible', defaultValue: false),
+              whenTrue: HWColumn(
+                crossAxisAlignment: HWCrossAxisAlignment.start,
+                spacing: 3,
+                children: [
+                  HWRow(
+                    mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                    children: [
+                      HWText(
+                        HWString.fixed('Favoris'),
+                        style: HWRoleTextStyle(
+                          role: HWTextStyleRole.headline,
+                          fontWeight: HWFontWeight.bold,
+                        ),
+                      ),
+                      HWButton(
+                        'smallHomeFavorites',
+                        child: HWText(HWString.fixed('←')),
+                      ),
+                    ],
+                  ),
+                  HWBoolConditional(
+                    data: HWBool('favorite0Enabled', defaultValue: false),
+                    whenTrue: HWText(
+                      HWString('favorite0Name', defaultValue: 'Lieu enregistré'),
+                      style: HWRoleTextStyle(role: HWTextStyleRole.callout),
+                    ),
+                    whenFalse: HWText(HWString.fixed('')),
+                  ),
+                  HWBoolConditional(
+                    data: HWBool('favorite1Enabled', defaultValue: false),
+                    whenTrue: HWText(
+                      HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
+                      style: HWRoleTextStyle(role: HWTextStyleRole.callout),
+                    ),
+                    whenFalse: HWText(HWString.fixed('Aucun autre favori')),
+                  ),
+                  HWText(HWString.fixed('Le guidage détaillé est disponible dans le format 4×2')),
+                ],
+              ),
+              whenFalse: HWBoolConditional(
+                data: HWBool('musicVisible', defaultValue: false),
+                whenTrue: HWColumn(
+                  crossAxisAlignment: HWCrossAxisAlignment.start,
+                  spacing: 3,
+                  children: [
+                    HWRow(
+                      mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                      children: [
+                        HWText(
+                          HWString.fixed('Musique'),
+                          style: HWRoleTextStyle(
+                            role: HWTextStyleRole.headline,
+                            fontWeight: HWFontWeight.bold,
+                          ),
+                        ),
+                        HWButton(
+                          'smallHomeMusic',
+                          child: HWText(HWString.fixed('←')),
+                        ),
+                      ],
+                    ),
+                    HWText(
+                      HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
+                      style: HWRoleTextStyle(role: HWTextStyleRole.body),
+                    ),
+                    HWText(HWString.fixed('Les commandes musicales complètes sont dans le format 4×2')),
+                  ],
+                ),
+                whenFalse: HWBoolConditional(
+                  data: HWBool('recordMenuVisible', defaultValue: false),
+                  whenTrue: HWColumn(
+                    crossAxisAlignment: HWCrossAxisAlignment.start,
+                    spacing: 3,
+                    children: [
+                      HWRow(
+                        mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                        children: [
+                          HWText(
+                            HWString.fixed('Parcours'),
+                            style: HWRoleTextStyle(
+                              role: HWTextStyleRole.headline,
+                              fontWeight: HWFontWeight.bold,
+                            ),
+                          ),
+                          HWButton(
+                            'smallHomeRecord',
+                            child: HWText(HWString.fixed('←')),
+                          ),
+                        ],
+                      ),
+                      HWText(HWString.fixed('Marche · Vélo · Course')),
+                      HWText(HWString.fixed('Touchez pour ouvrir Strasse et démarrer')),
+                    ],
+                  ),
+                  whenFalse: HWColumn(
+                    crossAxisAlignment: HWCrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      HWDataExists(
+                        data: HWImageData('mapPreview'),
+                        whenPresent: HWImage(
+                          HWImageData('mapPreview'),
+                          width: 112,
+                          height: 38,
+                          fit: HWImageFit.cover,
+                          semanticLabel: 'Carte Strasse autour de votre position',
+                        ),
+                        whenAbsent: HWColoredBox(
+                          color: HWColor.fixed(0xFFE9EEF0),
+                          child: HWText(
+                            HWString.fixed('Carte en attente de position'),
+                            style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                          ),
+                        ),
+                      ),
+                      HWText(
+                        HWString('status', defaultValue: 'Prêt à partir'),
+                        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                      ),
+                      HWText(
+                        HWString('nearbySummary', defaultValue: 'Lieux proches'),
+                        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                      ),
+                      HWRow(
+                        mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                        spacing: 8,
+                        children: [
+                          HWButton(
+                            'smallFavorites',
+                            child: HWText(HWString.fixed('★')),
+                          ),
+                          HWButton(
+                            'smallRecord',
+                            child: HWText(HWString.fixed('●')),
+                          ),
+                          HWButton(
+                            'smallMusic',
+                            child: HWText(HWString.fixed('♫')),
+                          ),
+                        ],
+                      ),
+                      HWText(HWString.fixed('Touchez pour rechercher dans Strasse')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
     medium: HWColumn(
     crossAxisAlignment: HWCrossAxisAlignment.start,
     spacing: 6,
