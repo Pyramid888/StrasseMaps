@@ -196,8 +196,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWPayload('address', HWItemData(HWString('address', defaultValue: ''))),
                       HWPayload('category', HWItemData(HWString('category', defaultValue: ''))),
                     ],
-                    child: HWRow(
-                      spacing: 8,
+                    child: HWColumn(
+                      crossAxisAlignment: HWCrossAxisAlignment.start,
+                      spacing: 2,
                       children: [
                         HWIcon(
                           HWIconData.fixed(Icons.star_rounded),
