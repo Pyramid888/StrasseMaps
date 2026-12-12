@@ -5,7 +5,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
 @HomeWidget(
   name: 'StrasseNavigationWidget',
   description: 'Carte, favoris, parcours et musique Strasse',
-  widgetUrl: 'strasse://widget/search',
+  widgetUrl: 'strasse://widget/map',
   onInteraction: onStrasseNavigationInteraction,
   iOS: HomeWidgetIOSConfiguration(
     groupId: 'group.com.pyramid.strasse',
@@ -176,7 +176,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       ),
                     ),
                     HWButton(
-                      'home',
+                      'homeFavorites',
                       child: HWText.fixed('← Accueil'),
                     ),
                   ],
@@ -243,7 +243,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           fontWeight: HWFontWeight.bold,
                         ),
                       ),
-                      HWButton('home', child: HWText.fixed('← Accueil')),
+                      HWButton('homeMusic', child: HWText.fixed('← Accueil')),
                     ],
                   ),
                   HWText(
@@ -277,7 +277,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             fontWeight: HWFontWeight.bold,
                           ),
                         ),
-                        HWButton('home', child: HWText.fixed('← Accueil')),
+                        HWButton('homeRecord', child: HWText.fixed('← Accueil')),
                       ],
                     ),
                     HWRow(
