@@ -3,6 +3,7 @@ import AVFoundation
 import MediaPlayer
 import UIKit
 import UserNotifications
+import home_widget
 #if canImport(MusicKit)
 import MusicKit
 #endif
@@ -15,6 +16,11 @@ import MusicKit
   ) -> Bool {
     // Affichage des notifications (téléchargements terminés, navigation) quand l'app est au premier plan.
     UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
+    if #available(iOS 17, *) {
+      HomeWidgetBackgroundWorker.setPluginRegistrantCallback { registry in
+        GeneratedPluginRegistrant.register(with: registry)
+      }
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
