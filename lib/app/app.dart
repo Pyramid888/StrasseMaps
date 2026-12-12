@@ -110,6 +110,7 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
         ref.read(homeWidgetMusicRequestProvider.notifier).state =
             HomeWidgetMusicRequest(
           source: uri.queryParameters['source'] ?? 'system',
+          action: uri.queryParameters['action'] ?? 'open',
           nonce: DateTime.now().microsecondsSinceEpoch,
         );
         break;
