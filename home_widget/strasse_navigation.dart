@@ -31,7 +31,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
     crossAxisAlignment: HWCrossAxisAlignment.start,
     spacing: 6,
     children: [
-      HWRow(
+      HWColumn(
         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
         children: [
           HWText(
@@ -84,7 +84,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               HWString('nextTurn', defaultValue: 'En attente du GPS'),
               style: HWRoleTextStyle(role: HWTextStyleRole.body),
             ),
-            HWRow(
+            HWColumn(
               mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
               children: [
                 HWText(
@@ -119,21 +119,21 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   fontWeight: HWFontWeight.bold,
                 ),
               ),
-              HWRow(
+              HWColumn(
                 mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                 children: [
                   HWText(HWString('recordingDistance', defaultValue: '0,00 km')),
                   HWText(HWString('recordingDuration', defaultValue: '00:00')),
                 ],
               ),
-              HWRow(
+              HWColumn(
                 mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                 children: [
                   HWText(HWString('recordingSpeed', defaultValue: '0,0 km/h')),
                   HWText(HWString('recordingElevation', defaultValue: 'D+ 0 m')),
                 ],
               ),
-              HWRow(
+              HWColumn(
                 mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                 children: [
                   HWLink(
@@ -165,7 +165,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               crossAxisAlignment: HWCrossAxisAlignment.start,
               spacing: 5,
               children: [
-                HWRow(
+                HWColumn(
                   mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                   children: [
                     HWText.fixed(
@@ -234,7 +234,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 crossAxisAlignment: HWCrossAxisAlignment.start,
                 spacing: 5,
                 children: [
-                  HWRow(
+                  HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
                       HWText.fixed(
@@ -252,7 +252,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     style: HWRoleTextStyle(role: HWTextStyleRole.body),
                   ),
                   HWLink('musicPlay', url: 'strasse://widget/music?source=preferred&action=toggle', child: HWText.fixed('Lecture / Pause')),
-                  HWRow(
+                  HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
                       HWLink('musicSystem', url: 'strasse://widget/music?source=system', child: HWText.fixed('En cours')),
@@ -269,7 +269,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   crossAxisAlignment: HWCrossAxisAlignment.start,
                   spacing: 5,
                   children: [
-                    HWRow(
+                    HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWText.fixed(
@@ -282,7 +282,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         HWButton('homeRecord', child: HWText.fixed('← Accueil')),
                       ],
                     ),
-                    HWRow(
+                    HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWLink('recordWalk', url: 'strasse://widget/record?activity=walking', child: HWText.fixed('Marche')),
@@ -300,7 +300,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('status', defaultValue: 'Prêt à partir'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                     ),
-                    HWRow(
+                    HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWButton(
