@@ -44,6 +44,7 @@ import 'package:strasse/data/providers/poi_service.dart';
 import 'package:strasse/data/providers/place_info_service.dart';
 import 'package:strasse/data/providers/strasse_cloud_backend.dart';
 import 'package:strasse/features/sync/google_drive_connection.dart';
+import 'package:strasse/features/sync/google_drive_sync_service.dart';
 import 'package:strasse/data/providers/search_ranking.dart';
 import 'package:strasse/features/navigation/speed_cameras.dart';
 import 'package:strasse/data/providers/geocoding_service.dart';
@@ -252,6 +253,17 @@ final offlineManagerProvider = StateNotifierProvider<OfflineManager, List<Offlin
 
 // ------------------------------------------------------------------ Compte et synchronisation
 
+final googleDriveSyncServiceProvider = Provider<GoogleDriveSyncService>((ref) {
+  return GoogleDriveSyncService(
+    connection: ref.watch(googleAccountConnectionProvider),
+    favorites: ref.watch(favoritesRepositoryProvider),
+    trips: ref.watch(tripsRepositoryProvider),
+    prefs: ref.watch(preferencesStoreProvider),
+    readSettings: () => ref.read(settingsProvider),
+    applySettings: (remote) => ref.read(settingsProvider.notifier).applyRemote(remote),
+  );
+});
+
 final syncServiceProvider = Provider<SyncService>((ref) {
   return SyncService(
     api: ref.watch(strasseApiProvider),
@@ -267,6 +279,7 @@ final authProvider = StateNotifierProvider<AuthController, AuthState>((ref) {
   return AuthController(
     api: ref.watch(strasseApiProvider),
     sync: ref.watch(syncServiceProvider),
+    driveSync: ref.watch(googleDriveSyncServiceProvider),
     secure: ref.watch(secureStoreProvider),
     prefs: ref.watch(preferencesStoreProvider),
     notifications: ref.watch(notificationsProvider),
