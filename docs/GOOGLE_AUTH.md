@@ -33,13 +33,13 @@ L'écran **Envoyer un retour** utilise l'API Gmail du compte Google connecté. L
 
 Dans le même projet Google Cloud :
 
-1. Ouvrir **API et services → Bibliothèque** et activer **Gmail API**.
+1. Ouvrir **API et services → Bibliothèque** et activer **Google Drive API** et **Gmail API**.
 2. Ouvrir **Écran de consentement OAuth** (ou **Audience** selon l'interface).
-3. Ajouter le champ d'application `https://www.googleapis.com/auth/gmail.send`.
+3. Ajouter les champs d'application `https://www.googleapis.com/auth/drive.appdata` et `https://www.googleapis.com/auth/gmail.send`. Le premier donne accès uniquement au dossier privé de données Strasse dans Drive ; le second autorise l'envoi d'e-mails depuis le compte Google choisi.
 4. Si l'application est encore en mode test, ajouter le compte Google utilisé dans StrasseMaps comme utilisateur test.
-5. Enregistrer. Lors du premier envoi de retour, Strasse demandera explicitement l'autorisation d'envoyer des e-mails avec ce compte.
+5. Enregistrer. Lors de la connexion, Strasse demandera l'accès au dossier privé Drive ; lors du premier envoi de retour, l'autorisation Gmail sera demandée séparément.
 
-L'autorisation Gmail est demandée séparément de la connexion Supabase et uniquement au moment d'envoyer un retour. Le jeton d'accès n'est pas enregistré par Strasse.
+L'autorisation Drive est demandée lors de la connexion Google. Strasse crée ou met à jour `strasse-sync-v1.json` dans le dossier privé `appDataFolder` : il est caché dans l'interface Drive et réservé à Strasse. Les favoris, collections, trajets planifiés et préférences sont restaurés avant la synchronisation Supabase puis sauvegardés après celle-ci ; l'historique GPS et les trajets enregistrés ne sont pas inclus. L'autorisation Gmail est demandée séparément, uniquement au moment d'envoyer un retour. Les jetons d'accès Google restent temporaires et ne sont pas enregistrés par Strasse.
 
 ## Utilisation dans Strasse
 
