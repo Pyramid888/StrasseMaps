@@ -65,7 +65,7 @@ class GoogleAccountConnection {
     final authentication = account.authentication;
     final idToken = authentication.idToken?.trim() ?? '';
     if (idToken.isEmpty) throw Exception('Google n’a pas fourni de jeton OpenID Connect. Vérifiez le Client ID Web et le Client ID iOS/Android.');
-    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile', 'https://www.googleapis.com/auth/drive.appdata']);
+    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile']);
     final accessToken = authorization.accessToken.trim();
     if (accessToken.isEmpty) throw Exception('Google n’a pas fourni de jeton d’accès pour valider la connexion auprès de Supabase.');
     await secure.saveGoogleAccount(email: account.email, id: account.id);
