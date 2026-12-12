@@ -42,8 +42,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         data: HWImageData('mapPreview'),
         whenPresent: HWImage(
           HWImageData('mapPreview'),
-          width: 140,
-          height: 70,
+          width: 112,
+          height: 38,
           fit: HWImageFit.cover,
           semanticLabel: 'Carte Strasse autour de votre position',
         ),
@@ -55,6 +55,20 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
       HWText(
         HWString('status', defaultValue: 'Prêt à partir'),
         style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+      ),
+      HWRow(
+        spacing: 8,
+        mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+        children: [
+          HWButton('smallFavorites', child: HWText.fixed('★')),
+          HWButton('smallRecord', child: HWText.fixed('●')),
+          HWLink(
+            'smallSearch',
+            url: 'strasse-widget://widget/search?compact=small',
+            child: HWText.fixed('⌕'),
+          ),
+          HWButton('smallMusic', child: HWText.fixed('♫')),
+        ],
       ),
     ],
   ),
@@ -480,8 +494,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         data: HWImageData('mapPreview'),
         whenPresent: HWImage(
           HWImageData('mapPreview'),
-          width: 140,
-          height: 70,
+          width: 112,
+          height: 38,
           fit: HWImageFit.cover,
           semanticLabel: 'Carte Strasse autour de votre position',
         ),
@@ -493,6 +507,20 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
       HWText(
         HWString('status', defaultValue: 'Prêt à partir'),
         style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+      ),
+      HWRow(
+        spacing: 8,
+        mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+        children: [
+          HWButton('compactFavorites', child: HWText.fixed('★')),
+          HWButton('compactRecord', child: HWText.fixed('●')),
+          HWLink(
+            'compactSearch',
+            url: 'strasse-widget://widget/search?compact=android',
+            child: HWText.fixed('⌕'),
+          ),
+          HWButton('compactMusic', child: HWText.fixed('♫')),
+        ],
       ),
     ],
   ),
