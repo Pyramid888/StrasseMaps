@@ -361,7 +361,7 @@ def _pbx_matching_brace(content, open_index):
         next_char = content[index + 1] if index + 1 < len(content) else ""
 
         if in_line_comment:
-            if char == "\\n":
+            if char == "\n":
                 in_line_comment = False
             index += 1
             continue
@@ -377,7 +377,7 @@ def _pbx_matching_brace(content, open_index):
         if in_string:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
@@ -408,7 +408,7 @@ def _pbx_matching_brace(content, open_index):
 def _pbx_object_bounds(content, object_id):
     """Find one PBX object by its 24-character identifier."""
     pattern = re.compile(
-        rf"(?m)^[ \\t]*{re.escape(object_id)}(?:[ \\t]*/\\*.*?\\*/)?[ \\t]*=[ \\t]*\\{{"
+        rf"(?m)^[ \t]*{re.escape(object_id)}(?:[ \t]*/\*.*?\*/)?[ \t]*=[ \t]*\{{"
     )
     match = pattern.search(content)
     if match is None:
@@ -431,10 +431,10 @@ def patch_widget_extension_deployment_target():
     content = read(pbx)
     target_name = "StrasseNavigationHomeWidget"
     list_pattern = re.compile(
-        rf'(?ms)^[ \\t]*(?P<list_id>[A-F0-9]{{24}})[ \\t]*/\\* '
+        rf'(?ms)^[ \t]*(?P<list_id>[A-F0-9]{{24}})[ \t]*/\* '
         rf'Build configuration list for PBXNativeTarget "{re.escape(target_name)}" '
-        rf'\\*/[ \\t]*=[ \\t]*\\{{'
-        rf'(?P<body>.*?)^[ \\t]*\\}};'
+        rf'\*/[ \t]*=[ \t]*\{{'
+        rf'(?P<body>.*?)^[ \t]*\}};'
     )
     list_match = list_pattern.search(content)
     if list_match is None:
@@ -443,7 +443,7 @@ def patch_widget_extension_deployment_target():
         )
 
     config_array = re.search(
-        r"buildConfigurations\\s*=\\s*\\((?P<items>.*?)\\);",
+        r"buildConfigurations\s*=\s*\((?P<items>.*?)\);",
         list_match.group("body"),
         re.S,
     )
@@ -452,7 +452,7 @@ def patch_widget_extension_deployment_target():
             f"Configurations Debug/Release/Profile introuvables pour {target_name}."
         )
 
-    config_ids = re.findall(r"(?m)([A-F0-9]{24})[ \\t]*/\\*", config_array.group("items"))
+    config_ids = re.findall(r"(?m)([A-F0-9]{24})[ \t]*/\*", config_array.group("items"))
     if not config_ids:
         return warn(f"Aucune configuration Xcode trouvée pour {target_name}.")
 
@@ -466,12 +466,12 @@ def patch_widget_extension_deployment_target():
             )
         object_start, object_open, object_end = bounds
         object_text = updated[object_start:object_end]
-        if not re.search(r"\\bisa\\s*=\\s*XCBuildConfiguration\\s*;", object_text):
+        if not re.search(r"\bisa\s*=\s*XCBuildConfiguration\s*;", object_text):
             return warn(
                 f"Objet Xcode {config_id} n'est pas une XCBuildConfiguration."
             )
 
-        settings_match = re.search(r"buildSettings\\s*=\\s*\\{", object_text)
+        settings_match = re.search(r"buildSettings\s*=\s*\{", object_text)
         if settings_match is None:
             return warn(
                 f"buildSettings introuvable dans la configuration {config_id} de {target_name}."
@@ -480,7 +480,7 @@ def patch_widget_extension_deployment_target():
         settings_close = _pbx_matching_brace(updated, settings_open)
         settings_text = updated[settings_open + 1:settings_close]
         setting_pattern = re.compile(
-            r"(?m)^(?P<indent>[ \\t]*)IPHONEOS_DEPLOYMENT_TARGET\\s*=\\s*[^;]+;"
+            r"(?m)^(?P<indent>[ \t]*)IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[^;]+;"
         )
         setting_matches = list(setting_pattern.finditer(settings_text))
         if setting_matches:
@@ -490,9 +490,9 @@ def patch_widget_extension_deployment_target():
             for duplicate in reversed(setting_matches[1:]):
                 new_settings = new_settings[:duplicate.start()] + new_settings[duplicate.end():]
         else:
-            newline = "\\r\\n" if "\\r\\n" in updated else "\\n"
-            indent_match = re.search(r"(?m)^([ \\t]*)\\S", settings_text)
-            indent = indent_match.group(1) if indent_match else "\\t\\t\\t\\t"
+            newline = "\r\n" if "\r\n" in updated else "\n"
+            indent_match = re.search(r"(?m)^([ \t]*)\S", settings_text)
+            indent = indent_match.group(1) if indent_match else "\t\t\t\t"
             suffix = "" if settings_text.endswith(newline) else newline
             new_settings = settings_text + suffix + f"{indent}IPHONEOS_DEPLOYMENT_TARGET = 17.0;" + newline
 
