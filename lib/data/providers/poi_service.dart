@@ -63,9 +63,9 @@ class PoiService {
   }) {
     return overpass.byFilters(
       const [
-        '["amenity"~"^(restaurant|fast_food|cafe|pharmacy|fuel|parking|atm|toilets|charging_station)$"]',
-        '["shop"~"^(supermarket|convenience|bakery)$"]',
-        '["tourism"~"^(hotel|hostel|guest_house|attraction|viewpoint|museum|gallery)$"]',
+        r'["amenity"~"^(restaurant|fast_food|cafe|pharmacy|fuel|parking|atm|toilets|charging_station)$"]',
+        r'["shop"~"^(supermarket|convenience|bakery)$"]',
+        r'["tourism"~"^(hotel|hostel|guest_house|attraction|viewpoint|museum|gallery)$"]',
       ],
       GeoBounds.around(center, radiusM),
       kind: PoiKind.other,
