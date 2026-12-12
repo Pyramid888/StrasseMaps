@@ -207,13 +207,21 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
   }
 
   Future<void> _applyWidgetMusicRequest(HomeWidgetMusicRequest request) async {
-    final tab = switch (request.source.toLowerCase()) {
+    final settings = ref.read(settingsProvider);
+    final requestedSource = request.source.toLowerCase();
+    final preferred = requestedSource == 'preferred'
+        ? settings.musicSource.toLowerCase()
+        : requestedSource;
+    final tab = switch (preferred) {
       'deezer' => 1,
       'local' || 'locals' => 2,
-      'custom' || 'personnalise' || 'personnalisé' => 3,
+      'custom' || 'personnalise' || 'personnalisé' || 'spotify' || 'applemusic' => 3,
       _ => 0,
     };
     await _selectTab(tab);
+    if (request.action == 'toggle') {
+      await _ctrl.togglePlay();
+    }
     if (identical(ref.read(homeWidgetMusicRequestProvider), request)) {
       ref.read(homeWidgetMusicRequestProvider.notifier).state = null;
     }
