@@ -54,15 +54,19 @@ dependencies:
   audio_session: ^0.1.21
   flutter_web_auth_2: ^4.1.0
   google_sign_in: ^7.2.0
-  home_widget: ^0.10.0
+  home_widget:
+    git:
+      url: https://github.com/ABausG/home_widget.git
+      ref: 2d175a0a206d96577986b97940914186e1cd584a
+      path: packages/home_widget
   intl: any
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  home_widget_generator: ^0.1.0
-  home_widget_cli: ^0.1.0
+  home_widget_generator: ^0.4.0+1
+  home_widget_cli: ^0.4.0+1
 
 flutter:
   uses-material-design: true
