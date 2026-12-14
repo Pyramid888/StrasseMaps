@@ -554,7 +554,26 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                     style: HWRoleTextStyle(role: HWTextStyleRole.body),
                   ),
-                  HWLink('musicPlay', url: 'strasse-widget://widget/music?source=preferred&action=toggle', child: HWText(HWString.fixed('Lecture / Pause'))),
+                  HWRow(
+                    mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                    children: [
+                      HWLink(
+                        'musicPrevious',
+                        url: 'strasse-widget://widget/music?source=preferred&action=previous',
+                        child: HWText(HWString.fixed('|◀ Précédent')),
+                      ),
+                      HWLink(
+                        'musicPlay',
+                        url: 'strasse-widget://widget/music?source=preferred&action=toggle',
+                        child: HWText(HWString.fixed('Lecture / Pause')),
+                      ),
+                      HWLink(
+                        'musicNext',
+                        url: 'strasse-widget://widget/music?source=preferred&action=next',
+                        child: HWText(HWString.fixed('Suivant ▶|')),
+                      ),
+                    ],
+                  ),
                   HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
