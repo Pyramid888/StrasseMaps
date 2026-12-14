@@ -926,5 +926,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
           ),
         ),
       ),
-    ],)
+    ],
+  ),
+)
 class StrasseNavigation {}
