@@ -217,5 +217,5 @@ Any use that does not comply with these terms constitutes a copyright infringeme
 ---
 
 <p align="center">
-  Made by <strong>pyramid888</strong>
+  Made with <3 by <strong>pyramid888 & Rag0ndinName :)</strong>
 </p>
