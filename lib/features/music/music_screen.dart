@@ -38,19 +38,28 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
   int _tabIndex = 0;
   String _customApp = '';
   String _customUrl = '';
+  final Completer<void> _widgetMusicReady = Completer<void>();
+  int? _lastWidgetMusicRequestNonce;
 
   @override
   void initState() {
     super.initState();
     _ctrl.watch();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _loadCustomTarget();
-      await _ctrl.init();
-      final request = ref.read(homeWidgetMusicRequestProvider);
-      if (request == null) {
-        await _ctrl.selectSystem();
-      } else {
-        await _applyWidgetMusicRequest(request);
+      try {
+        if (!mounted) return;
+        await _loadCustomTarget();
+        await _ctrl.init();
+        if (!mounted) return;
+        final request = ref.read(homeWidgetMusicRequestProvider);
+        if (request == null) {
+          await _ctrl.selectSystem();
+        } else {
+          _lastWidgetMusicRequestNonce = request.nonce;
+          await _applyWidgetMusicRequest(request);
+        }
+      } finally {
+        if (!_widgetMusicReady.isCompleted) _widgetMusicReady.complete();
       }
     });
   }
@@ -205,6 +214,15 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       default:
         break;
     }
+  }
+
+  Future<void> _handleWidgetMusicRequest(
+    HomeWidgetMusicRequest request,
+  ) async {
+    await _widgetMusicReady.future;
+    if (!mounted || _lastWidgetMusicRequestNonce == request.nonce) return;
+    _lastWidgetMusicRequestNonce = request.nonce;
+    await _applyWidgetMusicRequest(request);
   }
 
   Future<void> _applyWidgetMusicRequest(HomeWidgetMusicRequest request) async {
@@ -368,12 +386,13 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<HomeWidgetMusicRequest?>(homeWidgetMusicRequestProvider, (previous, next) {
-      if (next == null || identical(previous, next)) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _applyWidgetMusicRequest(next);
-      });
-    });
+    ref.listen<HomeWidgetMusicRequest?>(
+      homeWidgetMusicRequestProvider,
+      (previous, next) {
+        if (next == null || previous?.nonce == next.nonce) return;
+        unawaited(_handleWidgetMusicRequest(next));
+      },
+    );
     final st = ref.watch(musicProvider);
     final padding = MediaQuery.paddingOf(context);
     final backend = _ctrl.backend;
