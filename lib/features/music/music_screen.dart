@@ -220,8 +220,25 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       _ => 0,
     };
     await _selectTab(tab);
-    if (request.action == 'toggle' && tab != 3) {
-      await _ctrl.togglePlay();
+    if (tab != 3) {
+      final playing = ref.read(musicProvider).snapshot.playing;
+      switch (request.action) {
+        case 'toggle':
+          await _ctrl.togglePlay();
+          break;
+        case 'play':
+          if (!playing) await _ctrl.togglePlay();
+          break;
+        case 'pause':
+          if (playing) await _ctrl.togglePlay();
+          break;
+        case 'next':
+          await _ctrl.next();
+          break;
+        case 'previous':
+          await _ctrl.previous();
+          break;
+      }
     }
     if (identical(ref.read(homeWidgetMusicRequestProvider), request)) {
       ref.read(homeWidgetMusicRequestProvider.notifier).state = null;
