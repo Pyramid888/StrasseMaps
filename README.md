@@ -217,5 +217,5 @@ Any use that does not comply with these terms constitutes a copyright infringeme
 ---
 
 <p align="center">
-  Made with <3 by <strong>pyramid888 & Rag0ndinName :)</strong>
+  Made with <3 by <strong>pyramid888, X0last.dev & Rag0ndinName :)</strong>
 </p>
