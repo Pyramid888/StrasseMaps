@@ -177,7 +177,11 @@ class SupabaseBackend implements AccountBackend {
         final response = await _dio.post(
           '/auth/v1/token',
           queryParameters: {'grant_type': 'id_token'},
-          data: {'provider': 'google', 'id_token': token, 'access_token': accessToken.trim()},
+          data: {
+            'provider': 'google',
+            'id_token': token,
+            if (accessToken.trim().isNotEmpty) 'access_token': accessToken.trim(),
+          },
         );
         return _save(response.data as Map, email);
       });
