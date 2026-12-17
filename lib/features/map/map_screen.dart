@@ -218,8 +218,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     c.setExtraLines(TransitOverlay.polylines(res.lines));
     c.setTransitStops(TransitOverlay.pins(res.stops, (s) => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => StopSheet(stop: s))));
     if (res.error != null && !_transitErrorShown) {
-      _transitErrorShown = true;
-      showMessage(context, toFailure(res.error!).message);
+      final failure = toFailure(res.error!);
+      // Un endpoint de données auxiliaire inaccessible ne doit pas afficher un faux avertissement
+      // global alors que le fond de carte et le GPS fonctionnent normalement.
+      if (failure.code != 'connection_error') {
+        _transitErrorShown = true;
+        showMessage(context, failure.message);
+      }
     }
   }
 
@@ -270,7 +275,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (error != null && all.isEmpty && !_poiErrorShown) {
       final f = toFailure(error);
       // Un niveau de zoom insuffisant est un état normal de la carte, pas une erreur à notifier en boucle.
-      if (f.code != 'zoom_in') {
+      if (f.code != 'zoom_in' && f.code != 'connection_error') {
         _poiErrorShown = true;
         showMessage(context, f.message);
       }
