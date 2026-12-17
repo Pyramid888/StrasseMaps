@@ -594,7 +594,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWLink(
                         'musicPrevious',
                         url: 'strasse-widget://widget/music?source=preferred&action=previous',
-                        child: HWText(HWString.fixed('|◀ Précédent')),
+                        child: HWText(HWString('widgetPrevious', defaultValue: 'Précédent')),
                       ),
                       HWLink(
                         'musicPlay',
@@ -604,7 +604,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWLink(
                         'musicNext',
                         url: 'strasse-widget://widget/music?source=preferred&action=next',
-                        child: HWText(HWString.fixed('Suivant ▶|')),
+                        child: HWText(HWString('widgetNext', defaultValue: 'Suivant')),
                       ),
                     ],
                   ),
