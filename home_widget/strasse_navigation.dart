@@ -225,7 +225,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             child: HWColumn(
                               spacing: 1,
                               children: [
-                                HWText(HWString.fixed('★')),
+                                HWText(HWString.fixed('☆')),
                                 HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                               ],
                             ),
@@ -235,7 +235,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             child: HWColumn(
                               spacing: 1,
                               children: [
-                                HWText(HWString.fixed('●')),
+                                HWText(HWString.fixed('▶')),
                                 HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                               ],
                             ),
@@ -688,7 +688,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           child: HWColumn(
                             spacing: 1,
                             children: [
-                              HWText(HWString.fixed('★')),
+                              HWText(HWString.fixed('☆')),
                               HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
@@ -698,7 +698,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           child: HWColumn(
                             spacing: 1,
                             children: [
-                              HWText(HWString.fixed('●')),
+                              HWText(HWString.fixed('▶')),
                               HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
