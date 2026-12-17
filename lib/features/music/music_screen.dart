@@ -466,7 +466,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
               ),
             ),
           ] else if (_tabIndex == 0) ...[
-            if (st.source == MusicSource.system && !st.connected) _connectCard(context, st),
+            if (st.source == MusicSource.system && !st.connected && !st.busy) _connectCard(context, st),
+            if (st.busy) const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
             if (st.connected && st.snapshot.track == null)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -484,7 +485,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
               Padding(padding: const EdgeInsets.all(16), child: InfoBanner(icon: Icons.block_rounded, tone: BannerTone.warning, message: st.unavailable!)),
             if (st.error != null)
               Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: InfoBanner(icon: Icons.error_outline_rounded, tone: BannerTone.error, message: st.error!, action: st.needsLogin ? 'Se connecter' : null, onAction: st.needsLogin ? _ctrl.connect : null)),
-            if (st.source != null && st.unavailable == null && !st.connected && !st.catalogAvailable) _connectCard(context, st),
+            if (st.source != null && st.unavailable == null && !st.connected && !st.catalogAvailable && !st.busy) _connectCard(context, st),
             if (st.connected) _nowPlaying(context, st, caps!),
             if (st.connected || st.catalogAvailable) ...[
               if (caps!.search)
