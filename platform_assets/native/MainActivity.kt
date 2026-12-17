@@ -220,6 +220,27 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private fun mediaApplicationLabel(packageName: String?): String? {
+        if (packageName.isNullOrBlank()) return null
+        val knownNames = mapOf(
+            "com.spotify.music" to "Spotify",
+            "deezer.android.app" to "Deezer",
+            "com.google.android.apps.youtube.music" to "YouTube Music",
+            "com.google.android.youtube" to "YouTube",
+            "com.amazon.mp3" to "Amazon Music",
+            "com.aspiro.tidal" to "TIDAL",
+            "org.videolan.vlc" to "VLC",
+            "com.apple.android.music" to "Apple Music"
+        )
+        knownNames[packageName]?.let { return it }
+        return try {
+            val info = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(info).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+    }
+
     private fun readSystemMediaState(): Map<String, Any?> {
         val permitted = hasNotificationListenerAccess()
         val controller = activeMediaController()
@@ -236,6 +257,7 @@ class MainActivity : AudioServiceActivity() {
             "durationMs" to (metadata?.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION) ?: 0L),
             "positionMs" to (playback?.position ?: 0L),
             "packageName" to controller?.packageName,
+            "deviceName" to mediaApplicationLabel(controller?.packageName),
             "artworkUri" to metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ART_URI),
         )
     }
