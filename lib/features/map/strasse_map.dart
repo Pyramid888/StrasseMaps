@@ -106,6 +106,7 @@ class StrasseMapController {
   void Function(MapEvent event)? onEventTapped;
   void Function(Object tag)? onLineTag;
   VoidCallback? onUserMoved;
+  DateTime _lastProgrammatic = DateTime.fromMillisecondsSinceEpoch(0);
   bool trackUserGestures = false;
 
   bool get isReady => _c != null;
