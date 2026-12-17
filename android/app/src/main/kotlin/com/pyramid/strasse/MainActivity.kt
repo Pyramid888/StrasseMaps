@@ -42,6 +42,20 @@ import kotlin.concurrent.thread
  */
 class MainActivity : AudioServiceActivity() {
     private val main = Handler(Looper.getMainLooper())
+    @Volatile private var navigationPiPEnabled = false
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!navigationPiPEnabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isInPictureInPictureMode) return
+        try {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build()
+            enterPictureInPictureMode(params)
+        } catch (_: Exception) {
+            // Le système peut refuser le PiP si l'activité n'est pas encore éligible.
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -62,6 +76,10 @@ class MainActivity : AudioServiceActivity() {
                             result.error("pip", e.message ?: "Picture-in-Picture indisponible.", null)
                         }
                     }
+                }
+                "setNavigationPiPEnabled" -> {
+                    navigationPiPEnabled = call.argument<Boolean>("enabled") == true
+                    result.success(true)
                 }
                 "isInPictureInPicture" -> {
                     result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode)
@@ -245,6 +263,27 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private fun mediaApplicationLabel(packageName: String?): String? {
+        if (packageName.isNullOrBlank()) return null
+        val knownNames = mapOf(
+            "com.spotify.music" to "Spotify",
+            "deezer.android.app" to "Deezer",
+            "com.google.android.apps.youtube.music" to "YouTube Music",
+            "com.google.android.youtube" to "YouTube",
+            "com.amazon.mp3" to "Amazon Music",
+            "com.aspiro.tidal" to "TIDAL",
+            "org.videolan.vlc" to "VLC",
+            "com.apple.android.music" to "Apple Music"
+        )
+        knownNames[packageName]?.let { return it }
+        return try {
+            val info = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(info).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+    }
+
     private fun readSystemMediaState(): Map<String, Any?> {
         val permitted = hasNotificationListenerAccess()
         val controller = activeMediaController()
@@ -261,6 +300,7 @@ class MainActivity : AudioServiceActivity() {
             "durationMs" to (metadata?.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION) ?: 0L),
             "positionMs" to (playback?.position ?: 0L),
             "packageName" to controller?.packageName,
+            "deviceName" to mediaApplicationLabel(controller?.packageName),
             "artworkUri" to metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ART_URI),
         )
     }
