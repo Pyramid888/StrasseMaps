@@ -104,7 +104,7 @@ void main() {
       'tag_name': 'v1.0.0-beta.6',
       'draft': false,
       'prerelease': true,
-      'html_url': 'https://github.com/lastapps888/Strasse/releases/tag/v1.0.0-beta.6',
+      'html_url': 'https://github.com/Pyramid888/StrasseMaps/releases/tag/v1.0.0-beta.6',
       'assets': [
         {
           'name': 'Strasse.ipa',
