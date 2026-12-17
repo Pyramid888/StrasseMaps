@@ -88,7 +88,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
                       HWText(
-                        HWString.fixed('Favoris'),
+                        HWString('widgetFavorites', defaultValue: 'Favoris'),
                         style: HWRoleTextStyle(
                           role: HWTextStyleRole.headline,
                           fontWeight: HWFontWeight.bold,
@@ -129,7 +129,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWText(
-                          HWString.fixed('Musique'),
+                          HWString('widgetMusic', defaultValue: 'Musique'),
                           style: HWRoleTextStyle(
                             role: HWTextStyleRole.headline,
                             fontWeight: HWFontWeight.bold,
@@ -158,7 +158,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                         children: [
                           HWText(
-                            HWString.fixed('Parcours'),
+                            HWString('widgetRoutes', defaultValue: 'Trajets'),
                             style: HWRoleTextStyle(
                               role: HWTextStyleRole.headline,
                               fontWeight: HWFontWeight.bold,
@@ -207,7 +207,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         whenAbsent: HWColoredBox(
                           color: HWColor.fixed(0xFFE8EEF0),
                           child: HWText(
-                            HWString.fixed('Carte en attente de position'),
+                            HWString('widgetMap', defaultValue: 'Carte'),
                             style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                           ),
                         ),
@@ -226,7 +226,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                               spacing: 1,
                               children: [
                                 HWText(HWString.fixed('☆')),
-                                HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                                HWText(HWString('widgetFavorites', defaultValue: 'Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                               ],
                             ),
                           ),
@@ -236,7 +236,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                               spacing: 1,
                               children: [
                                 HWText(HWString.fixed('▶')),
-                                HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                                HWText(HWString('widgetRoutes', defaultValue: 'Trajets'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                               ],
                             ),
                           ),
@@ -247,7 +247,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                               spacing: 1,
                               children: [
                                 HWText(HWString.fixed('⌕')),
-                                HWText(HWString.fixed('Rechercher'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                                HWText(HWString('widgetSearch', defaultValue: 'Recherche'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                               ],
                             ),
                           ),
@@ -345,7 +345,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               'navigationStop',
               url: 'strasse-widget://widget/navigation-stop',
               child: HWText(
-                HWString.fixed('Arrêter'),
+                HWString('widgetStop', defaultValue: 'Arrêter'),
                 style: HWRoleTextStyle(
                   role: HWTextStyleRole.callout,
                   fontWeight: HWFontWeight.bold,
@@ -599,7 +599,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWLink(
                         'musicPlay',
                         url: 'strasse-widget://widget/music?source=preferred&action=toggle',
-                        child: HWText(HWString.fixed('Lecture / Pause')),
+                        child: HWText(HWString('widgetPlayPause', defaultValue: 'Lecture')),
                       ),
                       HWLink(
                         'musicNext',
@@ -611,10 +611,10 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
-                      HWLink('musicSystem', url: 'strasse-widget://widget/music?source=system', child: HWText(HWString.fixed('En cours'))),
-                      HWLink('musicDeezer', url: 'strasse-widget://widget/music?source=deezer', child: HWText(HWString.fixed('Deezer'))),
-                      HWLink('musicLocal', url: 'strasse-widget://widget/music?source=local', child: HWText(HWString.fixed('Locaux'))),
-                      HWLink('musicCustom', url: 'strasse-widget://widget/music?source=custom', child: HWText(HWString.fixed('Personnalisé'))),
+                      HWLink('musicSystem', url: 'strasse-widget://widget/music?source=system', child: HWText(HWString('widgetPlaying', defaultValue: 'Lecture'))),
+                      HWLink('musicDeezer', url: 'strasse-widget://widget/music?source=deezer', child: HWText(HWString('widgetDeezer', defaultValue: 'Deezer'))),
+                      HWLink('musicLocal', url: 'strasse-widget://widget/music?source=local', child: HWText(HWString('widgetLocalMusic', defaultValue: 'Musique locale'))),
+                      HWLink('musicCustom', url: 'strasse-widget://widget/music?source=custom', child: HWText(HWString('widgetCustom', defaultValue: 'Personnalisé'))),
                     ],
                   ),
                 ],
@@ -641,9 +641,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
-                        HWLink('recordWalk', url: 'strasse-widget://widget/record?activity=walking', child: HWText(HWString.fixed('Marche'))),
-                        HWLink('recordBike', url: 'strasse-widget://widget/record?activity=cycling', child: HWText(HWString.fixed('Vélo'))),
-                        HWLink('recordRun', url: 'strasse-widget://widget/record?activity=running', child: HWText(HWString.fixed('Course'))),
+                        HWLink('recordWalk', url: 'strasse-widget://widget/record?activity=walking', child: HWText(HWString('widgetWalking', defaultValue: 'Marche'))),
+                        HWLink('recordBike', url: 'strasse-widget://widget/record?activity=cycling', child: HWText(HWString('widgetCycling', defaultValue: 'Vélo'))),
+                        HWLink('recordRun', url: 'strasse-widget://widget/record?activity=running', child: HWText(HWString('widgetRunning', defaultValue: 'Démarrer'))),
                       ],
                     ),
                   ],
@@ -689,7 +689,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             spacing: 1,
                             children: [
                               HWText(HWString.fixed('☆')),
-                              HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              HWText(HWString('widgetFavorites', defaultValue: 'Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
                         ),
@@ -699,7 +699,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             spacing: 1,
                             children: [
                               HWText(HWString.fixed('▶')),
-                              HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              HWText(HWString('widgetRoutes', defaultValue: 'Trajets'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
                         ),
@@ -710,7 +710,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             spacing: 1,
                             children: [
                               HWText(HWString.fixed('⌕')),
-                              HWText(HWString.fixed('Rechercher'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              HWText(HWString('widgetSearch', defaultValue: 'Recherche'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
                         ),
@@ -720,7 +720,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             spacing: 1,
                             children: [
                               HWText(HWString.fixed('♫')),
-                              HWText(HWString.fixed('Musique'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              HWText(HWString('widgetMusic', defaultValue: 'Musique'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
                             ],
                           ),
                         ),
@@ -770,7 +770,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWLink(
                       'navigationStop',
                       url: 'strasse-widget://widget/navigation-stop',
-                      child: HWText(HWString.fixed('Arrêter')),
+                      child: HWText(HWString('widgetStop', defaultValue: 'Arrêter')),
                     ),
                   ],
                 ),
@@ -802,12 +802,12 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWLink(
                         'recordStopSave',
                         url: 'strasse-widget://widget/record-stop-save',
-                        child: HWText(HWString.fixed('Enregistrer')),
+                        child: HWText(HWString('widgetSave', defaultValue: 'Enregistrer')),
                       ),
                       HWLink(
                         'recordStopDiscard',
                         url: 'strasse-widget://widget/record-stop-discard',
-                        child: HWText(HWString.fixed('Arrêter')),
+                        child: HWText(HWString('widgetStop', defaultValue: 'Arrêter')),
                       ),
                     ],
                   ),
@@ -823,7 +823,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWText(
-                          HWString.fixed('Favoris'),
+                          HWString('widgetFavorites', defaultValue: 'Favoris'),
                           style: HWRoleTextStyle(
                             role: HWTextStyleRole.callout,
                             fontWeight: HWFontWeight.bold,
@@ -831,7 +831,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         ),
                         HWButton(
                           'smallHomeFavorites',
-                          child: HWText(HWString.fixed('Accueil')),
+                          child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
                         ),
                       ],
                     ),
@@ -852,7 +852,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                       ),
-                      whenFalse: HWText(HWString.fixed('Aucun favori enregistré')),
+                      whenFalse: HWText(HWString('widgetNoResults', defaultValue: 'Aucun résultat')),
                     ),
                     HWBoolConditional(
                       data: HWBool('favorite1Enabled', defaultValue: false),
@@ -885,7 +885,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                         children: [
                           HWText(
-                            HWString.fixed('Musique'),
+                            HWString('widgetMusic', defaultValue: 'Musique'),
                             style: HWRoleTextStyle(
                               role: HWTextStyleRole.callout,
                               fontWeight: HWFontWeight.bold,
@@ -893,7 +893,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           ),
                           HWButton(
                             'smallHomeMusic',
-                            child: HWText(HWString.fixed('Accueil')),
+                            child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
                           ),
                         ],
                       ),
@@ -912,7 +912,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           HWLink(
                             'musicPlay',
                             url: 'strasse-widget://widget/music?source=preferred&action=toggle',
-                            child: HWText(HWString.fixed('Lecture / Pause')),
+                            child: HWText(HWString('widgetPlayPause', defaultValue: 'Lecture')),
                           ),
                           HWLink(
                             'musicNext',
@@ -924,9 +924,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWRow(
                         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                         children: [
-                          HWLink('musicSystem', url: 'strasse-widget://widget/music?source=system', child: HWText(HWString.fixed('Système'))),
-                          HWLink('musicDeezer', url: 'strasse-widget://widget/music?source=deezer', child: HWText(HWString.fixed('Deezer'))),
-                          HWLink('musicLocal', url: 'strasse-widget://widget/music?source=local', child: HWText(HWString.fixed('Local'))),
+                          HWLink('musicSystem', url: 'strasse-widget://widget/music?source=system', child: HWText(HWString('widgetSystem', defaultValue: 'Système'))),
+                          HWLink('musicDeezer', url: 'strasse-widget://widget/music?source=deezer', child: HWText(HWString('widgetDeezer', defaultValue: 'Deezer'))),
+                          HWLink('musicLocal', url: 'strasse-widget://widget/music?source=local', child: HWText(HWString('widgetLocalMusic', defaultValue: 'Musique locale'))),
                         ],
                       ),
                     ],
@@ -941,7 +941,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                           children: [
                             HWText(
-                              HWString.fixed('Nouveau parcours'),
+                              HWString('widgetRoutes', defaultValue: 'Trajets'),
                               style: HWRoleTextStyle(
                                 role: HWTextStyleRole.callout,
                                 fontWeight: HWFontWeight.bold,
@@ -949,16 +949,16 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             ),
                             HWButton(
                               'smallHomeRecord',
-                              child: HWText(HWString.fixed('Accueil')),
+                              child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
                             ),
                           ],
                         ),
                         HWRow(
                           mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                           children: [
-                            HWLink('recordWalk', url: 'strasse-widget://widget/record?activity=walking', child: HWText(HWString.fixed('Marche'))),
-                            HWLink('recordBike', url: 'strasse-widget://widget/record?activity=cycling', child: HWText(HWString.fixed('Vélo'))),
-                            HWLink('recordRun', url: 'strasse-widget://widget/record?activity=running', child: HWText(HWString.fixed('Course'))),
+                            HWLink('recordWalk', url: 'strasse-widget://widget/record?activity=walking', child: HWText(HWString('widgetWalking', defaultValue: 'Marche'))),
+                            HWLink('recordBike', url: 'strasse-widget://widget/record?activity=cycling', child: HWText(HWString('widgetCycling', defaultValue: 'Vélo'))),
+                            HWLink('recordRun', url: 'strasse-widget://widget/record?activity=running', child: HWText(HWString('widgetRunning', defaultValue: 'Démarrer'))),
                           ],
                         ),
                       ],
@@ -995,7 +995,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           ),
                           whenAbsent: HWColoredBox(
                             color: HWColor.fixed(0xFFE8EEF0),
-                            child: HWText(HWString.fixed('Carte en attente de position')),
+                            child: HWText(HWString('widgetMap', defaultValue: 'Carte')),
                           ),
                         ),
                         HWText(
