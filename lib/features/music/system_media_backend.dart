@@ -81,7 +81,7 @@ class SystemMediaBackend implements MusicBackend {
     final artist = raw['artist'] is String ? (raw['artist'] as String).trim() : '';
     final active = raw['playing'] == true || raw['musicActive'] == true;
     final packageName = raw['packageName'] as String?;
-    final track = title.isNotEmpty
+    final track = active && title.isNotEmpty
         ? MusicTrack(
             id: 'system:${packageName ?? 'player'}:$title',
             title: title,
@@ -98,7 +98,7 @@ class SystemMediaBackend implements MusicBackend {
       playing: raw['playing'] == true,
       positionMs: (raw['positionMs'] as num?)?.toInt() ?? 0,
       durationMs: (raw['durationMs'] as num?)?.toInt() ?? 0,
-      deviceName: packageName,
+      deviceName: raw['deviceName'] as String? ?? packageName,
     );
   }
 
