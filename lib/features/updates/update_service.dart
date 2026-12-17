@@ -204,7 +204,7 @@ class UpdateService {
       }
     }
 
-    final normalizedTag = tag.replaceFirst(RegExp(r'^(?:strasse[-_])?[vV]?', caseSensitive: false), '');
+    final normalizedTag = tag.replaceFirst(RegExp(r'^(?:strasse[-_]|v)', caseSensitive: false), '');
     final parsedTag = _parseVersion(normalizedTag);
     return AppRelease(
       version: normalizedTag,
