@@ -220,8 +220,8 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
         ];
         final currentIdIndex = ids.indexOf(nearest.id);
         if (ids.isNotEmpty && currentIdIndex >= 0) {
-          final start = currentIdIndex > 10 ? currentIdIndex - 10 : 0;
-          final end = currentIdIndex + 11 < ids.length ? currentIdIndex + 11 : ids.length;
+          final start = currentIdIndex > 5 ? currentIdIndex - 5 : 0;
+          final end = currentIdIndex + 6 < ids.length ? currentIdIndex + 6 : ids.length;
           final windowIds = ids.sublist(start, end);
           final sequenceImages = await _loadMapillaryImageIds(
             windowIds,
@@ -762,7 +762,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                   left: 5,
                   top: constraints.maxHeight / 2 - 20,
                   child: _RoundPhotoControl(
-                    icon: Icons.chevron_left_rounded,
+                    icon: Icons.arrow_back_ios_new_rounded,
                     tooltip: 'Photo précédente',
                     onPressed: () => _navigateSequence(-1),
                   ),
@@ -772,7 +772,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                   right: 5,
                   top: constraints.maxHeight / 2 - 20,
                   child: _RoundPhotoControl(
-                    icon: Icons.chevron_right_rounded,
+                    icon: Icons.arrow_forward_ios_rounded,
                     tooltip: 'Photo suivante',
                     onPressed: () => _navigateSequence(1),
                   ),
@@ -973,7 +973,9 @@ class _RoundPhotoControl extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onPressed,
         color: Colors.white,
-        icon: Icon(icon, size: 30),
+        constraints: const BoxConstraints.tightFor(width: 56, height: 56),
+        padding: EdgeInsets.zero,
+        icon: Icon(icon, size: 26),
       ),
     );
   }
