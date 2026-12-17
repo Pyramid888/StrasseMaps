@@ -299,8 +299,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         data: HWImageData('mapPreview'),
         whenPresent: HWImage(
           HWImageData('mapPreview'),
-          width: 210,
-          height: 92,
+          width: 320,
+          height: 66,
           fit: HWImageFit.cover,
           semanticLabel: 'Carte Strasse autour de votre position',
         ),
@@ -664,20 +664,6 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                       ],
-                    ),
-                    HWDataExists(
-                      data: HWImageData('mapPreview'),
-                      whenPresent: HWImage(
-                        HWImageData('mapPreview'),
-                        width: 320,
-                        height: 66,
-                        fit: HWImageFit.cover,
-                        semanticLabel: 'Carte Strasse autour de votre position',
-                      ),
-                      whenAbsent: HWColoredBox(
-                        color: HWColor.fixed(0xFFE8EEF0),
-                        child: HWText(HWString.fixed('Carte en attente de position')),
-                      ),
                     ),
                     HWRow(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
