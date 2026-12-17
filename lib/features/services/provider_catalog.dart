@@ -230,7 +230,7 @@ class ProviderCatalog {
       adapter: 'strasse-feedback',
       recommended: true,
       license: 'Le message est transmis au serveur Strasse puis au fournisseur d’e-mail configuré par le projet.',
-      docUrl: 'https://github.com/lastapps888/Strasse/tree/main/server/cloudflare',
+      docUrl: 'https://github.com/Pyramid888/StrasseMaps/tree/main/server/cloudflare',
       limits: 'L’envoi est disponible lorsque les secrets e-mail sont configurés sur le Worker. Strasse confirme uniquement l’acceptation par le fournisseur, pas la livraison dans la boîte de réception.',
       features: ['Aucune adresse de projet dans l’application', 'Clé d’envoi côté serveur', 'Confirmation après acceptation'],
     ),
