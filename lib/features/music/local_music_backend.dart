@@ -82,10 +82,16 @@ class LocalMusicBackend implements MusicBackend {
     } else if (Platform.isAndroid) {
       authorized = (await Permission.audio.status).isGranted || (await Permission.storage.status).isGranted;
     }
-    if (authorized) {
-      await refresh();
-    }
+    // Marque immédiatement l'accès comme disponible pour éviter d'afficher le bouton
+    // d'autorisation pendant que la bibliothèque volumineuse est en cours de lecture.
     _connected = authorized || _picked.isNotEmpty;
+    if (authorized) {
+      try {
+        await refresh();
+      } on MusicException {
+        if (_picked.isEmpty) rethrow;
+      }
+    }
     return _connected;
   }
 
