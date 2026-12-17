@@ -100,13 +100,13 @@ class AppConfig {
 
   static const String appName = 'Strasse';
   static const String authCallbackUri = 'com.pyramid.strasse://auth-callback';
-  static const String version = '1.1.1';
+  static const String version = '1.1.3';
   static const String osmAttribution = '© Contributeurs OpenStreetMap';
   static const String osmCopyrightUrl = 'https://www.openstreetmap.org/copyright';
   /// Serveur Strasse hébergé (Cloudflare Worker, voir server/cloudflare). À remplacer par l'adresse de votre déploiement.
   static const String strasseServerUrl = 'https://strasse-server.lastapps888.workers.dev';
-  static const String releasesUrl = 'https://github.com/lastapps888/Strasse/releases';
-  static const String repoUrl = 'https://github.com/lastapps888/Strasse';
+  static const String releasesUrl = 'https://github.com/Pyramid888/StrasseMaps/releases';
+  static const String repoUrl = 'https://github.com/Pyramid888/StrasseMaps';
 
   /// Destinataire des retours d'utilisateurs (adresse publique, aucun secret).
 }
