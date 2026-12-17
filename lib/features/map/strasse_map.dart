@@ -106,7 +106,6 @@ class StrasseMapController {
   void Function(MapEvent event)? onEventTapped;
   void Function(Object tag)? onLineTag;
   VoidCallback? onUserMoved;
-  DateTime _lastProgrammatic = DateTime.fromMillisecondsSinceEpoch(0);
   bool trackUserGestures = false;
 
   bool get isReady => _c != null;
@@ -128,12 +127,10 @@ class StrasseMapController {
     controller.onCircleTapped.add(_circleTapped);
     controller.onLineTapped.add(_lineTapped);
     controller.onSymbolTapped.add(_symbolTapped);
-    controller.addListener(_cameraChanged);
   }
 
   void detach() {
     _stopGlide();
-    _c?.removeListener(_cameraChanged);
     _c?.onSymbolTapped.remove(_symbolTapped);
     _c = null;
   }
@@ -619,12 +616,12 @@ class StrasseMapController {
     final c = _c;
     if (c == null) return null;
     try {
-      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 72, height: 72);
+      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 120, height: 120);
       final allLayerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
       final layerIds = iconsOnly
           ? allLayerIds.where((id) {
               final normalized = id.toLowerCase();
-              return normalized.contains('badge') || normalized.contains('icon');
+              return normalized.contains('badge') || normalized.contains('icon') || normalized.contains('poi') || normalized.contains('place') || normalized.contains('label');
             }).toList(growable: false)
           : allLayerIds;
       if (layerIds.isEmpty) return null;
@@ -650,7 +647,17 @@ class StrasseMapController {
           if (feature is! Map) continue;
           final layer = feature['layer'];
           final layerId = (layer is Map ? layer['id'] : null)?.toString().toLowerCase() ?? '';
-          if (!layerId.contains('badge') && !layerId.contains('icon')) continue;
+          final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
+          final identifiedLayer = layerId.contains('badge') ||
+              layerId.contains('icon') ||
+              layerId.contains('poi') ||
+              layerId.contains('place') ||
+              layerId.contains('label');
+          final identifiedSource = sourceLayer == 'poi' ||
+              sourceLayer == 'pois' ||
+              sourceLayer == 'sites' ||
+              sourceLayer == 'public_transport';
+          if (!identifiedLayer && !identifiedSource) continue;
         }
         final place = placeFromRenderedFeature(feature, tappedPoint: tappedPoint);
         if (place != null) return place;
@@ -1042,6 +1049,7 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
   );
   Timer? _mapHealthTimer;
   Timer? _styleRetryTimer;
+  final Map<int, Offset> _mapPointerDowns = {};
   int _styleRetryCount = 0;
   int _mapWidgetKey = 0;
   ServiceProvider? _activeTilesProvider;
@@ -1063,6 +1071,21 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
       'User-Agent': ref.read(appConfigProvider).userAgent,
     },
   ));
+
+  void _onMapPointerDown(PointerDownEvent event) {
+    _mapPointerDowns[event.pointer] = event.localPosition;
+  }
+
+  void _onMapPointerMove(PointerMoveEvent event) {
+    final start = _mapPointerDowns[event.pointer];
+    if (start == null || (event.localPosition - start).distance < 10) return;
+    _mapPointerDowns.remove(event.pointer);
+    _controller.onUserMoved?.call();
+  }
+
+  void _onMapPointerFinished(PointerEvent event) {
+    _mapPointerDowns.remove(event.pointer);
+  }
 
   @override
   void initState() {
@@ -1322,7 +1345,12 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
 
     return Stack(
       children: [
-        ml.MapLibreMap(
+        Listener(
+          onPointerDown: _onMapPointerDown,
+          onPointerMove: _onMapPointerMove,
+          onPointerUp: _onMapPointerFinished,
+          onPointerCancel: _onMapPointerFinished,
+          child: ml.MapLibreMap(
           key: ValueKey<int>(_mapWidgetKey),
           styleString: style,
           initialCameraPosition: ml.CameraPosition(target: _ll(target), zoom: zoom),
@@ -1337,7 +1365,6 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
             _mapProviderUnavailable = false;
             _controller.setExternalSatelliteEnabled(false);
             _controller.reapply();
-            _scheduleLoadedStyleCheck();
           },
           onMapClick: (math.Point<double> pt, ml.LatLng ll) async {
             if (widget.onPlaceTap != null) {
@@ -1369,37 +1396,8 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
           zoomGesturesEnabled: widget.interactive,
           tiltGesturesEnabled: widget.interactive && !widget.lockNorth,
           minMaxZoomPreference: const ml.MinMaxZoomPreference(2, 20),
-        ),
-        if (_mapProviderUnavailable && hasTiles)
-          Positioned(
-            left: 16,
-            right: 16,
-            top: MediaQuery.paddingOf(context).top + 72,
-            child: Material(
-              color: cs.errorContainer,
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.wifi_off_rounded, color: cs.onErrorContainer),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Aucun fournisseur cartographique ne répond. Vérifiez la connexion ou choisissez un autre service dans Réglages > Services.',
-                        style: TextStyle(color: cs.onErrorContainer, fontSize: 12),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Réessayer',
-                      onPressed: _resolveMapProvider,
-                      icon: Icon(Icons.refresh_rounded, color: cs.onErrorContainer),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
+        ),
         if (usingFallback)
           Positioned(
             left: 16,
