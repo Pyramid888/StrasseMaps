@@ -58,17 +58,8 @@ void main() {
     }
   });
 
-  test('les six langues supplémentaires chargent bien leur traducteur', () async {
-    const languages = [
-      AppLanguage.vi,
-      AppLanguage.hi,
-      AppLanguage.bn,
-      AppLanguage.ur,
-      AppLanguage.id,
-      AppLanguage.tr,
-    ];
-
-    for (final language in languages) {
+  test('toutes les langues de l’application chargent leur traducteur', () async {
+    for (final language in AppLanguage.values.where((item) => item != AppLanguage.fr)) {
       await Translator.load(language);
       expect(
         Translator.language,
@@ -89,7 +80,6 @@ void main() {
 
     await Translator.load(AppLanguage.fr);
   });
-
   test('l’ourdou est déclaré de droite à gauche', () {
     expect(AppLanguage.ur.rtl, isTrue);
     expect(AppLanguage.ur.locale.languageCode, 'ur');
