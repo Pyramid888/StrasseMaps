@@ -183,19 +183,36 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   ),
                   whenFalse: HWColumn(
                     crossAxisAlignment: HWCrossAxisAlignment.start,
-                    spacing: 4,
+                    spacing: 5,
                     children: [
+                      HWColumn(
+                        crossAxisAlignment: HWCrossAxisAlignment.start,
+                        spacing: 0,
+                        children: [
+                          HWText(
+                            HWString('locationLabel', defaultValue: 'Ma position'),
+                            style: HWRoleTextStyle(
+                              role: HWTextStyleRole.headline,
+                              fontWeight: HWFontWeight.bold,
+                            ),
+                          ),
+                          HWText(
+                            HWString('locationCity', defaultValue: ' '),
+                            style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                          ),
+                        ],
+                      ),
                       HWDataExists(
                         data: HWImageData('mapPreview'),
                         whenPresent: HWImage(
                           HWImageData('mapPreview'),
-                          width: 112,
-                          height: 38,
+                          width: 140,
+                          height: 58,
                           fit: HWImageFit.cover,
                           semanticLabel: 'Carte Strasse autour de votre position',
                         ),
                         whenAbsent: HWColoredBox(
-                          color: HWColor.fixed(0xFFE9EEF0),
+                          color: HWColor.fixed(0xFFE8EEF0),
                           child: HWText(
                             HWString.fixed('Carte en attente de position'),
                             style: HWRoleTextStyle(role: HWTextStyleRole.caption),
@@ -203,32 +220,46 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         ),
                       ),
                       HWText(
-                        HWString('status', defaultValue: 'Prêt à partir'),
-                        style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                      ),
-                      HWText(
                         HWString('nearbySummary', defaultValue: 'Lieux proches'),
                         style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                       ),
                       HWRow(
                         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
-                        spacing: 8,
+                        spacing: 4,
                         children: [
                           HWButton(
                             'smallFavorites',
-                            child: HWText(HWString.fixed('★')),
+                            child: HWColumn(
+                              spacing: 1,
+                              children: [
+                                HWText(HWString.fixed('★')),
+                                HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              ],
+                            ),
                           ),
                           HWButton(
                             'smallRecord',
-                            child: HWText(HWString.fixed('●')),
+                            child: HWColumn(
+                              spacing: 1,
+                              children: [
+                                HWText(HWString.fixed('●')),
+                                HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              ],
+                            ),
                           ),
-                          HWButton(
-                            'smallMusic',
-                            child: HWText(HWString.fixed('♫')),
+                          HWLink(
+                            'smallSearch',
+                            url: 'strasse-widget://widget/search?compact=ios',
+                            child: HWColumn(
+                              spacing: 1,
+                              children: [
+                                HWText(HWString.fixed('⌕')),
+                                HWText(HWString.fixed('Rechercher'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                      HWText(HWString.fixed('Touchez le widget pour rechercher')),
                     ],
                   ),
                 ),
@@ -616,41 +647,108 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 ),
                 whenFalse: HWColumn(
                   crossAxisAlignment: HWCrossAxisAlignment.start,
-                  spacing: 3,
+                  spacing: 5,
                   children: [
-                    HWText(
-                      HWString('status', defaultValue: 'Prêt à partir'),
-                      style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                    ),
-                    HWText(
-                      HWString('nearbySummary', defaultValue: 'Lieux proches'),
-                      style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                    ),
-                    HWColumn(
+                    HWRow(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                      children: [
+                        HWColumn(
+                          crossAxisAlignment: HWCrossAxisAlignment.start,
+                          spacing: 0,
+                          children: [
+                            HWText(
+                              HWString('locationLabel', defaultValue: 'Ma position'),
+                              style: HWRoleTextStyle(
+                                role: HWTextStyleRole.headline,
+                                fontWeight: HWFontWeight.bold,
+                              ),
+                            ),
+                            HWText(
+                              HWString('locationCity', defaultValue: ' '),
+                              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                            ),
+                          ],
+                        ),
+                        HWText(
+                          HWString('status', defaultValue: 'Prêt à partir'),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
+                    ),
+                    HWDataExists(
+                      data: HWImageData('mapPreview'),
+                      whenPresent: HWImage(
+                        HWImageData('mapPreview'),
+                        width: 320,
+                        height: 66,
+                        fit: HWImageFit.cover,
+                        semanticLabel: 'Carte Strasse autour de votre position',
+                      ),
+                      whenAbsent: HWColoredBox(
+                        color: HWColor.fixed(0xFFE8EEF0),
+                        child: HWText(HWString.fixed('Carte en attente de position')),
+                      ),
+                    ),
+                    HWRow(
+                      mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                      spacing: 10,
+                      children: [
+                        HWText(
+                          HWString('nearbySummary', defaultValue: 'Lieux proches'),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                        HWText(
+                          HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                        ),
+                      ],
+                    ),
+                    HWRow(
+                      mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
+                      spacing: 6,
                       children: [
                         HWButton(
                           'favorites',
-                          child: HWText(HWString.fixed('★ Favoris')),
+                          child: HWColumn(
+                            spacing: 1,
+                            children: [
+                              HWText(HWString.fixed('★')),
+                              HWText(HWString.fixed('Favoris'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                            ],
+                          ),
                         ),
                         HWButton(
                           'record',
-                          child: HWText(HWString.fixed('● Parcours')),
+                          child: HWColumn(
+                            spacing: 1,
+                            children: [
+                              HWText(HWString.fixed('●')),
+                              HWText(HWString.fixed('Parcours'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                            ],
+                          ),
                         ),
                         HWLink(
                           'search',
                           url: 'strasse-widget://widget/search',
-                          child: HWText(HWString.fixed('⌕ Recherche')),
+                          child: HWColumn(
+                            spacing: 1,
+                            children: [
+                              HWText(HWString.fixed('⌕')),
+                              HWText(HWString.fixed('Rechercher'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                            ],
+                          ),
                         ),
                         HWButton(
                           'music',
-                          child: HWText(HWString.fixed('♫ Musique')),
+                          child: HWColumn(
+                            spacing: 1,
+                            children: [
+                              HWText(HWString.fixed('♫')),
+                              HWText(HWString.fixed('Musique'), style: HWRoleTextStyle(role: HWTextStyleRole.caption)),
+                            ],
+                          ),
                         ),
                       ],
-                    ),
-                    HWText(
-                      HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
-                      style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                     ),
                   ],
                 ),
@@ -891,49 +989,54 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     ),
                     whenFalse: HWColumn(
                       crossAxisAlignment: HWCrossAxisAlignment.start,
-                      spacing: 4,
+                      spacing: 3,
                       children: [
-                        HWText(
-                          HWString('locationLabel', defaultValue: 'Ma position'),
-                          style: HWRoleTextStyle(
-                            role: HWTextStyleRole.title,
-                            fontWeight: HWFontWeight.bold,
-                          ),
+                        HWColumn(
+                          crossAxisAlignment: HWCrossAxisAlignment.start,
+                          spacing: 0,
+                          children: [
+                            HWText(
+                              HWString('locationLabel', defaultValue: 'Ma position'),
+                              style: HWRoleTextStyle(
+                                role: HWTextStyleRole.title,
+                                fontWeight: HWFontWeight.bold,
+                              ),
+                            ),
+                            HWText(
+                              HWString('locationCity', defaultValue: ' '),
+                              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+                            ),
+                          ],
                         ),
                         HWDataExists(
                           data: HWImageData('mapPreview'),
                           whenPresent: HWImage(
                             HWImageData('mapPreview'),
-                            width: 112,
-                            height: 38,
+                            width: 160,
+                            height: 46,
                             fit: HWImageFit.cover,
                             semanticLabel: 'Carte Strasse autour de votre position',
                           ),
                           whenAbsent: HWColoredBox(
-                            color: HWColor.fixed(0xFFE9EEF0),
+                            color: HWColor.fixed(0xFFE8EEF0),
                             child: HWText(HWString.fixed('Carte en attente de position')),
                           ),
-                        ),
-                        HWText(
-                          HWString('status', defaultValue: 'Prêt à partir'),
-                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                         HWText(
                           HWString('nearbySummary', defaultValue: 'Lieux proches'),
                           style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                         HWRow(
-                          spacing: 8,
+                          spacing: 6,
                           mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                           children: [
-                            HWButton('compactFavorites', child: HWText(HWString.fixed('★'))),
-                            HWButton('compactRecord', child: HWText(HWString.fixed('●'))),
+                            HWButton('compactFavorites', child: HWText(HWString.fixed('★ Favoris'))),
+                            HWButton('compactRecord', child: HWText(HWString.fixed('● Parcours'))),
                             HWLink(
                               'compactSearch',
                               url: 'strasse-widget://widget/search?compact=android',
-                              child: HWText(HWString.fixed('⌕')),
+                              child: HWText(HWString.fixed('⌕ Rechercher')),
                             ),
-                            HWButton('compactMusic', child: HWText(HWString.fixed('♫'))),
                           ],
                         ),
                       ],
