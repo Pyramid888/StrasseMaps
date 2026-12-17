@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart' show MemoryImage;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:strasse/domain/domain.dart';
+import 'package:strasse/core/i18n/translator.dart';
 import 'package:strasse/src/home_widget/strasse_navigation.home_widget.dart';
 
 /// Incrémenté lorsqu'un widget demande d'ouvrir la recherche rapide dans l'onglet Carte.
@@ -57,10 +58,41 @@ abstract final class NavigationWidgetSync {
     return 'search';
   }
 
+  static Future<void> updateLabels() async {
+    try {
+      await StrasseNavigationHomeWidget.saveData(
+        widgetFavorites: tr('Favoris'),
+        widgetMusic: tr('Musique'),
+        widgetRoutes: tr('Trajets'),
+        widgetSearch: tr('Recherche'),
+        widgetStop: tr('Arrêter'),
+        widgetSave: tr('Enregistrer'),
+        widgetHome: tr('Accueil'),
+        widgetSystem: tr('Système'),
+        widgetCustom: tr('Personnalisé'),
+        widgetWalking: tr('Marche'),
+        widgetCycling: tr('Vélo'),
+        widgetRunning: tr('Démarrer'),
+        widgetLocalMusic: tr('Musique locale'),
+        widgetPlaying: tr('Lecture'),
+        widgetDeezer: tr('Deezer'),
+        widgetMap: tr('Carte'),
+        widgetNoResults: tr('Aucun résultat'),
+        widgetPlayPause: tr('Lecture'),
+        widgetPrevious: tr('Précédent'),
+        widgetNext: tr('Suivant'),
+      );
+      await StrasseNavigationHomeWidget.updateWidget();
+    } catch (_) {
+      // Les libellés de widget ne doivent jamais bloquer l'application.
+    }
+  }
+
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
       await StrasseNavigationHomeWidget.registerInteractivity();
+      await updateLabels();
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
       // Un échec du widget ne doit jamais bloquer le démarrage ou le guidage.
