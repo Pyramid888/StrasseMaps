@@ -156,20 +156,24 @@ class MusicController extends StateNotifier<MusicState> {
       unavailable: reason,
       connected: b.connected,
       catalogAvailable: s == MusicSource.deezer && reason == null,
+      busy: true,
     );
-    if (persist && s != MusicSource.system) {
-      await _ref.read(settingsProvider.notifier).update((x) => x.copyWith(musicSource: s.name));
+    try {
+      if (persist && s != MusicSource.system) {
+        await _ref.read(settingsProvider.notifier).update((x) => x.copyWith(musicSource: s.name));
+      }
+      if (reason != null) return;
+      if (b is SpotifyBackend && await b.restore()) state = state.copyWith(connected: true);
+      if (b is AppleMusicBackend && await b.restore()) state = state.copyWith(connected: true);
+      // Relit le statut système existant sans demander à nouveau une permission déjà accordée.
+      if (b is LocalMusicBackend && await b.restore()) state = state.copyWith(connected: true);
+      if (b is SystemMediaBackend && await b.restore()) state = state.copyWith(connected: true);
+      if (connect && !state.connected && s != MusicSource.spotify && s != MusicSource.appleMusic && s != MusicSource.deezer) {
+        await this.connect();
+      }
+    } finally {
+      if (mounted) state = state.copyWith(busy: false);
     }
-    if (reason != null) return;
-    // Spotify : restaure la session mémorisée sans rien demander.
-    if (b is SpotifyBackend && await b.restore()) state = state.copyWith(connected: true);
-    // Apple Music : relit l'autorisation système déjà donnée et le statut d'abonnement, sans nouvel écran.
-    if (b is AppleMusicBackend && await b.restore()) state = state.copyWith(connected: true);
-    // Musique locale : restaure les fichiers importés et relit les permissions déjà accordées,
-    // sans redemander l'accès à chaque ouverture de Strasse.
-    if (b is LocalMusicBackend && await b.restore()) state = state.copyWith(connected: true);
-    if (b is SystemMediaBackend && await b.restore()) state = state.copyWith(connected: true);
-    if (connect && !state.connected && s != MusicSource.spotify && s != MusicSource.appleMusic && s != MusicSource.deezer) await this.connect();
     if (state.connected) _startTimer();
   }
 
@@ -242,7 +246,7 @@ class MusicController extends StateNotifier<MusicState> {
         state = state.copyWith(snapshot: snap, snapshotAt: DateTime.now(), clearError: state.error != null && !state.needsLogin);
         unawaited(NavigationWidgetSync.updateMusic(
           title: snap.track?.title ?? '',
-          source: state.source?.label ?? 'Musique',
+          source: snap.deviceName ?? state.source?.label ?? 'Musique',
           playing: snap.playing,
         ));
       }
