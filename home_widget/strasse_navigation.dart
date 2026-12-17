@@ -31,13 +31,6 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
       crossAxisAlignment: HWCrossAxisAlignment.start,
       spacing: 4,
       children: [
-        HWText(
-          HWString('locationLabel', defaultValue: 'Ma position'),
-          style: HWRoleTextStyle(
-            role: HWTextStyleRole.title,
-            fontWeight: HWFontWeight.bold,
-          ),
-        ),
         HWBoolConditional(
           data: HWBool('navigationActive', defaultValue: false),
           whenTrue: HWColumn(
@@ -273,18 +266,28 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
     crossAxisAlignment: HWCrossAxisAlignment.start,
     spacing: 6,
     children: [
-      HWColumn(
+      HWRow(
         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
         children: [
-          HWText(
-            HWString('locationLabel', defaultValue: 'Ma position'),
-            style: HWRoleTextStyle(
-              role: HWTextStyleRole.title,
-              fontWeight: HWFontWeight.bold,
-            ),
+          HWColumn(
+            crossAxisAlignment: HWCrossAxisAlignment.start,
+            spacing: 0,
+            children: [
+              HWText(
+                HWString('locationLabel', defaultValue: 'Ma position'),
+                style: HWRoleTextStyle(
+                  role: HWTextStyleRole.title,
+                  fontWeight: HWFontWeight.bold,
+                ),
+              ),
+              HWText(
+                HWString('locationCity', defaultValue: ' '),
+                style: HWRoleTextStyle(role: HWTextStyleRole.caption),
+              ),
+            ],
           ),
-          HWText(HWString.fixed(
-            'STRASSE'),
+          HWText(
+            HWString.fixed('STRASSE'),
             style: HWRoleTextStyle(
               role: HWTextStyleRole.caption,
               fontWeight: HWFontWeight.bold,
@@ -652,22 +655,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWRow(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
-                        HWColumn(
-                          crossAxisAlignment: HWCrossAxisAlignment.start,
-                          spacing: 0,
-                          children: [
-                            HWText(
-                              HWString('locationLabel', defaultValue: 'Ma position'),
-                              style: HWRoleTextStyle(
-                                role: HWTextStyleRole.headline,
-                                fontWeight: HWFontWeight.bold,
-                              ),
-                            ),
-                            HWText(
-                              HWString('locationCity', defaultValue: ' '),
-                              style: HWRoleTextStyle(role: HWTextStyleRole.caption),
-                            ),
-                          ],
+                        HWText(
+                          HWString('nearbySummary', defaultValue: 'Lieux proches'),
+                          style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                         ),
                         HWText(
                           HWString('status', defaultValue: 'Prêt à partir'),
