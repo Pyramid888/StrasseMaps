@@ -256,6 +256,7 @@ class _StrasseAppState extends ConsumerState<StrasseApp> {
     _loading = lang;
     Translator.load(lang).then((_) {
       _loading = null;
+      unawaited(NavigationWidgetSync.updateLabels());
       if (mounted) setState(() {});
     });
   }
