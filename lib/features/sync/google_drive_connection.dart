@@ -65,9 +65,10 @@ class GoogleAccountConnection {
     final authentication = account.authentication;
     final idToken = authentication.idToken?.trim() ?? '';
     if (idToken.isEmpty) throw Exception('Google n’a pas fourni de jeton OpenID Connect. Vérifiez le Client ID Web et le Client ID iOS/Android.');
-    final authorization = await account.authorizationClient.authorizeScopes(const ['email', 'profile']);
-    final accessToken = authorization.accessToken.trim();
-    if (accessToken.isEmpty) throw Exception('Google n’a pas fourni de jeton d’accès pour valider la connexion auprès de Supabase.');
+    // Supabase only needs the OIDC ID token. Requesting a second access token here can
+    // produce an at_hash mismatch because GoogleSignIn 7.x obtains it separately.
+    // Drive/Gmail permissions are requested later by their dedicated authorization flows.
+    const accessToken = '';
     await secure.saveGoogleAccount(email: account.email, id: account.id);
     return GoogleAccountConnectionResult(email: account.email, idToken: idToken, accessToken: accessToken);
   }
