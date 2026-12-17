@@ -34,7 +34,7 @@ class MapillaryViewerPage extends ConsumerStatefulWidget {
 class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
   late final Dio _dio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 6),
-    receiveTimeout: const Duration(seconds: 18),
+    receiveTimeout: const Duration(seconds: 10),
     sendTimeout: const Duration(seconds: 6),
     headers: {
       'Accept': 'application/json',
@@ -175,7 +175,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
         'lat': target.lat,
         'lng': target.lon,
         'radius': 50,
-        'limit': 100,
+        'limit': 36,
         'fields': fields,
       },
       options: Options(headers: {'Authorization': 'OAuth $accessToken'}),
@@ -621,8 +621,8 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     final previousPosition = _lastTapPosition;
     if (previousAt != null &&
         previousPosition != null &&
-        now.difference(previousAt) <= const Duration(milliseconds: 320) &&
-        (event.localPosition - previousPosition).distance <= 72) {
+        now.difference(previousAt) <= const Duration(milliseconds: 380) &&
+        (event.localPosition - previousPosition).distance <= 88) {
       _lastTapAt = null;
       _lastTapPosition = null;
       _navigateSequence(event.localPosition.dx < width / 2 ? -1 : 1);
