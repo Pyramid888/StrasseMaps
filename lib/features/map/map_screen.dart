@@ -134,16 +134,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       try {
         final place = await ref.read(geocoderProvider).reverse(point);
         if (!mounted) return;
-        final name = place?.name.trim();
-        final address = place?.address?.split(',').first.trim();
-        final label = name != null && name.isNotEmpty
-            ? name
-            : address != null && address.isNotEmpty
-                ? address
-                : 'Ma position';
-        await NavigationWidgetSync.updateLocationLabel(label);
+        final addressParts = (place?.address ?? '')
+            .split(',')
+            .map((part) => part.trim())
+            .where((part) => part.isNotEmpty)
+            .toList(growable: false);
+        final street = addressParts.isNotEmpty
+            ? addressParts.first
+            : (place?.name.trim() ?? '');
+        final city = addressParts.length > 1 ? addressParts[1].toUpperCase() : '';
+        await NavigationWidgetSync.updateLocationLabel(
+          street.isEmpty ? 'Ma position' : street,
+          city: city,
+        );
       } catch (_) {
-        await NavigationWidgetSync.updateLocationLabel('Ma position');
+        await NavigationWidgetSync.updateLocationLabel('Ma position', city: '');
       } finally {
         _widgetLocationLookupBusy = false;
       }
