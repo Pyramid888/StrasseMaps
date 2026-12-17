@@ -9,18 +9,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lastapps888/Strasse/releases/latest/download/Strasse.apk">
+  <a href="https://github.com/Pyramid888/StrasseMaps/releases/latest/download/Strasse.apk">
     <img src="docs/screenshots/download_apk.png" width="150px" alt="Download APK">
   </a>
-  <a href="https://github.com/lastapps888/Strasse/releases/latest/download/Strasse.ipa">
+  <a href="https://github.com/Pyramid888/StrasseMaps/releases/latest/download/Strasse.ipa">
     <img src="docs/screenshots/Download_ipa.png" width="162px" alt="Download IPA">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/lastapps888/Strasse/issues">Report a bug</a>
+  <a href="https://github.com/Pyramid888/StrasseMaps/issues">Report a bug</a>
   ·
-  <a href="https://github.com/lastapps888/Strasse/issues">Request a feature</a>
+  <a href="https://github.com/Pyramid888/StrasseMaps/issues">Request a feature</a>
 </p>
 
 ---
@@ -132,7 +132,7 @@ For more information, see [Privacy documentation](docs/CONFIDENTIALITE.md).
 
 StrasseMaps has been tested on several Android and iOS devices.
 
-Different devices and operating system versions can still behave differently, and bugs may occur. If you find something that doesn't work as expected, please report it in [GitHub Issues](https://github.com/lastapps888/Strasse/issues).
+Different devices and operating system versions can still behave differently, and bugs may occur. If you find something that doesn't work as expected, please report it in [GitHub Issues](https://github.com/Pyramid888/StrasseMaps/issues).
 
 When reporting a bug, please include:
 
