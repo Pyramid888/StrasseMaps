@@ -61,12 +61,26 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(navigationMiniArgsProvider.notifier).state = null;
+      unawaited(_setAutomaticPiPEnabled(true));
       ref.read(navigationControllerProvider(_args).notifier).start();
     });
   }
 
+  Future<void> _setAutomaticPiPEnabled(bool enabled) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await const MethodChannel('com.pyramid.strasse/pip').invokeMethod<void>(
+        'setNavigationPiPEnabled',
+        {'enabled': enabled},
+      );
+    } catch (_) {
+      // PiP remains optional; navigation itself must continue if the OS declines it.
+    }
+  }
+
   @override
   void dispose() {
+    unawaited(_setAutomaticPiPEnabled(false));
     WidgetsBinding.instance.removeObserver(this);
     _map?.clearFollowCamera();
     super.dispose();
@@ -258,6 +272,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
     final ok = await confirm(context, title: 'Arrêter le guidage ?', message: 'Le trajet en cours sera interrompu.', confirmLabel: 'Arrêter', destructive: true);
     if (!ok || !mounted) return;
     await ref.read(navigationControllerProvider(_args).notifier).stop();
+    await _setAutomaticPiPEnabled(false);
     ref.read(navigationMiniArgsProvider.notifier).state = null;
     if (mounted) Navigator.of(context).pop();
   }
@@ -666,6 +681,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
                     Text(widget.destination.title, textAlign: TextAlign.center),
                     const SizedBox(height: 18),
                     FilledButton(onPressed: () {
+                      unawaited(_setAutomaticPiPEnabled(false));
                       ref.read(navigationMiniArgsProvider.notifier).state = null;
                       Navigator.of(context).pop();
                     }, child: const Text('Terminer')),
