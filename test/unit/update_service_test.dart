@@ -29,7 +29,7 @@ void main() {
       'tag_name': version,
       'prerelease': prerelease,
       'draft': false,
-      'html_url': 'https://github.com/lastapps888/Strasse/releases/tag/$version',
+      'html_url': 'https://github.com/Pyramid888/StrasseMaps/releases/tag/$version',
       'assets': const [],
     })!;
   }
@@ -83,6 +83,20 @@ void main() {
         isNull,
       );
     });
+  });
+
+  test('parse les tags de releases Strasse avec leur préfixe', () {
+    final release = UpdateService.parseRelease({
+      'tag_name': 'Strasse-1.1.2',
+      'draft': false,
+      'prerelease': false,
+      'html_url': 'https://github.com/Pyramid888/StrasseMaps/releases/tag/Strasse-1.1.2',
+      'assets': const [],
+    });
+    expect(release, isNotNull);
+    expect(release!.version, '1.1.2');
+    expect(isNewerVersion(release.version, '1.1.1'), isTrue);
+    expect(isNewerVersion(release.version, '1.1.2'), isFalse);
   });
 
   test('parseRelease conserve les préversions et l’intégrité de l’IPA', () {
