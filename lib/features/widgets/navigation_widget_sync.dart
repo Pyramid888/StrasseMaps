@@ -113,11 +113,11 @@ abstract final class NavigationWidgetSync {
     } catch (_) {}
   }
 
-  static Future<void> updateLocationLabel(String label) async {
+  static Future<void> updateLocationLabel(String label, {String city = ''}) async {
     final value = label.trim();
     if (value.isEmpty) return;
     try {
-      await StrasseNavigationHomeWidget.saveData(locationLabel: value);
+      await StrasseNavigationHomeWidget.saveData(locationLabel: value, locationCity: city);
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {}
   }
