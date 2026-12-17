@@ -195,7 +195,7 @@ import MusicKit
           "album": item?.albumTitle as Any? ?? NSNull(),
           "durationMs": Int((item?.playbackDuration ?? 0) * 1000),
           "positionMs": Int(systemMusicPlayer.currentPlaybackTime * 1000),
-          "packageName": "Apple Music",
+          "packageName": systemMusicPlayer.playbackState == .playing ? "Apple Music" as Any : NSNull(),
         ] as [String: Any])
       case "playPause":
         if systemMusicPlayer.playbackState == .playing {
