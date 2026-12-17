@@ -130,7 +130,7 @@ class UpdateService {
   final Dio _dio;
   static const _channel = MethodChannel('com.pyramid.strasse/update');
 
-  static const releasesUrl = 'https://api.github.com/repos/lastapps888/Strasse/releases?per_page=50';
+  static const releasesUrl = 'https://api.github.com/repos/Pyramid888/StrasseMaps/releases?per_page=50';
 
   /// Les installations bêta reçoivent les préversions suivantes. Une installation stable ne bascule pas automatiquement sur une bêta.
   Future<AppRelease?> latest({String installedVersion = ''}) async {
@@ -204,7 +204,7 @@ class UpdateService {
       }
     }
 
-    final normalizedTag = tag.replaceFirst(RegExp(r'^[vV]'), '');
+    final normalizedTag = tag.replaceFirst(RegExp(r'^(?:strasse[-_])?[vV]?', caseSensitive: false), '');
     final parsedTag = _parseVersion(normalizedTag);
     return AppRelease(
       version: normalizedTag,
