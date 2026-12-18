@@ -5,6 +5,35 @@ import 'package:strasse/features/services/provider_resolver.dart';
 import 'package:strasse/features/settings/settings_model.dart';
 
 void main() {
+  group('Reports backend selection', () {
+    ProviderResolver makeResolver({Map<String, String> selections = const {}}) => ProviderResolver(
+          AppSettings(providerSelections: selections),
+          const AppConfig(
+            env: 'test',
+            apiUrl: '',
+            tilesUrl: '',
+            tilesAttribution: '',
+            glyphsUrl: '',
+            mapFont: 'Noto Sans Regular',
+            valhallaUrl: '',
+            geocoderUrl: '',
+            otpUrl: '',
+          ),
+        );
+
+    test('uses the account backend until a report backend is explicitly chosen', () {
+      final resolver = makeResolver();
+      expect(resolver.selectedReportsProvider().id, 'account-supabase');
+      expect(resolver.selectedReportsProvider().adapter, 'supabase');
+    });
+
+    test('respects an explicit reports provider override', () {
+      final resolver = makeResolver(selections: const {'reports': 'reports-strasse-cloud'});
+      expect(resolver.selectedReportsProvider().id, 'reports-strasse-cloud');
+      expect(resolver.selectedReportsProvider().adapter, 'strasse-cloud');
+    });
+  });
+
   group('Map provider fallback candidates', () {
     ProviderResolver makeResolver({bool autoFallback = true, Map<String, String> selections = const {}}) => ProviderResolver(
           AppSettings(autoFallback: autoFallback, providerSelections: selections),
