@@ -1,5 +1,6 @@
 import Flutter
 import AVFoundation
+import AVKit
 import MediaPlayer
 import UIKit
 import UserNotifications
@@ -13,8 +14,212 @@ private func strasseHasMediaLibraryAccess(_ status: MPMediaLibraryAuthorizationS
 import MusicKit
 #endif
 
+
+@available(iOS 15.0, *)
+@MainActor
+final class StrasseNavigationPictureInPicture: NSObject, AVPictureInPictureControllerDelegate, AVPictureInPictureSampleBufferPlaybackDelegate {
+  private var controller: AVPictureInPictureController?
+  private var displayLayer: AVSampleBufferDisplayLayer?
+  private weak var hostView: UIView?
+  private var isPlaying = true
+  private(set) var isEnabled = false
+
+  func setEnabled(_ enabled: Bool) -> Bool {
+    isEnabled = enabled
+    if enabled {
+      prepareIfNeeded()
+      controller?.canStartPictureInPictureAutomaticallyFromInline = true
+      return controller != nil
+    }
+    if controller?.isPictureInPictureActive == true {
+      controller?.stopPictureInPicture()
+    }
+    return true
+  }
+
+  func updateFrame(_ data: Data) -> Bool {
+    guard isEnabled, let image = UIImage(data: data), let sample = makeSampleBuffer(image: image) else {
+      return false
+    }
+    prepareIfNeeded()
+    guard let layer = displayLayer else { return false }
+    if layer.status == .failed {
+      layer.flush()
+    }
+    layer.enqueue(sample)
+    return true
+  }
+
+  func start() -> Bool {
+    guard AVPictureInPictureController.isPictureInPictureSupported() else { return false }
+    isEnabled = true
+    prepareIfNeeded()
+    guard let controller else { return false }
+    controller.canStartPictureInPictureAutomaticallyFromInline = true
+    if controller.isPictureInPictureActive { return true }
+    guard controller.isPictureInPicturePossible else { return false }
+    controller.startPictureInPicture()
+    return true
+  }
+
+  func startIfPossible() {
+    guard isEnabled, let controller,
+          AVPictureInPictureController.isPictureInPictureSupported(),
+          controller.isPictureInPicturePossible,
+          !controller.isPictureInPictureActive else { return }
+    controller.startPictureInPicture()
+  }
+
+  var isActive: Bool {
+    controller?.isPictureInPictureActive ?? false
+  }
+
+  private func prepareIfNeeded() {
+    guard controller == nil,
+          AVPictureInPictureController.isPictureInPictureSupported(),
+          let view = resolveHostView() else { return }
+
+    let layer = AVSampleBufferDisplayLayer()
+    layer.videoGravity = .resizeAspect
+    layer.isOpaque = false
+    layer.opacity = 0.01
+    layer.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+    view.layer.addSublayer(layer)
+
+    let source = AVPictureInPictureController.ContentSource(
+      sampleBufferDisplayLayer: layer,
+      playbackDelegate: self
+    )
+    let pip = AVPictureInPictureController(contentSource: source)
+    pip.delegate = self
+    pip.requiresLinearPlayback = true
+    pip.canStartPictureInPictureAutomaticallyFromInline = true
+
+    hostView = view
+    displayLayer = layer
+    controller = pip
+  }
+
+  private func resolveHostView() -> UIView? {
+    if let hostView { return hostView }
+    return UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap(\.windows)
+      .first(where: { $0.isKeyWindow })?
+      .rootViewController?
+      .view
+  }
+
+  private func makeSampleBuffer(image: UIImage) -> CMSampleBuffer? {
+    guard let cgImage = image.cgImage else { return nil }
+    var pixelBuffer: CVPixelBuffer?
+    let attributes = [
+      kCVPixelBufferCGImageCompatibilityKey as String: true,
+      kCVPixelBufferCGBitmapContextCompatibilityKey as String: true
+    ] as CFDictionary
+    guard CVPixelBufferCreate(
+      kCFAllocatorDefault,
+      cgImage.width,
+      cgImage.height,
+      kCVPixelFormatType_32BGRA,
+      attributes,
+      &pixelBuffer
+    ) == kCVReturnSuccess, let pixelBuffer else {
+      return nil
+    }
+
+    CVPixelBufferLockBaseAddress(pixelBuffer, [])
+    defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, []) }
+    guard let baseAddress = CVPixelBufferGetBaseAddress(pixelBuffer),
+          let context = CGContext(
+            data: baseAddress,
+            width: cgImage.width,
+            height: cgImage.height,
+            bitsPerComponent: 8,
+            bytesPerRow: CVPixelBufferGetBytesPerRow(pixelBuffer),
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+          ) else {
+      return nil
+    }
+    context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+
+    var formatDescription: CMVideoFormatDescription?
+    guard CMVideoFormatDescriptionCreateForImageBuffer(
+      allocator: kCFAllocatorDefault,
+      imageBuffer: pixelBuffer,
+      formatDescriptionOut: &formatDescription
+    ) == noErr, let formatDescription else {
+      return nil
+    }
+
+    var timing = CMSampleTimingInfo(
+      duration: CMTime(value: 1, timescale: 1),
+      presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()),
+      decodeTimeStamp: .invalid
+    )
+    var sampleBuffer: CMSampleBuffer?
+    guard CMSampleBufferCreateForImageBuffer(
+      allocator: kCFAllocatorDefault,
+      imageBuffer: pixelBuffer,
+      dataReady: true,
+      makeDataReadyCallback: nil,
+      refcon: nil,
+      formatDescription: formatDescription,
+      sampleTiming: &timing,
+      sampleBufferOut: &sampleBuffer
+    ) == noErr else {
+      return nil
+    }
+    return sampleBuffer
+  }
+
+  func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool) {
+    isPlaying = playing
+    pictureInPictureController.invalidatePlaybackState()
+  }
+
+  func pictureInPictureControllerTimeRangeForPlayback(_ pictureInPictureController: AVPictureInPictureController) -> CMTimeRange {
+    CMTimeRange(start: .zero, duration: .positiveInfinity)
+  }
+
+  func pictureInPictureControllerIsPlaybackPaused(_ pictureInPictureController: AVPictureInPictureController) -> Bool {
+    !isPlaying
+  }
+
+  func pictureInPictureController(
+    _ pictureInPictureController: AVPictureInPictureController,
+    didTransitionToRenderSize newRenderSize: CMVideoDimensions
+  ) {}
+
+  func pictureInPictureController(
+    _ pictureInPictureController: AVPictureInPictureController,
+    skipByInterval skipInterval: CMTime,
+    completion completionHandler: @escaping () -> Void
+  ) {
+    completionHandler()
+  }
+
+  func pictureInPictureControllerShouldProhibitBackgroundAudioPlayback(
+    _ pictureInPictureController: AVPictureInPictureController
+  ) -> Bool {
+    false
+  }
+
+  func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+    isPlaying = true
+  }
+
+  func pictureInPictureControllerDidStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+    isPlaying = false
+  }
+}
+
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  @available(iOS 15.0, *)
+  private lazy var navigationPictureInPicture = StrasseNavigationPictureInPicture()
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -32,9 +237,49 @@ import MusicKit
     registerStrasseChannels(messenger: engineBridge.applicationRegistrar.messenger())
   }
 
+  override func applicationWillResignActive(_ application: UIApplication) {
+    if #available(iOS 15.0, *) {
+      navigationPictureInPicture.startIfPossible()
+    }
+    super.applicationWillResignActive(application)
+  }
+
   // MARK: - Canaux natifs
 
   private func registerStrasseChannels(messenger: FlutterBinaryMessenger) {
+    if #available(iOS 15.0, *) {
+      FlutterMethodChannel(name: "com.pyramid.strasse/pip", binaryMessenger: messenger).setMethodCallHandler { [weak self] call, result in
+        guard let self else {
+          result(FlutterError(code: "unavailable", message: "Strasse is unavailable.", details: nil))
+          return
+        }
+        switch call.method {
+        case "setNavigationPiPEnabled":
+          let args = call.arguments as? [String: Any]
+          result(self.navigationPictureInPicture.setEnabled(args?["enabled"] as? Bool == true))
+        case "updateNavigationPiPFrame":
+          guard let frame = call.arguments as? FlutterStandardTypedData else {
+            result(FlutterError(code: "invalid_frame", message: "The navigation PiP frame is invalid.", details: nil))
+            return
+          }
+          result(self.navigationPictureInPicture.updateFrame(frame.data))
+        case "enterNavigationPiP":
+          result(self.navigationPictureInPicture.start())
+        case "isInPictureInPicture":
+          result(self.navigationPictureInPicture.isActive)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    } else {
+      FlutterMethodChannel(name: "com.pyramid.strasse/pip", binaryMessenger: messenger).setMethodCallHandler { call, result in
+        if call.method == "isInPictureInPicture" || call.method == "setNavigationPiPEnabled" {
+          result(false)
+        } else {
+          result(FlutterError(code: "unsupported", message: "Picture in Picture requires iOS 15 or later.", details: nil))
+        }
+      }
+    }
     FlutterMethodChannel(name: "com.pyramid.strasse/icons", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "supported":
