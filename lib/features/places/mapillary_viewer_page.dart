@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:panorama_image/panorama_image.dart';
 import 'package:strasse/core/core.dart';
+import 'package:strasse/core/i18n/translator.dart';
 import 'package:strasse/core/config/app_config.dart';
 import 'package:strasse/data/providers/providers.dart';
 import 'package:strasse/domain/domain.dart';
@@ -33,8 +35,8 @@ class MapillaryViewerPage extends ConsumerStatefulWidget {
 
 class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
   late final Dio _dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 6),
-    receiveTimeout: const Duration(seconds: 10),
+    connectTimeout: const Duration(seconds: 4),
+    receiveTimeout: const Duration(seconds: 7),
     sendTimeout: const Duration(seconds: 6),
     headers: {
       'Accept': 'application/json',
@@ -48,6 +50,9 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     maxFOV: 120,
   );
   String? _panoramaSignature;
+  GeoPoint? _lastLoadedTarget;
+  static final LinkedHashMap<String, _StreetImageSet> _streetSets = LinkedHashMap();
+  static final LinkedHashMap<String, Uint8List> _streetImageBytes = LinkedHashMap();
   CancelToken? _requestToken;
   Timer? _targetDebounce;
   int _generation = 0;
@@ -74,9 +79,9 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     super.didUpdateWidget(oldWidget);
     final oldTarget = oldWidget.targetPoint ?? oldWidget.place.point;
     final newTarget = widget.targetPoint ?? widget.place.point;
-    if (_distanceBetween(oldTarget, newTarget) >= 3) {
+    if (_distanceBetween(oldTarget, newTarget) >= 12) {
       _targetDebounce?.cancel();
-      _targetDebounce = Timer(const Duration(milliseconds: 450), _loadStreetView);
+      _targetDebounce = Timer(const Duration(milliseconds: 220), _loadStreetView);
     }
   }
 
@@ -96,6 +101,21 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     final token = _requestToken = CancelToken();
     final generation = ++_generation;
     final target = _target;
+    _lastLoadedTarget = target;
+    final nearbyCacheKey = _nearbyCacheKey(target);
+    final cachedSet = _streetSets.remove(nearbyCacheKey);
+    if (cachedSet != null && cachedSet.images.isNotEmpty) {
+      _streetSets[nearbyCacheKey] = cachedSet;
+      setState(() {
+        _images = cachedSet.images;
+        _imageIndex = cachedSet.initialIndex.clamp(0, cachedSet.images.length - 1);
+        _error = null;
+        _loading = false;
+        _imageBytes = null;
+      });
+      await _loadCurrentImage(generation);
+      return;
+    }
     setState(() {
       _loading = true;
       _imageLoading = false;
@@ -140,7 +160,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       setState(() {
         _loading = false;
         _imageLoading = false;
-        _error = 'Aucune image publique exploitable n’a été trouvée dans un rayon de 50 m.';
+        _error = tr('Aucune image publique exploitable n’a été trouvée dans un rayon de 50 m.');
         _images = const [];
         _imageBytes = null;
       });
@@ -158,7 +178,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     if (!loaded && mounted && generation == _generation) {
       setState(() {
         _loading = false;
-        _error = 'La photo Street View n’a pas pu être téléchargée.';
+        _error = tr('La photo Street View n’a pas pu être téléchargée.');
       });
     }
   }
@@ -488,6 +508,65 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     return value?.toString();
   }
 
+  static String _nearbyCacheKey(GeoPoint point) =>
+      '${(point.lat / 0.00045).floor()}:${(point.lon / 0.00065).floor()}';
+
+  static void _rememberStreetSet(String key, _StreetImageSet value) {
+    _streetSets.remove(key);
+    _streetSets[key] = value;
+    while (_streetSets.length > 24) {
+      _streetSets.remove(_streetSets.keys.first);
+    }
+  }
+
+  static void _rememberStreetBytes(String url, Uint8List value) {
+    _streetImageBytes.remove(url);
+    _streetImageBytes[url] = value;
+    while (_streetImageBytes.length > 12) {
+      _streetImageBytes.remove(_streetImageBytes.keys.first);
+    }
+  }
+
+  Map<String, String> _imageHeaders(_StreetImage image) {
+    final headers = <String, String>{};
+    if (image.provider == StreetImageProvider.mapillary) {
+      final accessToken = ref.read(appConfigProvider).mapillaryAccessToken.trim();
+      final imageUri = Uri.tryParse(image.url);
+      final isMapillaryHost = imageUri != null &&
+          (imageUri.host == 'mapillary.com' || imageUri.host.endsWith('.mapillary.com'));
+      if (accessToken.isNotEmpty && isMapillaryHost) {
+        headers['Authorization'] = 'OAuth $accessToken';
+      }
+    }
+    return headers;
+  }
+
+  Future<void> _prefetchAdjacentImages(int generation) async {
+    if (!mounted || generation != _generation || _images.length < 2) return;
+    final indexes = <int>[_imageIndex - 1, _imageIndex + 1]
+        .where((index) => index >= 0 && index < _images.length);
+    for (final index in indexes) {
+      final image = _images[index];
+      if (_streetImageBytes.containsKey(image.url)) continue;
+      try {
+        final response = await _dio.get<List<int>>(
+          image.url,
+          options: Options(
+            responseType: ResponseType.bytes,
+            headers: _imageHeaders(image),
+            followRedirects: true,
+          ),
+          cancelToken: _requestToken,
+        );
+        final data = response.data;
+        if (!mounted || generation != _generation || data == null || data.isEmpty) continue;
+        _rememberStreetBytes(image.url, Uint8List.fromList(data));
+      } catch (_) {
+        // La prélecture est facultative : la photo courante ne doit pas être affectée.
+      }
+    }
+  }
+
   Future<bool> _loadCurrentImage(int generation) async {
     if (!mounted || _images.isEmpty || generation != _generation) return false;
     final token = _requestToken;
@@ -498,21 +577,24 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       _error = null;
     });
     try {
-      final headers = <String, String>{};
-      if (image.provider == StreetImageProvider.mapillary) {
-        final accessToken = ref.read(appConfigProvider).mapillaryAccessToken.trim();
-        final imageUri = Uri.tryParse(image.url);
-        final isMapillaryHost = imageUri != null &&
-            (imageUri.host == 'mapillary.com' || imageUri.host.endsWith('.mapillary.com'));
-        if (accessToken.isNotEmpty && isMapillaryHost) {
-          headers['Authorization'] = 'OAuth $accessToken';
-        }
+      final cached = _streetImageBytes.remove(image.url);
+      if (cached != null) {
+        _streetImageBytes[image.url] = cached;
+        if (!mounted || token.isCancelled || generation != _generation) return false;
+        setState(() {
+          _imageBytes = cached;
+          _imageLoading = false;
+          _loading = false;
+          _error = null;
+        });
+        unawaited(_prefetchAdjacentImages(generation));
+        return true;
       }
       final response = await _dio.get<List<int>>(
         image.url,
         options: Options(
           responseType: ResponseType.bytes,
-          headers: headers,
+          headers: _imageHeaders(image),
           followRedirects: true,
         ),
         cancelToken: token,
@@ -520,19 +602,22 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       final data = response.data;
       if (data == null || data.isEmpty) throw const FormatException('Image vide');
       if (!mounted || token.isCancelled || generation != _generation) return false;
+      final bytes = Uint8List.fromList(data);
+      _rememberStreetBytes(image.url, bytes);
       setState(() {
-        _imageBytes = Uint8List.fromList(data);
+        _imageBytes = bytes;
         _imageLoading = false;
         _loading = false;
         _error = null;
       });
+      unawaited(_prefetchAdjacentImages(generation));
       return true;
     } catch (error) {
       if (!mounted || token.isCancelled || generation != _generation) return false;
       setState(() {
         _imageLoading = false;
         _loading = false;
-        _error = 'Impossible de charger cette photo : $error';
+        _error = tr('Impossible de charger cette photo : $error');
       });
       return false;
     }
@@ -544,7 +629,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     if (next < 0 || next >= _images.length) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          const SnackBar(content: Text('Fin de cette séquence de prises de vue.')),
+          SnackBar(content: Text(tr('Fin de cette séquence de prises de vue.'))),
         );
       }
       return;
@@ -556,7 +641,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     });
     final loaded = await _loadCurrentImage(_generation);
     if (!loaded && mounted) {
-      setState(() => _error = 'La photo suivante de cette séquence est indisponible.');
+      setState(() => _error = tr('La photo suivante de cette séquence est indisponible.'));
     }
   }
 
@@ -621,11 +706,11 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     final previousPosition = _lastTapPosition;
     if (previousAt != null &&
         previousPosition != null &&
-        now.difference(previousAt) <= const Duration(milliseconds: 380) &&
-        (event.localPosition - previousPosition).distance <= 88) {
+        now.difference(previousAt) <= const Duration(milliseconds: 420) &&
+        (event.localPosition - previousPosition).distance <= 112) {
       _lastTapAt = null;
       _lastTapPosition = null;
-      _navigateSequence(event.localPosition.dx < width / 2 ? -1 : 1);
+      _navigateSequence(1);
       return;
     }
     _lastTapAt = now;
@@ -750,7 +835,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                   shape: const CircleBorder(),
                   clipBehavior: Clip.antiAlias,
                   child: IconButton(
-                    tooltip: 'Agrandir la vue immersive',
+                    tooltip: tr('Agrandir la vue immersive'),
                     onPressed: _expand,
                     color: Colors.white,
                     icon: const Icon(Icons.fullscreen_rounded),
@@ -763,7 +848,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                   top: constraints.maxHeight / 2 - 20,
                   child: _RoundPhotoControl(
                     icon: Icons.arrow_back_ios_new_rounded,
-                    tooltip: 'Photo précédente',
+                    tooltip: tr('Photo précédente'),
                     onPressed: () => _navigateSequence(-1),
                   ),
                 ),
@@ -773,7 +858,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                   top: constraints.maxHeight / 2 - 20,
                   child: _RoundPhotoControl(
                     icon: Icons.arrow_forward_ios_rounded,
-                    tooltip: 'Photo suivante',
+                    tooltip: tr('Photo suivante'),
                     onPressed: () => _navigateSequence(1),
                   ),
                 ),
@@ -787,7 +872,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                     shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: IconButton(
-                      tooltip: 'Retour',
+                      tooltip: tr('Retour'),
                       onPressed: () => Navigator.of(context).maybePop(),
                       color: Colors.white,
                       icon: const Icon(Icons.arrow_back_rounded),
@@ -865,7 +950,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
                         FilledButton.icon(
                           onPressed: _loadStreetView,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Réessayer'),
+                          label: Text(tr('Réessayer')),
                         ),
                       ],
                     ),
