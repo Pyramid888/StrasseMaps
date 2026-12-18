@@ -34,6 +34,18 @@ void main() {
       expect(source, contains('case "set":'));
     });
 
+    test('iOS media authorization uses valid SDK status types', () async {
+      final source = await File('platform_assets/native/AppDelegate.swift').readAsString();
+      final runner = await File('ios/Runner/AppDelegate.swift').readAsString();
+
+      for (final swift in [source, runner]) {
+        expect(swift, contains('strasseHasMediaLibraryAccess'));
+        expect(swift, isNot(contains('hasMediaLibraryAccess')));
+        expect(swift, isNot(contains('.limited')));
+        expect(swift, contains('if status == .authorized'));
+      }
+    });
+
     test('the checked-in iOS bundle declares the MusicKit privacy purpose', () async {
       final infoPlist = await File('ios/Runner/Info.plist').readAsString();
 
