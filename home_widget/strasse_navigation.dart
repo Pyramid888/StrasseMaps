@@ -678,8 +678,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWColumn(
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
-                        HWText(HWString.fixed(
-                          'Enregistrer un trajet'),
+                        HWText(HWString('widgetRecordTitle', defaultValue: 'Record a route'),
                           style: HWRoleTextStyle(
                             role: HWTextStyleRole.headline,
                             fontWeight: HWFontWeight.bold,
