@@ -19,9 +19,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
     minHeight: 110,
     minResizeWidth: 110,
     minResizeHeight: 110,
-    maxResizeWidth: 250,
+    maxResizeWidth: 380,
     maxResizeHeight: 110,
-    targetCellWidth: 2,
+    targetCellWidth: 4,
     targetCellHeight: 2,
     resizeMode: HWAndroidResizeMode.horizontal,
     widgetCategory: HWAndroidWidgetCategory.homeScreen,
@@ -813,7 +813,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
   'search',
   url: 'strasse-widget://widget/search',
   child: HWSizedBox(
-    width: 156,
+    width: 150,
     height: 48,
     child: HWDecoratedBox(
       decoration: HWBoxDecoration(
