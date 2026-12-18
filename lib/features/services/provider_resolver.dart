@@ -70,6 +70,15 @@ class ProviderResolver {
     }
   }
 
+  /// Fournisseur des signalements. Tant qu'aucun choix explicite n'est enregistré,
+  /// les signalements partagent automatiquement le backend du compte et sa session.
+  ServiceProvider selectedReportsProvider() {
+    final explicitlySelected = settings.providerSelections.containsKey(ServiceCategory.reports.id);
+    return explicitlySelected
+        ? selected(ServiceCategory.reports)
+        : selected(ServiceCategory.account);
+  }
+
   /// Fournisseur actif d'une catégorie.
   ServiceProvider selected(ServiceCategory c) {
     final id = settings.providerSelections[c.id];
