@@ -3,6 +3,12 @@ import AVFoundation
 import MediaPlayer
 import UIKit
 import UserNotifications
+
+private func strasseHasMediaLibraryAccess(_ status: MPMediaLibraryAuthorizationStatus? = nil) -> Bool {
+  let current = status ?? MPMediaLibrary.authorizationStatus()
+  return current == .authorized
+}
+
 import home_widget
 #if canImport(MusicKit)
 import MusicKit
@@ -30,13 +36,6 @@ import MusicKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerStrasseChannels(messenger: engineBridge.applicationRegistrar.messenger())
-  }
-
-  private func hasMediaLibraryAccess(_ status: MPMediaLibraryAuthorizationStatus? = nil) -> Bool {
-    let current = status ?? MPMediaLibrary.authorizationStatus()
-    if current == .authorized { return true }
-    if #available(iOS 17.0, *), current == .limited { return true }
-    return false
   }
 
   // MARK: - Canaux natifs
@@ -73,10 +72,10 @@ import MusicKit
     FlutterMethodChannel(name: "com.pyramid.strasse/music", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "authorizationStatus":
-        result(hasMediaLibraryAccess())
+        result(strasseHasMediaLibraryAccess())
       case "requestAuthorization":
         MPMediaLibrary.requestAuthorization { status in
-          DispatchQueue.main.async { result(hasMediaLibraryAccess(status)) }
+          DispatchQueue.main.async { result(strasseHasMediaLibraryAccess(status)) }
         }
       case "listTracks":
         DispatchQueue.global(qos: .userInitiated).async {
@@ -185,15 +184,15 @@ import MusicKit
     FlutterMethodChannel(name: "com.pyramid.strasse/system_media", binaryMessenger: messenger).setMethodCallHandler { call, result in
       switch call.method {
       case "permission":
-        result(hasMediaLibraryAccess())
+        result(strasseHasMediaLibraryAccess())
       case "requestPermission":
         MPMediaLibrary.requestAuthorization { status in
-          DispatchQueue.main.async { result(hasMediaLibraryAccess(status)) }
+          DispatchQueue.main.async { result(strasseHasMediaLibraryAccess(status)) }
         }
       case "state":
         let item = systemMusicPlayer.nowPlayingItem
         result([
-          "permission": hasMediaLibraryAccess(),
+          "permission": strasseHasMediaLibraryAccess(),
           "playing": systemMusicPlayer.playbackState == .playing,
           "musicActive": systemMusicPlayer.playbackState == .playing,
           "title": item?.title as Any? ?? NSNull(),
@@ -261,16 +260,16 @@ final class MusicKitBridge {
         switch call.method {
         case "authorize":
           let status = await MusicAuthorization.request()
-          result(hasMediaLibraryAccess(status) ? "authorized" : String(describing: status))
+          result(status == .authorized ? "authorized" : String(describing: status))
         case "status":
           let status = MusicAuthorization.currentStatus
           let canPlay: Bool
-          if hasMediaLibraryAccess(status) {
+          if status == .authorized {
             canPlay = try await MusicSubscription.current.canPlayCatalogContent
           } else {
             canPlay = false
           }
-          result(["authorized": hasMediaLibraryAccess(status), "canPlay": canPlay])
+          result(["authorized": status == .authorized, "canPlay": canPlay])
         case "canPlay":
           let sub = try await MusicSubscription.current
           result(sub.canPlayCatalogContent)
