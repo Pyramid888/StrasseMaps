@@ -641,7 +641,7 @@ class StrasseMapController {
     if (kind is String && kind.trim().isNotEmpty && (
       sourceLayer == 'poi' || sourceLayer == 'pois' || sourceLayer == 'sites' ||
       sourceLayer == 'public_transport' || sourceLayer == 'landuse' || sourceLayer == 'landcover' ||
-      sourceLayer == 'park' || sourceLayer == 'transportation' ||
+      sourceLayer == 'park' ||
       sourceLayer == 'transportation_name' || sourceLayer == 'streets' ||
       layerId.contains('poi') || layerId.contains('place') || layerId.contains('site') ||
       layerId.contains('shop') || layerId.contains('amenity') || layerId.contains('school') ||
@@ -651,8 +651,7 @@ class StrasseMapController {
     }
     const knownLayers = {
       'poi', 'pois', 'sites', 'public_transport', 'place', 'place_labels',
-      'buildings', 'building', 'streets', 'street_labels', 'transportation',
-      'transportation_name', 'park', 'land', 'landcover', 'landuse', 'natural',
+      'buildings', 'building', 'streets', 'street_labels', 'park', 'land', 'landcover', 'landuse', 'natural',
       'water', 'waterway', 'aeroway', 'addresses', 'housenumbers',
     };
     return knownLayers.contains(sourceLayer) ||
