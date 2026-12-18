@@ -50,7 +50,6 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     maxFOV: 120,
   );
   String? _panoramaSignature;
-  GeoPoint? _lastLoadedTarget;
   static final LinkedHashMap<String, _StreetImageSet> _streetSets = LinkedHashMap();
   static final LinkedHashMap<String, Uint8List> _streetImageBytes = LinkedHashMap();
   CancelToken? _requestToken;
@@ -101,14 +100,13 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     final token = _requestToken = CancelToken();
     final generation = ++_generation;
     final target = _target;
-    _lastLoadedTarget = target;
     final nearbyCacheKey = _nearbyCacheKey(target);
     final cachedSet = _streetSets.remove(nearbyCacheKey);
     if (cachedSet != null && cachedSet.images.isNotEmpty) {
       _streetSets[nearbyCacheKey] = cachedSet;
       setState(() {
         _images = cachedSet.images;
-        _imageIndex = cachedSet.initialIndex.clamp(0, cachedSet.images.length - 1);
+        _imageIndex = cachedSet.initialIndex.clamp(0, cachedSet.images.length - 1).toInt();
         _error = null;
         _loading = false;
         _imageBytes = null;
@@ -135,6 +133,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
 
     if (!mounted || token.isCancelled || generation != _generation) return;
     if (imageSet.images.isNotEmpty) {
+      _rememberStreetSet(nearbyCacheKey, imageSet);
       setState(() {
         _images = imageSet.images;
         _imageIndex = imageSet.initialIndex;
@@ -167,6 +166,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       return;
     }
 
+    _rememberStreetSet(nearbyCacheKey, imageSet);
     setState(() {
       _images = imageSet.images;
       _imageIndex = imageSet.initialIndex;
@@ -698,7 +698,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     _pointerDowns[event.pointer] = event.localPosition;
   }
 
-  void _onPointerUp(PointerUpEvent event, double width) {
+  void _onPointerUp(PointerUpEvent event) {
     final start = _pointerDowns.remove(event.pointer);
     if (start == null || (start - event.localPosition).distance > 18) return;
     final now = DateTime.now();
@@ -796,7 +796,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     return LayoutBuilder(
       builder: (context, constraints) => Listener(
         onPointerDown: _onPointerDown,
-        onPointerUp: (event) => _onPointerUp(event, constraints.maxWidth),
+        onPointerUp: _onPointerUp,
         onPointerCancel: (event) => _pointerDowns.remove(event.pointer),
         child: Stack(
           fit: StackFit.expand,
