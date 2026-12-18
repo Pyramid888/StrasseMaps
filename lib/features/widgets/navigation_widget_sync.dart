@@ -87,7 +87,7 @@ abstract final class NavigationWidgetSync {
         widgetActivities: tr('Marche · Vélo · Course'),
         widgetTapStart: tr('Touchez le widget pour démarrer'),
         widgetRecordTitle: tr('Enregistrer un trajet'),
-        widgetNoResults: tr('Aucun autre favori'),
+        widgetNoFavorite: tr('Aucun autre favori'),
         widgetHome: '← ' + tr('Accueil'),
       );
       await StrasseNavigationHomeWidget.updateWidget();
