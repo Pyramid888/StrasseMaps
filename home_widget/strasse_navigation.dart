@@ -836,7 +836,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               style: HWRoleTextStyle(
                 role: HWTextStyleRole.callout,
                 color: HWColor.fixed(0xFF20A85A),
-                fontWeight: HWFontWeight.medium,
+                fontWeight: HWFontWeight.w500,
               ),
             ),
           ],
