@@ -93,20 +93,26 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
 
   void _startPiPFrameUpdates() {
     if (defaultTargetPlatform != TargetPlatform.iOS || _pipFrameTimer != null) return;
-    _pipFrameTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
-      final map = _map;
-      if (!mounted || _pipFrameBusy || map == null || !map.isReady) return;
-      _pipFrameBusy = true;
-      try {
-        final frame = await map.takeWidgetSnapshot(width: 480, height: 270);
-        if (!mounted || frame == null || frame.isEmpty) return;
-        await _pipChannel.invokeMethod<bool>('updateNavigationPiPFrame', frame);
-      } catch (_) {
-        // A missing frame never interrupts turn-by-turn guidance.
-      } finally {
-        _pipFrameBusy = false;
-      }
-    });
+    unawaited(_updatePiPFrame());
+    _pipFrameTimer = Timer.periodic(
+      const Duration(seconds: 2),
+      (_) => unawaited(_updatePiPFrame()),
+    );
+  }
+
+  Future<void> _updatePiPFrame() async {
+    final map = _map;
+    if (!mounted || _pipFrameBusy || map == null || !map.isReady) return;
+    _pipFrameBusy = true;
+    try {
+      final frame = await map.takeWidgetSnapshot(width: 480, height: 270);
+      if (!mounted || frame == null || frame.isEmpty) return;
+      await _pipChannel.invokeMethod<bool>('updateNavigationPiPFrame', frame);
+    } catch (_) {
+      // A missing frame never interrupts turn-by-turn guidance.
+    } finally {
+      _pipFrameBusy = false;
+    }
   }
 
   @override
