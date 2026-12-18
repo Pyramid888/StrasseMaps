@@ -191,7 +191,7 @@ final googleAccountConnectionProvider = Provider<GoogleAccountConnection>((ref) 
 final reportsBackendProvider = Provider<AccountBackend>((ref) {
   final r = ref.watch(providerResolverProvider);
   final secure = ref.watch(secureStoreProvider);
-  final reports = r.selected(ServiceCategory.reports);
+  final reports = r.selectedReportsProvider();
   final account = r.selected(ServiceCategory.account);
   if (reports.adapter == account.adapter) return ref.watch(strasseApiProvider);
   return _buildBackend(r, reports, secure, fallback: account);
