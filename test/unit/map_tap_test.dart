@@ -4,6 +4,37 @@ import 'package:strasse/features/map/strasse_map.dart';
 
 void main() {
   group('MapLibre rendered POI hit testing', () {
+    test('classifies known entities from shop, school and amenity tags for a short tap', () {
+      for (final feature in [
+        {
+          'sourceLayer': 'poi',
+          'properties': {'name': 'Librairie', 'shop': 'books'},
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        },
+        {
+          'sourceLayer': 'poi',
+          'properties': {'amenity': 'school', 'class': 'amenity', 'subclass': 'school'},
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        },
+        {
+          'layer': {'id': 'strasse-hospital-symbol'},
+          'properties': {'class': 'healthcare', 'subclass': 'hospital'},
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        },
+      ]) {
+        expect(StrasseMapController.isIdentifiedMapFeature(feature), isTrue);
+      }
+    });
+
+    test('does not classify a generic unlabelled road tile as an identified POI', () {
+      final feature = {
+        'sourceLayer': 'transportation',
+        'properties': {'class': 'minor'},
+        'geometry': {'type': 'LineString', 'coordinates': []},
+      };
+      expect(StrasseMapController.isIdentifiedMapFeature(feature), isFalse);
+    });
+
     test('opens a named point from a provider POI source layer', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'id': 123,
