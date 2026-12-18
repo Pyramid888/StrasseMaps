@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dynamic_color/dynamic_color.dart';
@@ -41,6 +42,8 @@ class NavigationPage extends ConsumerStatefulWidget {
 class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBindingObserver {
   late final NavArgs _args = widget.args ?? NavArgs(route: widget.route, destination: widget.destination, via: widget.via, prefs: widget.prefs, originName: widget.originName);
   StrasseMapController? _map;
+  Timer? _pipFrameTimer;
+  bool _pipFrameBusy = false;
   bool _free = false; // l'utilisateur a déplacé la carte : on ne la recentre plus automatiquement
   bool _musicExpanded = false;
   Uint8List? _customVehiclePng;
@@ -67,20 +70,49 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
     });
   }
 
+  static const MethodChannel _pipChannel = MethodChannel('com.pyramid.strasse/pip');
+
   Future<void> _setAutomaticPiPEnabled(bool enabled) async {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) return;
     try {
-      await const MethodChannel('com.pyramid.strasse/pip').invokeMethod<void>(
+      await _pipChannel.invokeMethod<bool>(
         'setNavigationPiPEnabled',
         {'enabled': enabled},
       );
+      if (!enabled) {
+        _pipFrameTimer?.cancel();
+        _pipFrameTimer = null;
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        _startPiPFrameUpdates();
+      }
     } catch (_) {
       // PiP remains optional; navigation itself must continue if the OS declines it.
     }
   }
 
+  void _startPiPFrameUpdates() {
+    if (defaultTargetPlatform != TargetPlatform.iOS || _pipFrameTimer != null) return;
+    _pipFrameTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
+      final map = _map;
+      if (!mounted || _pipFrameBusy || map == null || !map.isReady) return;
+      _pipFrameBusy = true;
+      try {
+        final frame = await map.takeWidgetSnapshot(width: 480, height: 270);
+        if (!mounted || frame == null || frame.isEmpty) return;
+        await _pipChannel.invokeMethod<bool>('updateNavigationPiPFrame', frame);
+      } catch (_) {
+        // A missing frame never interrupts turn-by-turn guidance.
+      } finally {
+        _pipFrameBusy = false;
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _pipFrameTimer?.cancel();
+    _pipFrameTimer = null;
     unawaited(_setAutomaticPiPEnabled(false));
     WidgetsBinding.instance.removeObserver(this);
     _map?.clearFollowCamera();
@@ -100,6 +132,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
 
   void _onReady(StrasseMapController c) {
     _map = c;
+    _startPiPFrameUpdates();
     c.trackUserGestures = true;
     c.onUserMoved = () {
       if (!_free && mounted) {
@@ -279,10 +312,10 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
   }
 
   Future<void> _minimizeNavigation() async {
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS) {
       try {
-        final entered = await const MethodChannel('com.pyramid.strasse/pip')
-            .invokeMethod<bool>('enterNavigationPiP');
+        final entered = await _pipChannel.invokeMethod<bool>('enterNavigationPiP');
         if (entered == true) return;
       } catch (_) {}
     }
