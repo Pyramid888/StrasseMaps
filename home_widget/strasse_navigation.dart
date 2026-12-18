@@ -232,8 +232,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
             HWButton(
   'smallFavorites',
   child: HWSizedBox(
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     child: HWDecoratedBox(
       decoration: HWBoxDecoration(
         color: HWColor.fixed(0xF9FFFFFF),
@@ -812,7 +812,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
   'search',
   url: 'strasse-widget://widget/search',
   child: HWSizedBox(
-    width: 150,
+    width: 132,
     height: 48,
     child: HWDecoratedBox(
       decoration: HWBoxDecoration(
