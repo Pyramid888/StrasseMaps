@@ -117,7 +117,6 @@ abstract final class NavigationWidgetSync {
   }) async {
     try {
       await StrasseNavigationHomeWidget.saveData(
-        status: status,
         destination: destination,
         eta: eta,
         nextTurn: nextTurn,
@@ -139,7 +138,6 @@ abstract final class NavigationWidgetSync {
     try {
       await StrasseNavigationHomeWidget.saveData(
         navigationActive: false,
-        status: 'Prêt à partir',
         destination: 'Où souhaitez-vous aller ?',
         nextTurn: 'Aucun guidage actif',
         distanceToTurn: '—',
