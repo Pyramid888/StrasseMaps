@@ -208,7 +208,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
               spacing: 0,
               children: [
                 HWText(
-                  HWString('locationLabel', defaultValue: 'My location'),
+                  HWString('locationLabel', defaultValue: 'Ma position'),
                   style: HWRoleTextStyle(role: HWTextStyleRole.callout, fontWeight: HWFontWeight.bold),
                 ),
                 HWText(
@@ -331,7 +331,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 ),
               ),
               HWText(
-                HWString('locationCity', defaultValue: ' '),
+                HWString('locationCity', defaultValue: ''),
                 style: HWRoleTextStyle(role: HWTextStyleRole.caption),
               ),
             ],
@@ -475,7 +475,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     ),
                     HWButton(
                       'homeFavorites',
-                      child: HWText(HWString('widgetHome', defaultValue: '← Home')),
+                      child: HWText(HWString('widgetHome', defaultValue: '← Accueil')),
                     ),
                   ],
                 ),
@@ -631,7 +631,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           fontWeight: HWFontWeight.bold,
                         ),
                       ),
-                      HWButton('homeMusic', child: HWText(HWString('widgetHome', defaultValue: '← Home'))),
+                      HWButton('homeMusic', child: HWText(HWString('widgetHome', defaultValue: '← Accueil'))),
                     ],
                   ),
                   HWText(
@@ -684,7 +684,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             fontWeight: HWFontWeight.bold,
                           ),
                         ),
-                        HWButton('homeRecord', child: HWText(HWString('widgetHome', defaultValue: '← Home'))),
+                        HWButton('homeRecord', child: HWText(HWString('widgetHome', defaultValue: '← Accueil'))),
                       ],
                     ),
                     HWColumn(
@@ -726,7 +726,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
           child: HWPadding(
             padding: const HWEdgeInsets.symmetric(horizontal: 9, vertical: 5),
             child: HWText(
-              HWString('locationLabel', defaultValue: 'My location'),
+              HWString('locationLabel', defaultValue: 'Ma position'),
               style: HWRoleTextStyle(role: HWTextStyleRole.callout, fontWeight: HWFontWeight.bold),
             ),
           ),
@@ -977,7 +977,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         ),
                         HWButton(
                           'smallHomeFavorites',
-                          child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
+                          child: HWText(HWString('widgetHome', defaultValue: '← Accueil')),
                         ),
                       ],
                     ),
@@ -1039,7 +1039,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           ),
                           HWButton(
                             'smallHomeMusic',
-                            child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
+                            child: HWText(HWString('widgetHome', defaultValue: '← Accueil')),
                           ),
                         ],
                       ),
@@ -1095,7 +1095,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             ),
                             HWButton(
                               'smallHomeRecord',
-                              child: HWText(HWString('widgetHome', defaultValue: 'Accueil')),
+                              child: HWText(HWString('widgetHome', defaultValue: '← Accueil')),
                             ),
                           ],
                         ),
@@ -1125,7 +1125,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                               ),
                             ),
                             HWText(
-                              HWString('locationCity', defaultValue: ' '),
+                              HWString('locationCity', defaultValue: ''),
                               style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                             ),
                           ],
@@ -1152,8 +1152,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           spacing: 6,
                           mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                           children: [
-                            HWButton('compactFavorites', child: HWText(HWString('widgetFavorites', defaultValue: 'Favorites'))),
-                            HWButton('compactRecord', child: HWText(HWString('widgetRoutes', defaultValue: 'Trips'))),
+                            HWButton('compactFavorites', child: HWText(HWString('widgetFavorites', defaultValue: 'Favoris'))),
+                            HWButton('compactRecord', child: HWText(HWString('widgetRoutes', defaultValue: 'Trajets'))),
                             HWLink(
                               'compactSearch',
                               url: 'strasse-widget://widget/search?compact=android',
