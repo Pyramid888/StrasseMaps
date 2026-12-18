@@ -64,7 +64,7 @@ abstract final class NavigationWidgetSync {
         widgetFavorites: tr('Favoris'),
         widgetMusic: tr('Musique'),
         widgetRoutes: tr('Trajets'),
-        widgetSearch: tr('Recherche'),
+        widgetSearch: tr('Rechercher'),
         widgetStop: tr('Arrêter'),
         widgetSave: tr('Enregistrer'),
         widgetHome: tr('Accueil'),
@@ -81,6 +81,15 @@ abstract final class NavigationWidgetSync {
         widgetPlayPause: tr('Lecture'),
         widgetPrevious: tr('Précédent'),
         widgetNext: tr('Suivant'),
+        widgetTapGuidance: tr('Touchez le widget pour afficher le guidage'),
+        widgetTapManageRoute: tr('Touchez le widget pour gérer le parcours'),
+        widgetTapChooseFavorite: tr('Touchez le widget pour choisir un favori'),
+        widgetTapOpenPlayer: tr('Touchez le widget pour ouvrir le lecteur'),
+        widgetActivities: tr('Marche · Vélo · Course'),
+        widgetTapStart: tr('Touchez le widget pour démarrer'),
+        widgetRecordTitle: tr('Enregistrer un trajet'),
+        widgetNoResults: tr('Aucun autre favori'),
+        widgetHome: '← ' + tr('Accueil'),
       );
       await StrasseNavigationHomeWidget.updateWidget();
     } catch (_) {
