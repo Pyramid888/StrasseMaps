@@ -53,7 +53,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 HWString('distanceToTurn', defaultValue: '—'),
                 style: HWRoleTextStyle(role: HWTextStyleRole.caption),
               ),
-              HWText(HWString.fixed('Touchez le widget pour afficher le guidage')),
+              HWText(HWString('widgetTapGuidance', defaultValue: 'Tap the widget to open guidance')),
             ],
           ),
           whenFalse: HWBoolConditional(
@@ -76,7 +76,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     HWText(HWString('recordingDuration', defaultValue: '00:00')),
                   ],
                 ),
-                HWText(HWString.fixed('Touchez le widget pour gérer le parcours')),
+                HWText(HWString('widgetTapManageRoute', defaultValue: 'Tap the widget to manage the recording')),
               ],
             ),
             whenFalse: HWBoolConditional(
@@ -115,9 +115,9 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.callout),
                     ),
-                    whenFalse: HWText(HWString.fixed('Aucun autre favori')),
+                    whenFalse: HWText(HWString('widgetNoResults', defaultValue: 'No other favorites')),
                   ),
-                  HWText(HWString.fixed('Touchez le widget pour choisir un favori')),
+                  HWText(HWString('widgetTapChooseFavorite', defaultValue: 'Tap the widget to choose a favorite')),
                 ],
               ),
               whenFalse: HWBoolConditional(
@@ -146,7 +146,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('musicTrack', defaultValue: 'Aucune lecture en cours'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.body),
                     ),
-                    HWText(HWString.fixed('Touchez le widget pour ouvrir le lecteur')),
+                    HWText(HWString('widgetTapOpenPlayer', defaultValue: 'Tap the widget to open the player')),
                   ],
                 ),
                 whenFalse: HWBoolConditional(
@@ -171,8 +171,8 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           ),
                         ],
                       ),
-                      HWText(HWString.fixed('Marche · Vélo · Course')),
-                      HWText(HWString.fixed('Touchez le widget pour démarrer')),
+                      HWText(HWString('widgetActivities', defaultValue: 'Walk · Cycle · Run')),
+                      HWText(HWString('widgetTapStart', defaultValue: 'Tap the widget to start')),
                     ],
                   ),
                   whenFalse: HWStack(
@@ -475,7 +475,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                     ),
                     HWButton(
                       'homeFavorites',
-                      child: HWText(HWString.fixed('← Accueil')),
+                      child: HWText(HWString('widgetHome', defaultValue: '← Home')),
                     ),
                   ],
                 ),
@@ -631,7 +631,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           fontWeight: HWFontWeight.bold,
                         ),
                       ),
-                      HWButton('homeMusic', child: HWText(HWString.fixed('← Accueil'))),
+                      HWButton('homeMusic', child: HWText(HWString('widgetHome', defaultValue: '← Home'))),
                     ],
                   ),
                   HWText(
@@ -685,7 +685,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                             fontWeight: HWFontWeight.bold,
                           ),
                         ),
-                        HWButton('homeRecord', child: HWText(HWString.fixed('← Accueil'))),
+                        HWButton('homeRecord', child: HWText(HWString('widgetHome', defaultValue: '← Home'))),
                       ],
                     ),
                     HWColumn(
@@ -1153,12 +1153,12 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                           spacing: 6,
                           mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                           children: [
-                            HWButton('compactFavorites', child: HWText(HWString.fixed('★ Favoris'))),
-                            HWButton('compactRecord', child: HWText(HWString.fixed('● Parcours'))),
+                            HWButton('compactFavorites', child: HWText(HWString('widgetFavorites', defaultValue: 'Favorites'))),
+                            HWButton('compactRecord', child: HWText(HWString('widgetRoutes', defaultValue: 'Trips'))),
                             HWLink(
                               'compactSearch',
                               url: 'strasse-widget://widget/search?compact=android',
-                              child: HWText(HWString.fixed('⌕ Rechercher')),
+                              child: HWText(HWString('widgetSearch', defaultValue: 'Search')),
                             ),
                           ],
                         ),
