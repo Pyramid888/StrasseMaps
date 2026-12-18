@@ -156,7 +156,7 @@ void showMessage(BuildContext context, String text, {SnackBarAction? action}) {
   if (m == null) return;
   m
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text), action: action));
+    ..showSnackBar(SnackBar(content: Text(tr(text)), action: action));
 }
 
 /// Confirmation avant une action destructrice.
