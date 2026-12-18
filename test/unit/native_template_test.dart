@@ -46,6 +46,21 @@ void main() {
       }
     });
 
+    test('iOS navigation PiP uses AVKit sample buffers and starts on app background', () async {
+      final source = await File('platform_assets/native/AppDelegate.swift').readAsString();
+      final runner = await File('ios/Runner/AppDelegate.swift').readAsString();
+
+      for (final swift in [source, runner]) {
+        expect(swift, contains('import AVKit'));
+        expect(swift, contains('AVPictureInPictureController.ContentSource'));
+        expect(swift, contains('sampleBufferDisplayLayer: layer'));
+        expect(swift, contains('canStartPictureInPictureAutomaticallyFromInline = true'));
+        expect(swift, contains('updateNavigationPiPFrame'));
+        expect(swift, contains('case "enterNavigationPiP":'));
+        expect(swift, contains('startIfPossible()'));
+      }
+    });
+
     test('the checked-in iOS bundle declares the MusicKit privacy purpose', () async {
       final infoPlist = await File('ios/Runner/Info.plist').readAsString();
 
