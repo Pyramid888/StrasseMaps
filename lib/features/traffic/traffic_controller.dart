@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strasse/core/core.dart';
+import 'package:strasse/core/i18n/translator.dart';
 import 'package:strasse/data/providers/account_backend.dart';
 import 'package:strasse/domain/domain.dart';
 
@@ -57,7 +58,7 @@ class TrafficController extends StateNotifier<TrafficState> {
       return;
     }
     if (bounds.lonSpan > 2 || bounds.latSpan > 2) {
-      state = state.copyWith(message: 'Zoomez pour afficher les signalements et incidents.', loading: false, configured: true);
+      state = state.copyWith(message: tr('Zoomez pour afficher les signalements et incidents.'), loading: false, configured: true);
       return;
     }
     final now = DateTime.now();
@@ -77,7 +78,7 @@ class TrafficController extends StateNotifier<TrafficState> {
     try {
       reports = await _api.reports(bounds);
     } catch (e) {
-      message = toFailure(e).message;
+      message = tr(toFailure(e).message);
     }
     try {
       final r = await _api.incidents(bounds);
@@ -85,7 +86,7 @@ class TrafficController extends StateNotifier<TrafficState> {
       externalAvailable = r.available;
       provider = r.provider;
     } catch (e) {
-      message ??= toFailure(e).message;
+      message ??= tr(toFailure(e).message);
     }
     state = state.copyWith(
       snapshot: TrafficSnapshot(reports: reports, incidents: incidents, externalAvailable: externalAvailable, provider: provider, fetchedAt: DateTime.now()),
