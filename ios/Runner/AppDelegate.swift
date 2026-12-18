@@ -1,6 +1,8 @@
 import Flutter
 import AVFoundation
 import AVKit
+import CoreMedia
+import CoreVideo
 import MediaPlayer
 import UIKit
 import UserNotifications
