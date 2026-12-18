@@ -115,7 +115,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWString('favorite1Name', defaultValue: 'Lieu enregistré'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.callout),
                     ),
-                    whenFalse: HWText(HWString('widgetNoResults', defaultValue: 'No other favorites')),
+                    whenFalse: HWText(HWString('widgetNoFavorite', defaultValue: 'No other favorites')),
                   ),
                   HWText(HWString('widgetTapChooseFavorite', defaultValue: 'Tap the widget to choose a favorite')),
                 ],
