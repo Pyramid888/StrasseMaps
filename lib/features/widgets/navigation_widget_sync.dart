@@ -67,7 +67,6 @@ abstract final class NavigationWidgetSync {
         widgetSearch: tr('Rechercher'),
         widgetStop: tr('Arrêter'),
         widgetSave: tr('Enregistrer'),
-        widgetHome: tr('Accueil'),
         widgetSystem: tr('Système'),
         widgetCustom: tr('Personnalisé'),
         widgetWalking: tr('Marche'),
