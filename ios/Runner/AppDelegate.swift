@@ -197,7 +197,7 @@ final class StrasseNavigationPictureInPicture: NSObject, AVPictureInPictureContr
   func pictureInPictureController(
     _ pictureInPictureController: AVPictureInPictureController,
     skipByInterval skipInterval: CMTime,
-    completion completionHandler: @escaping () -> Void
+    completion completionHandler: @escaping @Sendable () -> Void
   ) {
     completionHandler()
   }
