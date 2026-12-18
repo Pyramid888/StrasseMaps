@@ -611,55 +611,118 @@ class StrasseMapController {
     );
   }
 
+  /// Retourne vrai pour une entité cartographique identifiée (nom, catégorie OSM ou couche POI connue).
+  /// Les éléments non identifiés restent volontairement réservés au clic long.
+  static bool isIdentifiedMapFeature(Object? feature) {
+    if (feature is! Map) return false;
+    final rawProperties = feature['properties'];
+    if (rawProperties is! Map) return false;
+    final properties = Map<String, dynamic>.from(rawProperties);
+    final rawLayer = feature['layer'];
+    final layerId = (rawLayer is Map ? rawLayer['id'] : null)?.toString().toLowerCase() ?? '';
+    final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
+    const nameKeys = [
+      'name', 'name:fr', 'name_fr', 'name:en', 'name_en', 'official_name',
+      'brand', 'operator', 'ref',
+    ];
+    if (nameKeys.any((key) => properties[key] is String && (properties[key] as String).trim().isNotEmpty)) {
+      return true;
+    }
+    const poiTags = [
+      'amenity', 'shop', 'tourism', 'leisure', 'healthcare', 'office', 'craft',
+      'club', 'sport', 'railway', 'public_transport', 'aeroway', 'natural',
+      'man_made', 'emergency', 'historic', 'building', 'landuse', 'landcover',
+      'waterway', 'barrier', 'military', 'highway', 'route', 'wetland',
+    ];
+    if (poiTags.any((key) => properties[key] != null && properties[key].toString().trim().isNotEmpty)) {
+      return true;
+    }
+    final kind = properties['subclass'] ?? properties['kind'] ?? properties['class'] ?? properties['type'];
+    if (kind is String && kind.trim().isNotEmpty && (
+      sourceLayer == 'poi' || sourceLayer == 'pois' || sourceLayer == 'sites' ||
+      sourceLayer == 'public_transport' || sourceLayer == 'landuse' || sourceLayer == 'landcover' ||
+      sourceLayer == 'park' || sourceLayer == 'transportation' ||
+      sourceLayer == 'transportation_name' || sourceLayer == 'streets' ||
+      layerId.contains('poi') || layerId.contains('place') || layerId.contains('site') ||
+      layerId.contains('shop') || layerId.contains('amenity') || layerId.contains('school') ||
+      layerId.contains('hospital') || layerId.contains('transit')
+    )) {
+      return true;
+    }
+    const knownLayers = {
+      'poi', 'pois', 'sites', 'public_transport', 'place', 'place_labels',
+      'buildings', 'building', 'streets', 'street_labels', 'transportation',
+      'transportation_name', 'park', 'land', 'landcover', 'landuse', 'natural',
+      'water', 'waterway', 'aeroway', 'addresses', 'housenumbers',
+    };
+    return knownLayers.contains(sourceLayer) ||
+        knownLayers.any((name) => layerId.contains(name)) ||
+        layerId.contains('poi-badge') ||
+        layerId.contains('poi-icon');
+  }
+
   /// Lieu déjà repéré dans la zone touchée. Interroge le style chargé plutôt que des identifiants
   /// de couches propriétaires qui n'existent pas chez tous les fournisseurs MapLibre.
   Future<Place?> placeAt(math.Point<double> screen, {GeoPoint? tappedPoint, bool iconsOnly = false}) async {
     final c = _c;
     if (c == null) return null;
     try {
-      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 120, height: 120);
+      // Large tolérance de hit-test : les symboles restent faciles à sélectionner sur petit écran.
+      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 176, height: 176);
       final allLayerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
-      final layerIds = iconsOnly
-          ? allLayerIds.where((id) {
-              final normalized = id.toLowerCase();
-              return normalized.contains('badge') || normalized.contains('icon') || normalized.contains('poi') || normalized.contains('place') || normalized.contains('label');
-            }).toList(growable: false)
-          : allLayerIds;
-      if (layerIds.isEmpty) return null;
-      final found = await c.queryRenderedFeaturesInRect(rect, layerIds, null);
-      final ordered = found.toList();
+      if (allLayerIds.isEmpty) return null;
+
+      final likelyLayerIds = allLayerIds.where((id) {
+        final normalized = id.toLowerCase();
+        return [
+          'badge', 'icon', 'poi', 'place', 'label', 'site', 'transit', 'amenity',
+          'shop', 'store', 'school', 'hospital', 'restaurant', 'building', 'park',
+          'tourism', 'health', 'education', 'leisure', 'public-transport',
+        ].any(normalized.contains);
+      }).toList(growable: false);
+
+      var found = await c.queryRenderedFeaturesInRect(
+        rect,
+        iconsOnly && likelyLayerIds.isNotEmpty ? likelyLayerIds : allLayerIds,
+        null,
+      );
+      if (iconsOnly && found.isEmpty && likelyLayerIds.length != allLayerIds.length) {
+        found = await c.queryRenderedFeaturesInRect(rect, allLayerIds, null);
+      }
+
+      final ordered = found.where((feature) => !iconsOnly || isIdentifiedMapFeature(feature)).toList();
+      int priority(Object? feature) {
+        if (feature is! Map) return 9;
+        final layer = feature['layer'];
+        final id = (layer is Map ? layer['id'] : null)?.toString().toLowerCase() ?? '';
+        final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
+        if (id.contains('poi-badge') || id.contains('poi-dot') || id.contains('poi-icon') ||
+            sourceLayer == 'poi' || sourceLayer == 'pois' || sourceLayer == 'sites') return 0;
+        if (sourceLayer == 'public_transport' || id.contains('transit') || id.contains('transport')) return 1;
+        if (sourceLayer == 'park' || sourceLayer == 'land' || sourceLayer == 'landuse') return 2;
+        if (sourceLayer == 'building' || sourceLayer == 'buildings') return 3;
+        if (sourceLayer.contains('transportation') || sourceLayer.contains('street')) return 4;
+        return 5;
+      }
+
+      double distanceFromTap(Object? feature) {
+        if (feature is! Map || tappedPoint == null) return double.infinity;
+        final geometry = feature['geometry'];
+        if (geometry is! Map || geometry['type'] != 'Point') return double.infinity;
+        final coordinates = geometry['coordinates'];
+        if (coordinates is! List || coordinates.length < 2 ||
+            coordinates[0] is! num || coordinates[1] is! num) return double.infinity;
+        final point = GeoPoint((coordinates[1] as num).toDouble(), (coordinates[0] as num).toDouble());
+        return distanceM(tappedPoint, point);
+      }
+
       ordered.sort((a, b) {
-        int priority(Object? feature) {
-          if (feature is! Map) return 9;
-          final layer = feature['layer'];
-          final id = (layer is Map ? layer['id'] : null)?.toString().toLowerCase() ?? '';
-          final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
-          if (id.contains('poi-badge') || id.contains('poi-dot') || id.contains('poi-label') || sourceLayer == 'poi' || sourceLayer == 'pois') return 0;
-          if (id.contains('site') || id.contains('transit') || sourceLayer == 'sites' || sourceLayer == 'public_transport') return 1;
-          if (sourceLayer == 'park' || sourceLayer == 'land') return 2;
-          if (sourceLayer == 'building' || sourceLayer == 'buildings') return 3;
-          if (sourceLayer.contains('transportation') || sourceLayer.contains('street')) return 4;
-          return 5;
-        }
-        return priority(a).compareTo(priority(b));
+        final byPriority = priority(a).compareTo(priority(b));
+        if (byPriority != 0) return byPriority;
+        return distanceFromTap(a).compareTo(distanceFromTap(b));
       });
+
       for (final feature in ordered) {
-        if (iconsOnly) {
-          if (feature is! Map) continue;
-          final layer = feature['layer'];
-          final layerId = (layer is Map ? layer['id'] : null)?.toString().toLowerCase() ?? '';
-          final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
-          final identifiedLayer = layerId.contains('badge') ||
-              layerId.contains('icon') ||
-              layerId.contains('poi') ||
-              layerId.contains('place') ||
-              layerId.contains('label');
-          final identifiedSource = sourceLayer == 'poi' ||
-              sourceLayer == 'pois' ||
-              sourceLayer == 'sites' ||
-              sourceLayer == 'public_transport';
-          if (!identifiedLayer && !identifiedSource) continue;
-        }
         final place = placeFromRenderedFeature(feature, tappedPoint: tappedPoint);
         if (place != null) return place;
       }
