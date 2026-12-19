@@ -130,7 +130,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                       children: [
                         HWText(
-                          HWString('widgetMusic', defaultValue: 'Musique'),
+                          HWString('widgetMusic', defaultValue: 'Music'),
                           style: HWRoleTextStyle(
                             role: HWTextStyleRole.headline,
                             fontWeight: HWFontWeight.bold,
@@ -957,7 +957,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                       HWLink(
                         'recordStopSave',
                         url: 'strasse-widget://widget/record-stop-save',
-                        child: HWText(HWString('widgetSave', defaultValue: 'Enregistrer')),
+                        child: HWText(HWString('widgetSave', defaultValue: 'Save')),
                       ),
                       HWLink(
                         'recordStopDiscard',
@@ -1040,7 +1040,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                         mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                         children: [
                           HWText(
-                            HWString('widgetMusic', defaultValue: 'Musique'),
+                            HWString('widgetMusic', defaultValue: 'Music'),
                             style: HWRoleTextStyle(
                               role: HWTextStyleRole.callout,
                               fontWeight: HWFontWeight.bold,
