@@ -58,6 +58,8 @@ void main() {
         expect(swift, contains('updateNavigationPiPFrame'));
         expect(swift, contains('case "enterNavigationPiP":'));
         expect(swift, contains('startIfPossible()'));
+        expect(swift, contains('retriesRemaining:'));
+        expect(swift, contains('applicationState != .active'));
       }
     });
 

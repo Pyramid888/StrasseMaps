@@ -193,7 +193,9 @@ final reportsBackendProvider = Provider<AccountBackend>((ref) {
   final secure = ref.watch(secureStoreProvider);
   final reports = r.selectedReportsProvider();
   final account = r.selected(ServiceCategory.account);
-  if (reports.adapter == account.adapter) return ref.watch(strasseApiProvider);
+  if (reports.id == account.id && reports.adapter == account.adapter) {
+    return ref.watch(strasseApiProvider);
+  }
   return _buildBackend(r, reports, secure, fallback: account);
 });
 

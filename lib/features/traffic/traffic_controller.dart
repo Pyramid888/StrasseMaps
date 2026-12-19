@@ -78,7 +78,8 @@ class TrafficController extends StateNotifier<TrafficState> {
     try {
       reports = await _api.reports(bounds);
     } catch (e) {
-      message = tr(toFailure(e).message);
+      final failure = toFailure(e);
+      if (failure.code != 'connection_error') message = tr(failure.message);
     }
     try {
       final r = await _api.incidents(bounds);
@@ -86,7 +87,8 @@ class TrafficController extends StateNotifier<TrafficState> {
       externalAvailable = r.available;
       provider = r.provider;
     } catch (e) {
-      message ??= tr(toFailure(e).message);
+      final failure = toFailure(e);
+      if (failure.code != 'connection_error') message ??= tr(failure.message);
     }
     state = state.copyWith(
       snapshot: TrafficSnapshot(reports: reports, incidents: incidents, externalAvailable: externalAvailable, provider: provider, fetchedAt: DateTime.now()),

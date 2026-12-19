@@ -5,7 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tool" / "i18n" / "source_fr.json"
-REQUIRED_LANGUAGES = ("vi", "hi", "bn", "ur", "id", "tr")
+REQUIRED_LANGUAGES = (
+    "ar", "bn", "de", "en", "es", "hi", "id", "it", "ja",
+    "nl", "pl", "pt", "ru", "tr", "ur", "vi", "zh",
+ )
 
 
 class Beta6TranslationCatalogTests(unittest.TestCase):

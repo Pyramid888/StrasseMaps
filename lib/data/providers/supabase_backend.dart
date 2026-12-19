@@ -378,6 +378,20 @@ class SupabaseBackend implements AccountBackend {
 
   CommunityReport _report(Object? raw) => CommunityReport.fromJson(Map<String, dynamic>.from(raw as Map));
 
+  Future<void> _ensureReportSession(String action) async {
+    if (secure.accessToken?.trim().isNotEmpty == true) return;
+    if (secure.refreshToken?.trim().isNotEmpty == true) {
+      final refreshed = await _refresh();
+      if (refreshed && secure.accessToken?.trim().isNotEmpty == true) return;
+      if (secure.refreshToken?.trim().isNotEmpty == true) throw Failure.offline();
+    }
+    throw Failure(
+      FailureKind.unauthorized,
+      'Connectez-vous pour $action.',
+      code: 'sign_in_required',
+    );
+  }
+
   @override
   Future<List<CommunityReport>> reports(GeoBounds b) => _guard(() async {
         final r = await _dio.post('/rest/v1/rpc/reports_in_bbox', data: {'p_west': b.west, 'p_south': b.south, 'p_east': b.east, 'p_north': b.north});
@@ -386,18 +400,14 @@ class SupabaseBackend implements AccountBackend {
 
   @override
   Future<ReportResult> createReport(ReportType type, GeoPoint p) => _guard(() async {
-        if (secure.accessToken == null) {
-          throw const Failure(FailureKind.unauthorized, 'Connectez-vous pour signaler un événement.', code: 'sign_in_required');
-        }
+        await _ensureReportSession('signaler un événement');
         final r = await _dio.post('/rest/v1/rpc/create_report', data: {'p_type': type.name, 'p_lat': p.lat, 'p_lon': p.lon});
         final d = Map<String, dynamic>.from(r.data as Map);
         return ReportResult(CommunityReport.fromJson(d), merged: d['merged'] == true);
       });
 
   Future<CommunityReport> _vote(String id, bool confirm) => _guard(() async {
-        if (secure.accessToken == null) {
-          throw const Failure(FailureKind.unauthorized, 'Connectez-vous pour confirmer ou contester un signalement.', code: 'sign_in_required');
-        }
+        await _ensureReportSession('confirmer ou contester un signalement');
         final r = await _dio.post('/rest/v1/rpc/vote_report', data: {'p_id': id, 'p_confirm': confirm});
         return _report(r.data);
       });

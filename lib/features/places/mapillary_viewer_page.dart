@@ -543,11 +543,14 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
 
   Future<void> _prefetchAdjacentImages(int generation) async {
     if (!mounted || generation != _generation || _images.length < 2) return;
+    final token = _requestToken;
+    if (token == null || token.isCancelled) return;
     final indexes = <int>[_imageIndex - 1, _imageIndex + 1]
-        .where((index) => index >= 0 && index < _images.length);
-    for (final index in indexes) {
+        .where((index) => index >= 0 && index < _images.length)
+        .toList(growable: false);
+    await Future.wait<void>(indexes.map((index) async {
       final image = _images[index];
-      if (_streetImageBytes.containsKey(image.url)) continue;
+      if (_streetImageBytes.containsKey(image.url)) return;
       try {
         final response = await _dio.get<List<int>>(
           image.url,
@@ -556,15 +559,15 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
             headers: _imageHeaders(image),
             followRedirects: true,
           ),
-          cancelToken: _requestToken,
+          cancelToken: token,
         );
         final data = response.data;
-        if (!mounted || generation != _generation || data == null || data.isEmpty) continue;
+        if (!mounted || token.isCancelled || generation != _generation || data == null || data.isEmpty) return;
         _rememberStreetBytes(image.url, Uint8List.fromList(data));
       } catch (_) {
         // La prélecture est facultative : la photo courante ne doit pas être affectée.
       }
-    }
+    }));
   }
 
   Future<bool> _loadCurrentImage(int generation) async {
@@ -572,6 +575,12 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
     final token = _requestToken;
     if (token == null || token.isCancelled) return false;
     final image = _images[_imageIndex];
+    bool isCurrentImage() =>
+        mounted &&
+        !token.isCancelled &&
+        generation == _generation &&
+        _images.isNotEmpty &&
+        _images[_imageIndex].url == image.url;
     setState(() {
       _imageLoading = true;
       _error = null;
@@ -580,7 +589,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       final cached = _streetImageBytes.remove(image.url);
       if (cached != null) {
         _streetImageBytes[image.url] = cached;
-        if (!mounted || token.isCancelled || generation != _generation) return false;
+        if (!isCurrentImage()) return false;
         setState(() {
           _imageBytes = cached;
           _imageLoading = false;
@@ -601,7 +610,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       );
       final data = response.data;
       if (data == null || data.isEmpty) throw const FormatException('Image vide');
-      if (!mounted || token.isCancelled || generation != _generation) return false;
+      if (!isCurrentImage()) return false;
       final bytes = Uint8List.fromList(data);
       _rememberStreetBytes(image.url, bytes);
       setState(() {
@@ -613,7 +622,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       unawaited(_prefetchAdjacentImages(generation));
       return true;
     } catch (error) {
-      if (!mounted || token.isCancelled || generation != _generation) return false;
+      if (!isCurrentImage()) return false;
       setState(() {
         _imageLoading = false;
         _loading = false;
@@ -624,7 +633,7 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
   }
 
   Future<void> _navigateSequence(int direction) async {
-    if (_images.isEmpty || _imageLoading) return;
+    if (_images.isEmpty) return;
     final next = _imageIndex + direction;
     if (next < 0 || next >= _images.length) {
       if (mounted) {
@@ -634,13 +643,14 @@ class _MapillaryViewerPageState extends ConsumerState<MapillaryViewerPage> {
       }
       return;
     }
+    final targetUrl = _images[next].url;
     setState(() {
       _imageIndex = next;
       _imageBytes = null;
       _error = null;
     });
     final loaded = await _loadCurrentImage(_generation);
-    if (!loaded && mounted) {
+    if (!loaded && mounted && _images.isNotEmpty && _images[_imageIndex].url == targetUrl) {
       setState(() => _error = tr('La photo suivante de cette séquence est indisponible.'));
     }
   }

@@ -35,6 +35,28 @@ void main() {
       expect(StrasseMapController.isIdentifiedMapFeature(feature), isFalse);
     });
 
+    test('recognizes a known POI layer when the provider omits properties', () {
+      final feature = {
+        'sourceLayer': 'poi',
+        'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+      };
+      expect(StrasseMapController.isIdentifiedMapFeature(feature), isTrue);
+      final place = StrasseMapController.placeFromRenderedFeature(feature);
+      expect(place, isNotNull);
+      expect(place!.point.lat, 45.76);
+      expect(place.point.lon, 4.83);
+    });
+
+    test('does not classify a feature with no properties and no known layer', () {
+      expect(
+        StrasseMapController.isIdentifiedMapFeature({
+          'sourceLayer': 'unclassified',
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        }),
+        isFalse,
+      );
+    });
+
     test('opens a named point from a provider POI source layer', () {
       final place = StrasseMapController.placeFromRenderedFeature({
         'id': 123,

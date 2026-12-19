@@ -139,6 +139,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> with WidgetsBin
   void _onReady(StrasseMapController c) {
     _map = c;
     _startPiPFrameUpdates();
+    unawaited(_updatePiPFrame());
     c.trackUserGestures = true;
     c.onUserMoved = () {
       if (!_free && mounted) {

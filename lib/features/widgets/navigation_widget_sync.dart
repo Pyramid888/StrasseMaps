@@ -88,6 +88,8 @@ abstract final class NavigationWidgetSync {
         widgetTapStart: tr('Touchez le widget pour démarrer'),
         widgetRecordTitle: tr('Enregistrer un trajet'),
         widgetNoFavorite: tr('Aucun autre favori'),
+        widgetPendingPosition: tr('En attente de la position…'),
+        widgetDiscard: tr('Arrêter'),
         widgetHome: '← ' + tr('Accueil'),
       );
       await StrasseNavigationHomeWidget.updateWidget();

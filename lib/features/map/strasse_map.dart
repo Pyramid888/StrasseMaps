@@ -490,8 +490,9 @@ class StrasseMapController {
   static Place? placeFromRenderedFeature(Object? feature, {GeoPoint? tappedPoint}) {
     if (feature is! Map) return null;
     final rawProperties = feature['properties'];
-    if (rawProperties is! Map) return null;
-    final properties = Map<String, dynamic>.from(rawProperties);
+    final properties = rawProperties is Map
+        ? Map<String, dynamic>.from(rawProperties)
+        : <String, dynamic>{};
     final rawGeometry = feature['geometry'];
     final geometry = rawGeometry is Map ? rawGeometry : const <String, dynamic>{};
     final rawLayer = feature['layer'];
@@ -616,8 +617,9 @@ class StrasseMapController {
   static bool isIdentifiedMapFeature(Object? feature) {
     if (feature is! Map) return false;
     final rawProperties = feature['properties'];
-    if (rawProperties is! Map) return false;
-    final properties = Map<String, dynamic>.from(rawProperties);
+    final properties = rawProperties is Map
+        ? Map<String, dynamic>.from(rawProperties)
+        : <String, dynamic>{};
     final rawLayer = feature['layer'];
     final layerId = (rawLayer is Map ? rawLayer['id'] : null)?.toString().toLowerCase() ?? '';
     final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
@@ -667,7 +669,7 @@ class StrasseMapController {
     if (c == null) return null;
     try {
       // Large tolérance de hit-test : les symboles restent faciles à sélectionner sur petit écran.
-      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 176, height: 176);
+      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 224, height: 224);
       final allLayerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
       if (allLayerIds.isEmpty) return null;
 
@@ -685,7 +687,9 @@ class StrasseMapController {
         iconsOnly && likelyLayerIds.isNotEmpty ? likelyLayerIds : allLayerIds,
         null,
       );
-      if (iconsOnly && found.isEmpty && likelyLayerIds.length != allLayerIds.length) {
+      if (iconsOnly &&
+          !found.any(isIdentifiedMapFeature) &&
+          likelyLayerIds.length != allLayerIds.length) {
         found = await c.queryRenderedFeaturesInRect(rect, allLayerIds, null);
       }
 
@@ -716,9 +720,12 @@ class StrasseMapController {
       }
 
       ordered.sort((a, b) {
-        final byPriority = priority(a).compareTo(priority(b));
-        if (byPriority != 0) return byPriority;
-        return distanceFromTap(a).compareTo(distanceFromTap(b));
+        final aDistance = distanceFromTap(a);
+        final bDistance = distanceFromTap(b);
+        if (aDistance.isFinite && bDistance.isFinite) {
+          return aDistance.compareTo(bDistance);
+        }
+        return priority(a).compareTo(priority(b));
       });
 
       for (final feature in ordered) {

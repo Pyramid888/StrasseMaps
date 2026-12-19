@@ -178,16 +178,23 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   whenFalse: HWStack(
   fit: HWStackFit.expand,
   children: [
-    HWColoredBox(
-      color: HWColor.fixed(0xFFE5EBED),
+    HWDecoratedBox(
+      decoration: HWBoxDecoration(
+        color: HWColor.fixed(0xFFE5EBED),
+        borderRadius: HWBorderRadius.circular(20),
+        border: HWBoxBorder(thickness: 2.5, color: HWColor.fixed(0xFF15191C)),
+      ),
       child: HWSizedBox.expand(),
     ),
     HWDataExists(
       data: HWImageData('mapPreview'),
-      whenPresent: HWImage(
-        HWImageData('mapPreview'),
-        fit: HWImageFit.cover,
-        semanticLabel: 'Strasse map preview',
+      whenPresent: HWPadding(
+        padding: const HWEdgeInsets.all(3),
+        child: HWImage(
+          HWImageData('mapPreview'),
+          fit: HWImageFit.cover,
+          semanticLabel: 'Strasse map preview',
+        ),
       ),
       whenAbsent: HWSizedBox.shrink(),
     ),
@@ -356,8 +363,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
         ),
         whenAbsent: HWColoredBox(
           color: HWColor.fixed(0xFFE9EEF0),
-          child: HWText(HWString.fixed(
-            'Carte en attente de position'),
+          child: HWText(HWString('widgetPendingPosition', defaultValue: 'Waiting for location'),
             style: HWRoleTextStyle(role: HWTextStyleRole.caption),
           ),
         ),
@@ -437,8 +443,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   HWLink(
                     'recordStopSave',
                     url: 'strasse-widget://widget/record-stop-save',
-                    child: HWText(HWString.fixed(
-                      'Arrêter et enregistrer'),
+                    child: HWText(HWString('widgetSave', defaultValue: 'Save'),
                       style: HWRoleTextStyle(
                         role: HWTextStyleRole.callout,
                         fontWeight: HWFontWeight.bold,
@@ -448,8 +453,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   HWLink(
                     'recordStopDiscard',
                     url: 'strasse-widget://widget/record-stop-discard',
-                    child: HWText(HWString.fixed(
-                      'Abandonner'),
+                    child: HWText(HWString('widgetDiscard', defaultValue: 'Stop'),
                       style: HWRoleTextStyle(role: HWTextStyleRole.caption),
                     ),
                   ),
@@ -466,8 +470,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 HWColumn(
                   mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                   children: [
-                    HWText(HWString.fixed(
-                      'Favoris enregistrés'),
+                    HWText(HWString('widgetFavorites', defaultValue: 'Favorites'),
                       style: HWRoleTextStyle(
                         role: HWTextStyleRole.headline,
                         fontWeight: HWFontWeight.bold,
@@ -624,8 +627,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                   HWColumn(
                     mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                     children: [
-                      HWText(HWString.fixed(
-                        'Musique'),
+                      HWText(HWString('widgetMusic', defaultValue: 'Music'),
                         style: HWRoleTextStyle(
                           role: HWTextStyleRole.headline,
                           fontWeight: HWFontWeight.bold,
@@ -700,16 +702,23 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 whenFalse: HWStack(
   fit: HWStackFit.expand,
   children: [
-    HWColoredBox(
-      color: HWColor.fixed(0xFFE5EBED),
+    HWDecoratedBox(
+      decoration: HWBoxDecoration(
+        color: HWColor.fixed(0xFFE5EBED),
+        borderRadius: HWBorderRadius.circular(20),
+        border: HWBoxBorder(thickness: 2.5, color: HWColor.fixed(0xFF15191C)),
+      ),
       child: HWSizedBox.expand(),
     ),
     HWDataExists(
       data: HWImageData('mapPreview'),
-      whenPresent: HWImage(
-        HWImageData('mapPreview'),
-        fit: HWImageFit.cover,
-        semanticLabel: 'Strasse map preview',
+      whenPresent: HWPadding(
+        padding: const HWEdgeInsets.all(3),
+        child: HWImage(
+          HWImageData('mapPreview'),
+          fit: HWImageFit.cover,
+          semanticLabel: 'Strasse map preview',
+        ),
       ),
       whenAbsent: HWSizedBox.shrink(),
     ),

@@ -64,12 +64,19 @@ final class StrasseNavigationPictureInPicture: NSObject, AVPictureInPictureContr
     return true
   }
 
-  func startIfPossible() {
+  func startIfPossible(retriesRemaining: Int = 4) {
     guard isEnabled, let controller,
           AVPictureInPictureController.isPictureInPictureSupported(),
-          controller.isPictureInPicturePossible,
-          !controller.isPictureInPictureActive else { return }
-    controller.startPictureInPicture()
+          !controller.isPictureInPictureActive,
+          UIApplication.shared.applicationState != .active else { return }
+    if controller.isPictureInPicturePossible {
+      controller.startPictureInPicture()
+      return
+    }
+    guard retriesRemaining > 0 else { return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+      self?.startIfPossible(retriesRemaining: retriesRemaining - 1)
+    }
   }
 
   var isActive: Bool {
