@@ -470,7 +470,7 @@ import 'package:strasse/features/widgets/navigation_widget_interactions.dart';
                 HWColumn(
                   mainAxisAlignment: HWMainAxisAlignment.spaceBetween,
                   children: [
-                    HWText(HWString('widgetFavorites', defaultValue: 'Favorites'),
+                    HWText(HWString('widgetSavedFavorites', defaultValue: 'Saved favorites'),
                       style: HWRoleTextStyle(
                         role: HWTextStyleRole.headline,
                         fontWeight: HWFontWeight.bold,
