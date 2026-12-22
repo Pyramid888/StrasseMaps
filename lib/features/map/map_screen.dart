@@ -378,7 +378,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         _selectedLoading = false;
       });
     }
-    if (fly) await _map?.flyTo(p.point, zoom: 16);
+    if (fly) {
+      final size = MediaQuery.sizeOf(context);
+      await _map?.flyToWithOffset(
+        p.point,
+        zoom: 16,
+        verticalOffset: size.height * (size.width >= 560 ? 0.07 : 0.13),
+      );
+    }
   }
 
   void _clearSelection() {
@@ -531,7 +538,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               if (_selected != null) _clearSelection();
             },
             onLongPress: _longPress,
-            onPlaceTap: (p) => _select(p, fly: false),
+            onPlaceTap: (p) => _select(p),
             onCameraIdle: _idle,
             attributionBottomPadding: sheetOpen ? 12 : navBarSpace - 4,
           ),
@@ -685,11 +692,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             right: isLandscape ? MediaQuery.sizeOf(context).width * 0.45 : 12,
             bottom: 0,
             child: DraggableScrollableSheet(
-              initialChildSize: 0.5,
-              minChildSize: 0.5,
+              initialChildSize: 0.38,
+              minChildSize: 0.34,
               maxChildSize: 0.9,
               snap: true,
-              snapSizes: const [0.5, 0.9],
+              snapSizes: const [0.38, 0.9],
               builder: (sheetContext, scrollController) => Material(
                 color: context.sc.panel,
                 elevation: 10,

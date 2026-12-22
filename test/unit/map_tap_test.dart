@@ -4,6 +4,24 @@ import 'package:strasse/features/map/strasse_map.dart';
 
 void main() {
   group('MapLibre rendered POI hit testing', () {
+    test('short taps are limited to actual icon symbol layers', () {
+      expect(StrasseMapController.isIconLayerDefinition({
+        'id': 'poi-badges',
+        'type': 'symbol',
+        'layout': {'icon-image': ['get', 'badge']},
+      }), isTrue);
+      expect(StrasseMapController.isIconLayerDefinition({
+        'id': 'road-labels',
+        'type': 'symbol',
+        'layout': {'text-field': ['get', 'name']},
+      }), isFalse);
+      expect(StrasseMapController.isIconLayerDefinition({
+        'id': 'building-fill',
+        'type': 'fill',
+        'layout': {'icon-image': 'marker'},
+      }), isFalse);
+    });
+
     test('classifies known entities from shop, school and amenity tags for a short tap', () {
       for (final feature in [
         {

@@ -62,6 +62,11 @@ class PlaceSheet extends ConsumerWidget {
                   ],
                 ),
               ),
+              IconButton(
+                tooltip: tr('Partager'),
+                icon: const Icon(Icons.ios_share_rounded),
+                onPressed: () => ShareService.sharePlace(context, place),
+              ),
               if (onClose != null) IconButton(tooltip: tr('Fermer'), icon: const Icon(Icons.close_rounded), onPressed: onClose),
             ],
           ),
@@ -75,43 +80,38 @@ class PlaceSheet extends ConsumerWidget {
             PlaceInfoBlock(place: place, targetPoint: streetViewPoint ?? place.point),
           ],
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: FilledButton.icon(onPressed: onRoute, icon: const Icon(Icons.directions_rounded), label: const Text('Itinéraire')),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    if (fav != null) {
-                      await actions.deleteFavorite(fav.id);
-                      if (context.mounted) {
-                        showMessage(context, 'Retiré des favoris', action: SnackBarAction(label: 'Annuler', onPressed: () => actions.restoreFavorite(fav.id)));
-                      }
-                    } else {
-                      await actions.addFavorite(place);
-                      await actions.rememberPlace(place);
-                      if (context.mounted) showMessage(context, 'Ajouté aux favoris');
-                    }
-                  },
-                  icon: Icon(fav != null ? Icons.star_rounded : Icons.star_outline_rounded, color: fav != null ? context.sc.warning : null),
-                  label: Text(fav != null ? 'Favori' : 'Enregistrer'),
-                ),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onRoute,
+              icon: const Icon(Icons.directions_rounded),
+              label: const Text('Itinéraire'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                if (fav != null) {
+                  await actions.deleteFavorite(fav.id);
+                  if (context.mounted) {
+                    showMessage(context, 'Retiré des favoris', action: SnackBarAction(label: 'Annuler', onPressed: () => actions.restoreFavorite(fav.id)));
+                  }
+                } else {
+                  await actions.addFavorite(place);
+                  await actions.rememberPlace(place);
+                  if (context.mounted) showMessage(context, 'Ajouté aux favoris');
+                }
+              },
+              icon: Icon(fav != null ? Icons.star_rounded : Icons.star_outline_rounded, color: fav != null ? context.sc.warning : null),
+              label: Text(fav != null ? 'Favori' : 'Enregistrer'),
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
-              ActionChip(
-                avatar: const Icon(Icons.ios_share_rounded, size: 18),
-                label: const Text('Partager'),
-                onPressed: () => ShareService.sharePlace(context, place),
-              ),
               ActionChip(
                 avatar: const Icon(Icons.copy_rounded, size: 18),
                 label: const Text('Copier les coordonnées'),

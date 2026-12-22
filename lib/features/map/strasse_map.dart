@@ -662,38 +662,61 @@ class StrasseMapController {
         layerId.contains('poi-icon');
   }
 
-  /// Lieu déjà repéré dans la zone touchée. Interroge le style chargé plutôt que des identifiants
-  /// de couches propriétaires qui n'existent pas chez tous les fournisseurs MapLibre.
+  /// Vrai uniquement pour une couche MapLibre qui dessine réellement une icône.
+  /// Les simples étiquettes de rue, noms de quartiers et surfaces ne déclenchent donc pas le clic court.
+  static bool isIconLayerDefinition(Object? layer) {
+    if (layer is! Map) return false;
+    if (layer['type'] != 'symbol') return false;
+    final layout = layer['layout'];
+    return layout is Map && layout['icon-image'] != null;
+  }
+
+  /// Lieu déjà repéré dans la zone touchée. En mode clic court, seules les couches avec
+  /// une vraie image d'icône sont interrogées ; les autres entités restent au clic long.
   Future<Place?> placeAt(math.Point<double> screen, {GeoPoint? tappedPoint, bool iconsOnly = false}) async {
     final c = _c;
     if (c == null) return null;
     try {
-      // Large tolérance de hit-test : les symboles restent faciles à sélectionner sur petit écran.
-      final rect = Rect.fromCenter(center: Offset(screen.x, screen.y), width: 224, height: 224);
+      // 80 px donnent une marge confortable autour des badges sans sélectionner une rue ou un lieu voisin.
+      final rect = Rect.fromCenter(
+        center: Offset(screen.x, screen.y),
+        width: iconsOnly ? 80 : 224,
+        height: iconsOnly ? 80 : 224,
+      );
       final allLayerIds = (await c.getLayerIds()).whereType<String>().toList(growable: false);
       if (allLayerIds.isEmpty) return null;
 
-      final likelyLayerIds = allLayerIds.where((id) {
-        final normalized = id.toLowerCase();
-        return [
-          'badge', 'icon', 'poi', 'place', 'label', 'site', 'transit', 'amenity',
-          'shop', 'store', 'school', 'hospital', 'restaurant', 'building', 'park',
-          'tourism', 'health', 'education', 'leisure', 'public-transport',
-        ].any(normalized.contains);
-      }).toList(growable: false);
-
-      var found = await c.queryRenderedFeaturesInRect(
-        rect,
-        iconsOnly && likelyLayerIds.isNotEmpty ? likelyLayerIds : allLayerIds,
-        null,
-      );
-      if (iconsOnly &&
-          !found.any(isIdentifiedMapFeature) &&
-          likelyLayerIds.length != allLayerIds.length) {
-        found = await c.queryRenderedFeaturesInRect(rect, allLayerIds, null);
+      var queryLayerIds = allLayerIds;
+      if (iconsOnly) {
+        final style = await c.getStyle();
+        final iconLayerIds = <String>{};
+        if (style != null && style.isNotEmpty) {
+          try {
+            final decoded = jsonDecode(style);
+            final layers = decoded is Map ? decoded['layers'] : null;
+            if (layers is List) {
+              for (final layer in layers) {
+                if (isIconLayerDefinition(layer) && layer is Map && layer['id'] is String) {
+                  iconLayerIds.add(layer['id'] as String);
+                }
+              }
+            }
+          } on FormatException {
+            // Les styles propriétaires qui ne sont pas exposés en JSON utilisent le repli ci-dessous.
+          }
+        }
+        if (iconLayerIds.isEmpty) {
+          iconLayerIds.addAll(allLayerIds.where((id) {
+            final normalized = id.toLowerCase();
+            return normalized.contains('badge') || normalized.contains('icon');
+          }));
+        }
+        if (iconLayerIds.isEmpty) return null;
+        queryLayerIds = iconLayerIds.toList(growable: false);
       }
 
-      final ordered = found.where((feature) => !iconsOnly || isIdentifiedMapFeature(feature)).toList();
+      final found = await c.queryRenderedFeaturesInRect(rect, queryLayerIds, null);
+      final ordered = found.where((feature) => !iconsOnly || feature is Map).toList();
       int priority(Object? feature) {
         if (feature is! Map) return 9;
         final layer = feature['layer'];
@@ -1008,6 +1031,22 @@ class StrasseMapController {
           tilt: tilt,
         )),
         duration: Duration(milliseconds: ms),
+      );
+    } catch (_) {}
+  }
+
+  /// Place le lieu au-dessus du centre de la carte pour qu'il reste visible
+  /// lorsque la fiche inférieure s'ouvre, comme dans une app de cartographie.
+  Future<void> flyToWithOffset(GeoPoint p, {double? zoom, required double verticalOffset, int ms = 700}) async {
+    final c = _c;
+    if (c == null) return;
+    await flyTo(p, zoom: zoom, ms: ms);
+    if (verticalOffset <= 0) return;
+    _lastProgrammatic = DateTime.now();
+    try {
+      await c.animateCamera(
+        ml.CameraUpdate.scrollBy(0, -verticalOffset),
+        duration: Duration(milliseconds: (ms * 0.35).round()),
       );
     } catch (_) {}
   }
