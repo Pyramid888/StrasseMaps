@@ -357,6 +357,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           point: _streetViewTarget ?? _selected!.point,
           color: Color(ref.read(settingsProvider).markerColor),
           radius: 10,
+          iconImage: 'strasse-selected-pin',
         ),
     ]);
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -48,6 +49,40 @@ class MapPolyline {
 }
 
 ml.LatLng _ll(GeoPoint p) => ml.LatLng(p.lat, p.lon);
+
+Future<Uint8List> _renderSelectionPin(Color color) async {
+  const size = 72.0;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final path = Path()
+    ..moveTo(36, 68)
+    ..cubicTo(30, 58, 8, 43, 8, 29)
+    ..cubicTo(8, 14, 20, 5, 36, 5)
+    ..cubicTo(52, 5, 64, 14, 64, 29)
+    ..cubicTo(64, 43, 42, 58, 36, 68)
+    ..close();
+  canvas.drawPath(
+    path,
+    Paint()
+      ..color = Colors.black.withOpacity(0.18)
+      ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 4),
+  );
+  canvas.drawPath(path, Paint()..color = color);
+  canvas.drawPath(
+    path,
+    Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4,
+  );
+  canvas.drawCircle(const Offset(36, 28), 8, Paint()..color = Colors.white);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(size.toInt(), size.toInt());
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  return bytes!.buffer.asUint8List();
+}
 
 /// Pilote la carte : tout ce qui est dessiné dessus (itinéraires, position, épingles, événements) est mémorisé ici
 /// et redessiné automatiquement après un changement de style (clair/sombre, personnalisation…).
@@ -472,6 +507,11 @@ class StrasseMapController {
       });
 
   Future<void> _registerPoiBadges(ml.MapLibreMapController c) async {
+    try {
+      await c.addImage('strasse-selected-pin', await _renderSelectionPin(const Color(0xFF27B85A)));
+    } catch (_) {
+      // L'image peut déjà être enregistrée dans le style courant.
+    }
     for (final b in [...PoiBadges.all, PoiBadges.other]) {
       try {
         await c.addImage(b.image, await PoiBadges.render(b));
@@ -903,6 +943,21 @@ class StrasseMapController {
       _circleToPin[circle.id] = p;
     }
     for (final p in _pins) {
+      final image = p.iconImage;
+      if (image != null && !_symbolsUnavailable.contains(image)) {
+        try {
+          final symbol = await c.addSymbol(ml.SymbolOptions(
+            geometry: _ll(p.point),
+            iconImage: image,
+            iconSize: 0.9,
+            iconAnchor: 'bottom',
+          ));
+          _symbolToPin[symbol.id] = p;
+          continue;
+        } catch (_) {
+          _symbolsUnavailable.add(image);
+        }
+      }
       final circle = await c.addCircle(ml.CircleOptions(
         geometry: _ll(p.point),
         circleRadius: p.radius,
