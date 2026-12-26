@@ -144,8 +144,9 @@ jobs:
             echo "Android APK build attempt $attempt/$max_attempts"
             if flutter build apk --release; then
               exit 0
+            else
+              status=$?
             fi
-            status=$?
             if (( attempt == max_attempts )); then
               echo "::error::Android APK build failed after $max_attempts attempts."
               exit "$status"
