@@ -100,7 +100,7 @@ class _PlaceCorrectionSheetState extends ConsumerState<PlaceCorrectionSheet> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _chooseEvidence,
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: Text(_evidence?.name ?? 'Ajouter une photo justificative'),
+              label: Text(_evidenceName ?? 'Ajouter une photo justificative'),
             ),
             const SizedBox(height: 12),
             TextField(
