@@ -674,8 +674,12 @@ class StrasseMapController {
       return value != null && value.toString().trim().isNotEmpty;
     });
     if (hasPoiTag) return true;
-    final explicitPoiLayer = sourceLayer == 'poi' || sourceLayer == 'pois' ||
-        sourceLayer == 'sites' || sourceLayer == 'public_transport' ||
+    final isKnownPoiSource = sourceLayer == 'poi' || sourceLayer == 'pois';
+    if (isKnownPoiSource) {
+      final geometry = feature['geometry'];
+      return geometry is Map && geometry['type'] == 'Point';
+    }
+    final explicitPoiLayer = sourceLayer == 'sites' || sourceLayer == 'public_transport' ||
         layerId.contains('poi-icon') || layerId.contains('poi-badge') ||
         layerId.contains('place-icon') || layerId.contains('strasse-custom-place-icons');
     if (!explicitPoiLayer) return false;
