@@ -21,8 +21,11 @@ class PlaceCorrectionService {
     ));
     _dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       final token = secure.accessToken;
-      if (token != null && token.isNotEmpty) {
+      final authCall = options.path.startsWith('/auth/v1/token');
+      if (!authCall && token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
+      } else {
+        options.headers.remove('Authorization');
       }
       handler.next(options);
     }));
@@ -58,6 +61,32 @@ class PlaceCorrectionService {
     }
   }
 
+  Future<void> _ensureSession() async {
+    final refresh = secure.refreshToken;
+    if (refresh == null || refresh.isEmpty) {
+      throw const Failure(FailureKind.unauthorized, 'Connectez-vous pour continuer.', code: 'sign_in_required');
+    }
+    final token = secure.accessToken;
+    if (token != null) {
+      try {
+        final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(token.split('.')[1]))));
+        final expiry = payload is Map ? payload['exp'] : null;
+        if (expiry is num && expiry > DateTime.now().millisecondsSinceEpoch / 1000 + 60) return;
+      } catch (_) {}
+    }
+    final response = await _dio.post(
+      '/auth/v1/token',
+      queryParameters: {'grant_type': 'refresh_token'},
+      data: {'refresh_token': refresh},
+    );
+    final session = response.data as Map;
+    await secure.saveSession(
+      access: session['access_token'] as String,
+      refresh: session['refresh_token'] as String,
+      email: (session['user'] as Map?)?['email'] as String?,
+    );
+  }
+
   Future<void> submit({
     required Place place,
     required GeoPoint proposedPoint,
@@ -65,9 +94,10 @@ class PlaceCorrectionService {
     required String filename,
     required String note,
   }) async {
+    await _ensureSession();
     final uid = _userId();
-    if (uid == null || secure.accessToken?.isEmpty != false) {
-      throw const Failure(FailureKind.unauthorized, 'Connectez-vous pour signaler un emplacement incorrect.', code: 'sign_in_required');
+    if (uid == null) {
+      throw const Failure(FailureKind.unauthorized, 'Session Strasse invalide. Reconnectez-vous.', code: 'invalid_session');
     }
     if (evidence.isEmpty || evidence.length > 10 * 1024 * 1024) {
       throw const Failure(FailureKind.client, 'La photo doit peser moins de 10 Mo.', code: 'invalid_evidence');
@@ -120,6 +150,7 @@ class PlaceCorrectionService {
   }
 
   Future<List<Map<String, dynamic>>> pending() async {
+    await _ensureSession();
     if (!isReviewer) throw const Failure(FailureKind.unauthorized, 'Accès réservé à la modération Strasse.');
     final response = await _dio.post('/rest/v1/rpc/list_pending_place_corrections', data: const {});
     if (response.data is! List) return const [];
@@ -127,6 +158,7 @@ class PlaceCorrectionService {
   }
 
   Future<String> evidenceUrl(String path) async {
+    await _ensureSession();
     if (!isReviewer) throw const Failure(FailureKind.unauthorized, 'Accès réservé à la modération Strasse.');
     final response = await _dio.post(
       '/storage/v1/object/sign/strasse-place-evidence/${Uri.encodeComponent(path).replaceAll('%2F', '/')}',
@@ -138,6 +170,7 @@ class PlaceCorrectionService {
   }
 
   Future<void> review(String id, {required bool approve, String? note}) async {
+    await _ensureSession();
     if (!isReviewer) throw const Failure(FailureKind.unauthorized, 'Accès réservé à la modération Strasse.');
     await _dio.post('/rest/v1/rpc/review_place_correction', data: {
       'p_id': id,
