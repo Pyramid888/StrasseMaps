@@ -136,11 +136,14 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/StrasseMaps-Android.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: strasse-android-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          name: StrasseMaps-Android
+          path: build/app/outputs/flutter-apk/StrasseMaps-Android.apk
           if-no-files-found: error
 
   changed-files-archive:
@@ -232,6 +235,6 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: strasse-ios-unsigned-ipa
-          path: build/ios/ipa-unsigned/Strasse-unsigned.ipa
+          name: StrasseMaps-iOS
+          path: build/ios/ipa-unsigned/StrasseMaps-iOS.ipa
           if-no-files-found: error

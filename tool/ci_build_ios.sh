@@ -47,6 +47,6 @@ else
   fi
   rm -rf build/ios/ipa-unsigned && mkdir -p build/ios/ipa-unsigned/Payload
   cp -R build/ios/iphoneos/Runner.app build/ios/ipa-unsigned/Payload/
-  ( cd build/ios/ipa-unsigned && zip -qry Strasse-unsigned.ipa Payload && rm -rf Payload )
+  ( cd build/ios/ipa-unsigned && zip -qry StrasseMaps-iOS.ipa Payload && rm -rf Payload )
   ls -l build/ios/ipa-unsigned/
 fi
