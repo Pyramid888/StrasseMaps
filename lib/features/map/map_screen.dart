@@ -347,8 +347,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       for (final p in results)
         MapPin(
           id: p.id,
-          point: p.point,
+          point: _selected?.id == p.id ? _selected!.point : p.point,
           color: Color(ref.read(settingsProvider).markerColor),
+          iconImage: _selected?.id == p.id ? 'strasse-selected-pin' : null,
           onTap: () => _select(p),
         ),
       if (_selected != null && !results.any((r) => r.id == _selected!.id))

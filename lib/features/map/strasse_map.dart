@@ -1214,6 +1214,7 @@ class StrasseMap extends ConsumerStatefulWidget {
     this.onTap,
     this.onLongPress,
     this.onPlaceTap,
+    this.pickTapPosition = false,
     this.onCameraIdle,
     this.interactive = true,
     this.lockNorth = false,
@@ -1231,6 +1232,7 @@ class StrasseMap extends ConsumerStatefulWidget {
 
   /// Appelé quand on touche un lieu déjà marqué sur la carte (badge ou nom) : un seul toucher suffit.
   final void Function(Place place)? onPlaceTap;
+  final bool pickTapPosition;
   final VoidCallback? onCameraIdle;
   final bool interactive;
 
@@ -1567,6 +1569,10 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
             _controller.reapply();
           },
           onMapClick: (math.Point<double> pt, ml.LatLng ll) async {
+            if (widget.pickTapPosition) {
+              widget.onTap?.call(GeoPoint(ll.latitude, ll.longitude));
+              return;
+            }
             if (await _controller.tapMarkedPin(pt)) return;
             if (widget.onPlaceTap != null) {
               final place = await _controller.placeAt(
@@ -1583,6 +1589,10 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
           },
           onMapLongClick: (math.Point<double> screenPoint, ml.LatLng ll) async {
             final tappedPoint = GeoPoint(ll.latitude, ll.longitude);
+            if (widget.pickTapPosition) {
+              widget.onTap?.call(tappedPoint);
+              return;
+            }
             if (widget.onPlaceTap != null) {
               final place = await _controller.placeAt(screenPoint, tappedPoint: tappedPoint);
               if (place != null) {

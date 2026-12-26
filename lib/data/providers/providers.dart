@@ -48,6 +48,7 @@ import 'package:strasse/features/sync/google_drive_sync_service.dart';
 import 'package:strasse/data/providers/search_ranking.dart';
 import 'package:strasse/features/navigation/speed_cameras.dart';
 import 'package:strasse/data/providers/geocoding_service.dart';
+import 'package:strasse/features/places/place_correction_service.dart';
 
 export 'package:strasse/features/location/location_service.dart' show locationControllerProvider;
 
@@ -115,6 +116,25 @@ final placeInfoProvider = FutureProvider.autoDispose.family<PlaceInfo, (String, 
 
 final poiServiceProvider = Provider<PoiService>((ref) {
   return PoiService.fromResolver(ref.watch(providerResolverProvider));
+});
+
+final placeCorrectionServiceProvider = Provider<PlaceCorrectionService>((ref) {
+  final config = ref.watch(appConfigProvider);
+  final resolver = ref.watch(providerResolverProvider);
+  final secure = ref.watch(secureStoreProvider);
+  final accountProvider = resolver.selected(ServiceCategory.account);
+  final reportsProvider = resolver.selectedReportsProvider();
+  String url = config.supabaseUrl;
+  String key = config.supabaseAnonKey;
+  for (final provider in [reportsProvider, accountProvider]) {
+    if (provider.adapter != 'supabase') continue;
+    final configuredUrl = resolver.credential(provider, 'url');
+    final configuredKey = resolver.credential(provider, 'anonKey');
+    if (configuredUrl.isNotEmpty) url = configuredUrl;
+    if (configuredKey.isNotEmpty) key = configuredKey;
+    break;
+  }
+  return PlaceCorrectionService(url: url, anonKey: key, secure: secure);
 });
 
 final routingServiceProvider = Provider<RoutingService>((ref) {

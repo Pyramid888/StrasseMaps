@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strasse/features/sharing/share_service.dart';
 import 'package:strasse/features/places/place_info_block.dart';
+import 'package:strasse/features/places/place_correction_review_page.dart';
 import 'package:strasse/app/theme/app_theme.dart';
 import 'package:strasse/app/widgets/common.dart';
 import 'package:strasse/core/core.dart';
@@ -14,11 +15,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// Fiche d'un lieu : adresse, catégorie, coordonnées et — uniquement si la source les fournit — téléphone,
 /// site web et horaires. Photo et résumé : Wikipédia / Wikimedia Commons lorsqu'un article correspond au lieu.
 class PlaceSheet extends ConsumerWidget {
-  const PlaceSheet({super.key, required this.place, required this.onRoute, this.onClose, this.loading = false, this.distanceFrom, this.streetViewPoint});
+  const PlaceSheet({super.key, required this.place, required this.onRoute, this.onClose, this.onReportLocation, this.loading = false, this.distanceFrom, this.streetViewPoint});
 
   final Place place;
   final VoidCallback onRoute;
   final VoidCallback? onClose;
+  final VoidCallback? onReportLocation;
 
   /// Vrai pendant la recherche inverse (appui long) : l'adresse n'est pas encore connue.
   final bool loading;
@@ -108,6 +110,26 @@ class PlaceSheet extends ConsumerWidget {
               label: Text(fav != null ? 'Favori' : 'Enregistrer'),
             ),
           ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onReportLocation,
+              icon: const Icon(Icons.wrong_location_outlined),
+              label: const Text('Signaler un emplacement incorrect'),
+            ),
+          ),
+          if (ref.watch(placeCorrectionServiceProvider).isReviewer)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const PlaceCorrectionReviewPage(),
+                )),
+                icon: const Icon(Icons.fact_check_outlined),
+                label: const Text('Modération des corrections'),
+              ),
+            ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

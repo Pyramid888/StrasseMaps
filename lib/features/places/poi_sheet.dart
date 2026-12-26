@@ -16,9 +16,10 @@ import 'package:url_launcher/url_launcher.dart';
 /// Quatre notions restent séparées à l'écran : la découverte (le lieu existe), l'information (ce que disent les données
 /// ouvertes), la disponibilité (jamais affichée : aucune source ouverte) et la réservation (faite sur le site).
 class PoiSheet extends ConsumerWidget {
-  const PoiSheet({super.key, required this.poi, required this.onRoute});
+  const PoiSheet({super.key, required this.poi, required this.onRoute, this.onReportLocation});
   final Poi poi;
   final VoidCallback onRoute;
+  final VoidCallback? onReportLocation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,6 +65,15 @@ class PoiSheet extends ConsumerWidget {
             ),
             if ((poi.kind == PoiKind.hotel || poi.kind == PoiKind.restaurant) && url == null)
               Padding(padding: const EdgeInsets.only(top: 10), child: Text('Aucun lien de réservation n\'est renseigné pour cet établissement dans les données ouvertes.', style: context.tt.bodySmall)),
+            if (onReportLocation != null)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onReportLocation,
+                  icon: const Icon(Icons.wrong_location_outlined),
+                  label: const Text('Signaler un emplacement incorrect'),
+                ),
+              ),
             const SizedBox(height: 10),
             Text('Source : ${poi.source == 'osm' ? 'OpenStreetMap' : 'OpenTripMap'}. Strasse n\'affiche ni disponibilité ni prix : ils dépendent du site de réservation.', style: context.tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           ],
