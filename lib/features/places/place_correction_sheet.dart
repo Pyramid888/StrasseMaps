@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strasse/app/widgets/common.dart';
 import 'package:strasse/core/i18n/tr_text.dart';
+import 'package:strasse/core/core.dart';
 import 'package:strasse/data/providers/providers.dart';
 import 'package:strasse/domain/domain.dart';
 
@@ -17,7 +20,8 @@ class PlaceCorrectionSheet extends ConsumerStatefulWidget {
 
 class _PlaceCorrectionSheetState extends ConsumerState<PlaceCorrectionSheet> {
   final _note = TextEditingController();
-  PlatformFile? _evidence;
+  Uint8List? _evidenceBytes;
+  String? _evidenceName;
   bool _busy = false;
 
   @override
@@ -27,27 +31,29 @@ class _PlaceCorrectionSheetState extends ConsumerState<PlaceCorrectionSheet> {
   }
 
   Future<void> _chooseEvidence() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-      withData: true,
-    );
-    if (!mounted || result == null || result.files.isEmpty) return;
-    final file = result.files.single;
-    if (file.bytes == null || file.bytes!.isEmpty) {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (!mounted || files.isEmpty) return;
+    final file = files.first;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    if (bytes.isEmpty) {
       showMessage(context, 'Impossible de lire cette image. Choisissez un autre fichier.');
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
+    if (bytes.length > 10 * 1024 * 1024) {
       showMessage(context, 'La photo doit peser moins de 10 Mo.');
       return;
     }
-    setState(() => _evidence = file);
+    setState(() {
+      _evidenceBytes = bytes;
+      _evidenceName = file.name;
+    });
   }
 
   Future<void> _submit() async {
-    final file = _evidence;
-    if (file?.bytes == null) {
+    final evidence = _evidenceBytes;
+    final filename = _evidenceName;
+    if (evidence == null || filename == null) {
       showMessage(context, 'Ajoutez une photo justificative pour continuer.');
       return;
     }
@@ -60,8 +66,8 @@ class _PlaceCorrectionSheetState extends ConsumerState<PlaceCorrectionSheet> {
       await ref.read(placeCorrectionServiceProvider).submit(
         place: widget.place,
         proposedPoint: widget.proposedPoint,
-        evidence: file!.bytes!,
-        filename: file.name,
+        evidence: evidence,
+        filename: filename,
         note: _note.text,
       );
       if (!mounted) return;

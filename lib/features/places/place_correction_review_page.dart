@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:strasse/core/i18n/tr_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strasse/data/providers/providers.dart';
 
