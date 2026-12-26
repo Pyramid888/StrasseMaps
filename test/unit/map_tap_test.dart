@@ -44,6 +44,23 @@ void main() {
       }
     });
 
+    test('does not classify named road labels as marked places', () {
+      for (final feature in [
+        {
+          'sourceLayer': 'transportation_name',
+          'properties': {'name': 'Rue de la République', 'class': 'minor'},
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        },
+        {
+          'sourceLayer': 'building',
+          'properties': {'name': 'Immeuble des Lilas', 'building': 'yes'},
+          'geometry': {'type': 'Point', 'coordinates': [4.83, 45.76]},
+        },
+      ]) {
+        expect(StrasseMapController.isIdentifiedMapFeature(feature), isFalse);
+      }
+    });
+
     test('does not classify a generic unlabelled road tile as an identified POI', () {
       final feature = {
         'sourceLayer': 'transportation',

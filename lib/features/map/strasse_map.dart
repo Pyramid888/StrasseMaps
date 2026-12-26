@@ -663,43 +663,27 @@ class StrasseMapController {
     final rawLayer = feature['layer'];
     final layerId = (rawLayer is Map ? rawLayer['id'] : null)?.toString().toLowerCase() ?? '';
     final sourceLayer = (feature['sourceLayer'] ?? feature['source-layer'] ?? '').toString().toLowerCase();
-    const nameKeys = [
-      'name', 'name:fr', 'name_fr', 'name:en', 'name_en', 'official_name',
-      'brand', 'operator', 'ref',
-    ];
-    if (nameKeys.any((key) => properties[key] is String && (properties[key] as String).trim().isNotEmpty)) {
-      return true;
-    }
+    // Un nom seul ne suffit pas : routes, quartiers et bâtiments portent eux aussi des noms.
     const poiTags = [
       'amenity', 'shop', 'tourism', 'leisure', 'healthcare', 'office', 'craft',
-      'club', 'sport', 'railway', 'public_transport', 'aeroway', 'natural',
-      'man_made', 'emergency', 'historic', 'building', 'landuse', 'landcover',
-      'waterway', 'barrier', 'military', 'highway', 'route', 'wetland',
+      'club', 'sport', 'railway', 'public_transport', 'aeroway', 'emergency',
+      'historic', 'man_made', 'natural', 'barrier', 'military',
     ];
-    if (poiTags.any((key) => properties[key] != null && properties[key].toString().trim().isNotEmpty)) {
-      return true;
-    }
-    final kind = properties['subclass'] ?? properties['kind'] ?? properties['class'] ?? properties['type'];
-    if (kind is String && kind.trim().isNotEmpty && (
-      sourceLayer == 'poi' || sourceLayer == 'pois' || sourceLayer == 'sites' ||
-      sourceLayer == 'public_transport' || sourceLayer == 'landuse' || sourceLayer == 'landcover' ||
-      sourceLayer == 'park' ||
-      sourceLayer == 'transportation_name' || sourceLayer == 'streets' ||
-      layerId.contains('poi') || layerId.contains('place') || layerId.contains('site') ||
-      layerId.contains('shop') || layerId.contains('amenity') || layerId.contains('school') ||
-      layerId.contains('hospital') || layerId.contains('transit')
-    )) {
-      return true;
-    }
-    const knownLayers = {
-      'poi', 'pois', 'sites', 'public_transport', 'place', 'place_labels',
-      'buildings', 'building', 'streets', 'street_labels', 'park', 'land', 'landcover', 'landuse', 'natural',
-      'water', 'waterway', 'aeroway', 'addresses', 'housenumbers',
-    };
-    return knownLayers.contains(sourceLayer) ||
-        knownLayers.any((name) => layerId.contains(name)) ||
-        layerId.contains('poi-badge') ||
-        layerId.contains('poi-icon');
+    final hasPoiTag = poiTags.any((key) {
+      final value = properties[key];
+      return value != null && value.toString().trim().isNotEmpty;
+    });
+    if (hasPoiTag) return true;
+    final explicitPoiLayer = sourceLayer == 'poi' || sourceLayer == 'pois' ||
+        sourceLayer == 'sites' || sourceLayer == 'public_transport' ||
+        layerId.contains('poi-icon') || layerId.contains('poi-badge') ||
+        layerId.contains('place-icon') || layerId.contains('strasse-custom-place-icons');
+    if (!explicitPoiLayer) return false;
+    final kind = (properties['subclass'] ?? properties['kind'] ?? properties['class'] ?? properties['type'])
+        ?.toString().toLowerCase().trim();
+    if (kind != null && kind.isNotEmpty) return true;
+    final name = properties['name'] ?? properties['name:fr'] ?? properties['name:en'];
+    return name is String && name.trim().isNotEmpty;
   }
 
   /// Vrai uniquement pour une couche MapLibre qui dessine réellement une icône.
@@ -711,8 +695,33 @@ class StrasseMapController {
     return layout is Map && layout['icon-image'] != null;
   }
 
-  /// Lieu déjà repéré dans la zone touchée. En mode clic court, seules les couches avec
-  /// une vraie image d'icône sont interrogées ; les autres entités restent au clic long.
+  /// Sélectionne les annotations Strasse par leur véritable position projetée à l'écran.
+  /// Cela fonctionne pour les symboles et les cercles de secours, indépendamment du style fournisseur.
+  Future<bool> tapMarkedPin(math.Point<double> screen, {double tolerance = 34}) async {
+    final c = _c;
+    if (c == null) return false;
+    MapPin? nearest;
+    var nearestDistance = tolerance;
+    for (final pin in <MapPin>[..._poiPins, ..._pins, ..._transitStops]) {
+      try {
+        final projected = await c.toScreenLocation(_ll(pin.point));
+        final dx = projected.x.toDouble() - screen.x;
+        final dy = projected.y.toDouble() - screen.y;
+        final distance = math.sqrt(dx * dx + dy * dy);
+        if (distance <= nearestDistance) {
+          nearest = pin;
+          nearestDistance = distance;
+        }
+      } catch (_) {
+        // Ignore les annotations hors écran ou un style en cours de rechargement.
+      }
+    }
+    if (nearest == null) return false;
+    nearest.onTap?.call();
+    return true;
+  }
+
+  /// Les annotations Strasse sont traitées par tapMarkedPin ; cette méthode ne gère que les POI du fournisseur.
   Future<Place?> placeAt(math.Point<double> screen, {GeoPoint? tappedPoint, bool iconsOnly = false}) async {
     final c = _c;
     if (c == null) return null;
@@ -756,7 +765,7 @@ class StrasseMapController {
       }
 
       final found = await c.queryRenderedFeaturesInRect(rect, queryLayerIds, null);
-      final ordered = found.where((feature) => !iconsOnly || feature is Map).toList();
+      final ordered = found.where((feature) => !iconsOnly || isIdentifiedMapFeature(feature)).toList();
       int priority(Object? feature) {
         if (feature is! Map) return 9;
         final layer = feature['layer'];
@@ -1092,18 +1101,45 @@ class StrasseMapController {
 
   /// Place le lieu au-dessus du centre de la carte pour qu'il reste visible
   /// lorsque la fiche inférieure s'ouvre, comme dans une app de cartographie.
-  Future<void> flyToWithOffset(GeoPoint p, {double? zoom, required double verticalOffset, int ms = 700}) async {
+  /// Centre une coordonnée dans la partie supérieure de la carte en déplaçant la caméra.
+  /// La coordonnée du lieu et son annotation ne sont jamais modifiées.
+  Future<void> centerPointInViewport(
+    GeoPoint p, {
+    double? zoom,
+    required double viewportWidth,
+    required double viewportHeight,
+    double targetYFraction = 0.36,
+    int ms = 700,
+  }) async {
     final c = _c;
-    if (c == null) return;
-    await flyTo(p, zoom: zoom, ms: ms);
-    if (verticalOffset <= 0) return;
-    _lastProgrammatic = DateTime.now();
+    if (c == null || viewportWidth <= 0 || viewportHeight <= 0) return;
+    final camera = c.cameraPosition;
+    final bearing = camera?.bearing ?? 0;
+    final tilt = camera?.tilt ?? 0;
+    final nextZoom = zoom ?? camera?.zoom ?? 14;
     try {
-      await c.animateCamera(
-        ml.CameraUpdate.scrollBy(0, -verticalOffset),
-        duration: Duration(milliseconds: (ms * 0.35).round()),
+      await flyTo(p, zoom: nextZoom, bearing: bearing, tilt: tilt, ms: ms);
+      final screenPoint = await c.toScreenLocation(_ll(p));
+      final desiredX = viewportWidth / 2;
+      final desiredY = viewportHeight * targetYFraction;
+      final cameraScreen = math.Point<double>(
+        viewportWidth / 2 - (desiredX - screenPoint.x.toDouble()),
+        viewportHeight / 2 - (desiredY - screenPoint.y.toDouble()),
       );
-    } catch (_) {}
+      final nextCenter = await c.toLatLng(cameraScreen);
+      _lastProgrammatic = DateTime.now();
+      await c.animateCamera(
+        ml.CameraUpdate.newCameraPosition(ml.CameraPosition(
+          target: nextCenter,
+          zoom: nextZoom,
+          bearing: bearing,
+          tilt: tilt,
+        )),
+        duration: Duration(milliseconds: (ms * 0.45).round()),
+      );
+    } catch (_) {
+      // Le premier déplacement vers les coordonnées exactes reste acquis si le décalage échoue.
+    }
   }
 
   Future<void> fitPoints(List<GeoPoint> pts, {double left = 48, double top = 48, double right = 48, double bottom = 48}) async {
@@ -1531,8 +1567,13 @@ class _StrasseMapState extends ConsumerState<StrasseMap> {
             _controller.reapply();
           },
           onMapClick: (math.Point<double> pt, ml.LatLng ll) async {
+            if (await _controller.tapMarkedPin(pt)) return;
             if (widget.onPlaceTap != null) {
-              final place = await _controller.placeAt(pt, tappedPoint: GeoPoint(ll.latitude, ll.longitude), iconsOnly: true);
+              final place = await _controller.placeAt(
+                pt,
+                tappedPoint: GeoPoint(ll.latitude, ll.longitude),
+                iconsOnly: true,
+              );
               if (place != null) {
                 widget.onPlaceTap!(place);
                 return;

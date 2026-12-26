@@ -347,14 +347,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       for (final p in results)
         MapPin(
           id: p.id,
-          point: _selected?.id == p.id ? (_streetViewTarget ?? p.point) : p.point,
+          point: p.point,
           color: Color(ref.read(settingsProvider).markerColor),
           onTap: () => _select(p),
         ),
       if (_selected != null && !results.any((r) => r.id == _selected!.id))
         MapPin(
           id: 'selected',
-          point: _streetViewTarget ?? _selected!.point,
+          point: _selected!.point,
           color: Color(ref.read(settingsProvider).markerColor),
           radius: 10,
           iconImage: 'strasse-selected-pin',
@@ -381,10 +381,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
     if (fly) {
       final size = MediaQuery.sizeOf(context);
-      await _map?.flyToWithOffset(
+      await _map?.centerPointInViewport(
         p.point,
         zoom: 16,
-        verticalOffset: size.height * (size.width >= 560 ? 0.07 : 0.13),
+        viewportWidth: size.width,
+        viewportHeight: size.height,
+        targetYFraction: size.width >= 560 ? 0.42 : 0.36,
       );
     }
   }
@@ -448,13 +450,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final b = await c.visibleBounds();
       if (b == null || !mounted) return;
       ref.read(mapViewportProvider.notifier).state = b;
-      final center = c.center;
-      final targetMoved = _selected != null && center != null &&
-          (_streetViewTarget == null || distanceM(_streetViewTarget!, center) >= 3);
-      if (targetMoved) {
-        _streetViewTarget = center;
-        _pushResults(ref.read(mapResultsProvider));
-      }
+      // Le déplacement de la caméra ne modifie jamais les coordonnées du lieu sélectionné.
+      // La cible Street View reste ancrée sur le lieu d'origine.
       setState(() => _bearing = c.bearing);
       if (ref.read(settingsProvider).showTrafficEvents) ref.read(trafficProvider.notifier).refresh(b);
       _loadTransit();
