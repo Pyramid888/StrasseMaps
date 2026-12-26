@@ -125,16 +125,36 @@ jobs:
           {
             echo "## Android OAuth certificate"
             echo
-            echo "**Package:** `com.pyramid.strasse`"
+            echo '**Package:** com.pyramid.strasse'
             echo
-            echo "**SHA-1:** `$SHA1`"
+            echo "**SHA-1:** $SHA1"
             echo
             echo "> This stable CI debug certificate is also used to sign release APKs when no production keystore is configured. It is suitable for the current test OAuth client, not a permanent Google Play signing fingerprint."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Android OAuth SHA-1::$SHA1"
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK with retry for Maven throttling
+        shell: bash
+        run: |
+          set -uo pipefail
+          delays=(30 60 120 180)
+          attempt=1
+          max_attempts=5
+          while (( attempt <= max_attempts )); do
+            echo "Android APK build attempt $attempt/$max_attempts"
+            if flutter build apk --release; then
+              exit 0
+            fi
+            status=$?
+            if (( attempt == max_attempts )); then
+              echo "::error::Android APK build failed after $max_attempts attempts."
+              exit "$status"
+            fi
+            delay="${delays[$((attempt - 1))]}"
+            echo "::warning::Gradle build failed. Waiting ${delay}s before retrying transient repository errors (including HTTP 429)."
+            sleep "$delay"
+            attempt=$((attempt + 1))
+          done
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/StrasseMaps-Android.apk
@@ -190,7 +210,7 @@ jobs:
           raw_paths = subprocess.check_output([
               "git", "diff", "--name-only", "--diff-filter=ACMRT", "-z", diff_range
           ])
-          paths = [Path(item.decode("utf-8")) for item in raw_paths.split(b"\0") if item]
+          paths = [Path(item.decode("utf-8")) for item in raw_paths.split(b"\\0") if item]
 
           archive = Path("build/strasse-modified-files.zip")
           archive.parent.mkdir(parents=True, exist_ok=True)
