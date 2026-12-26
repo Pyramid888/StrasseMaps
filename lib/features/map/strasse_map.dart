@@ -681,7 +681,8 @@ class StrasseMapController {
     }
     final explicitPoiLayer = sourceLayer == 'sites' || sourceLayer == 'public_transport' ||
         layerId.contains('poi-icon') || layerId.contains('poi-badge') ||
-        layerId.contains('place-icon') || layerId.contains('strasse-custom-place-icons');
+        layerId.contains('place-icon') || layerId.contains('strasse-custom-place-icons') ||
+        (layerId.startsWith('strasse-') && layerId.endsWith('-symbol'));
     if (!explicitPoiLayer) return false;
     final kind = (properties['subclass'] ?? properties['kind'] ?? properties['class'] ?? properties['type'])
         ?.toString().toLowerCase().trim();
